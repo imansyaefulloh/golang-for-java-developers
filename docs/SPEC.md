@@ -468,7 +468,7 @@ New behavior starts with a failing test. There is no overall coverage target, bu
 - [ ] With 10 visitors running code at once, every request gets a result or a clear "busy" message, and the VPS's other sites keep responding.
 - [ ] The 21st run within 5 minutes from one address gets `429`.
 - [ ] Explanations and code stay readable while the api is stopped.
-- [ ] Automatic accessibility checks find no WCAG 2.2 AA violations, and every feature works with the keyboard.
+- [x] Automatic accessibility checks find no WCAG 2.2 AA violations, and every feature works with the keyboard.
 - [ ] The site is available over HTTPS at `golang-for-java-developers.imans.dev`.
 - [ ] Merging `dev` into `main` releases the new version without manual steps on the VPS.
 - [ ] Going back to the previous version has been tried once.

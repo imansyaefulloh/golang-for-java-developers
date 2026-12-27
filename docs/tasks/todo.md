@@ -432,15 +432,15 @@ The [criteria for every lesson](#criteria-for-every-lesson) apply to T40–T62. 
 - [ ] **Review:** the owner has approved this section.
 
 ### Checkpoint E: all lessons
-- [ ] All 28 lessons pass the lesson check, and previous and next links work across sections.
+- [x] All 28 lessons pass the lesson check, and previous and next links work across sections.
 
 ## Phase 6: Launch
 
-### [ ] T63: Close accessibility and speed gaps
+### [x] T63: Close accessibility and speed gaps
 Check the finished site as a whole.
-- [ ] The automatic checks cover all 28 lessons and find no WCAG 2.2 AA violations.
-- [ ] Every feature works with the keyboard, and run results are announced to screen readers.
-- [ ] The home page doesn't load the editor or any lesson code.
+- [x] The automatic checks cover all 28 lessons and find no WCAG 2.2 AA violations.
+- [x] Every feature works with the keyboard, and run results are announced to screen readers.
+- [x] The home page doesn't load the editor or any lesson code.
 
 **Verify:** `cd web && npm run e2e`, plus a keyboard walkthrough.
 **Depends on:** Checkpoint E · **Size:** M · **Files:** `web/e2e/accessibility.spec.ts`, `web/src/App.tsx`, and components with findings
