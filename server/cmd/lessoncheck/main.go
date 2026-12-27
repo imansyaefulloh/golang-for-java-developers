@@ -2,6 +2,8 @@
 // compares their output with the expected one. It runs them without a sandbox,
 // so use it only for this project's own lessons.
 //
+// It also checks the steps of the guided project that have programs.
+//
 // Usage: lessoncheck <folder with lessons> [lesson folder]...
 package main
 
@@ -35,7 +37,7 @@ func run(ctx context.Context, folder string, names []string) error {
 			return err
 		}
 		for _, entry := range entries {
-			if entry.IsDir() {
+			if entry.IsDir() && hasPrograms(filepath.Join(folder, entry.Name())) {
 				names = append(names, entry.Name())
 			}
 		}
@@ -68,4 +70,13 @@ func run(ctx context.Context, folder string, names []string) error {
 		return fmt.Errorf("%d of %d lessons have problems", failed, len(names))
 	}
 	return nil
+}
+
+// hasPrograms is false only for steps of the guided project that have none.
+func hasPrograms(folder string) bool {
+	if _, err := os.Stat(filepath.Join(folder, "step.md")); err != nil {
+		return true // A lesson, which must have programs.
+	}
+	_, err := os.Stat(filepath.Join(folder, "expected"))
+	return err == nil
 }

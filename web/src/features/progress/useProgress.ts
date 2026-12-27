@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { onOtherTab, read, write } from "@/lib/storage";
 
-/** Slugs of lessons. */
+/** The ids of pages, see course.ts. */
 export type Progress = { done: readonly string[]; last: string | undefined };
 
 const KEY = "progress";

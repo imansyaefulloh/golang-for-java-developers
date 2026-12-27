@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 class LinkController {
+    // region request
     record CreateRequest(
         @NotBlank @Size(max = 2048) @Pattern(regexp = "(?i)https?://[^/].*") String url) {}
+    // endregion
 
     record CreateResponse(String code, String shortUrl, String url) {}
 
@@ -29,6 +31,7 @@ class LinkController {
         this.baseUrl = baseUrl;
     }
 
+    // region create
     @PostMapping("/api/links")
     ResponseEntity<CreateResponse> create(@Valid @RequestBody CreateRequest request) {
         for (int attempt = 0; attempt < 5; attempt++) {
@@ -41,6 +44,7 @@ class LinkController {
         }
         throw new IllegalStateException("no free code found");
     }
+    // endregion
 
     @GetMapping("/api/links/{code}")
     Link show(@PathVariable String code) {

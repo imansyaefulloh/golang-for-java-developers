@@ -1,0 +1,13 @@
+=== RUN   TestCheckURL
+=== RUN   TestCheckURL/https
+=== RUN   TestCheckURL/empty
+=== RUN   TestCheckURL/no_scheme
+=== RUN   TestCheckURL/script
+=== RUN   TestCheckURL/no_host
+--- PASS: TestCheckURL (0.00s)
+    --- PASS: TestCheckURL/https (0.00s)
+    --- PASS: TestCheckURL/empty (0.00s)
+    --- PASS: TestCheckURL/no_scheme (0.00s)
+    --- PASS: TestCheckURL/script (0.00s)
+    --- PASS: TestCheckURL/no_host (0.00s)
+PASS

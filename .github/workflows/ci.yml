@@ -59,6 +59,8 @@ jobs:
       - run: go build ./...
       - name: Run the programs of every lesson
         run: go run ./cmd/lessoncheck ../content/lessons
+      - name: Run the programs of the guided project
+        run: go run ./cmd/lessoncheck ../content/project
       - name: Check that the sandbox attacks compile
         run: go vet .
         working-directory: tests/sandbox
@@ -103,6 +105,8 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
       - run: ./check.sh
+      - name: Follow all steps like a reader
+        run: ../check-steps.sh
 
   # The Spring code that the guided project shows next to its Go code.
   spring:

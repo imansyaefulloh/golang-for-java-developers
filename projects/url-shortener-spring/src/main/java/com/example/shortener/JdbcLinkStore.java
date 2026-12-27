@@ -12,6 +12,7 @@ class JdbcLinkStore implements LinkStore {
         this.jdbc = jdbc;
     }
 
+    // region add
     @Override
     public Optional<Link> add(String code, String url) {
         return jdbc.sql("""
@@ -20,6 +21,7 @@ class JdbcLinkStore implements LinkStore {
                 RETURNING code, url, created_at, visits""")
             .params(code, url).query(Link.class).optional();
     }
+    // endregion
 
     @Override
     public Optional<Link> get(String code) {

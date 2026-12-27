@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "@/App";
+import { coursePages } from "@/features/lesson/course";
 import { allLessons } from "@/features/lesson/lessons";
 import { reloadProgress } from "@/features/progress/useProgress";
 
@@ -22,7 +23,7 @@ describe("the home page", () => {
     open("/");
     const basics = within(screen.getByRole("region", { name: "Basics" }));
     expect(basics.getByRole("link", { name: /Hello, Go/ })).toHaveAttribute("href", "/lessons/hello-go");
-    expect(screen.getAllByRole("listitem")).toHaveLength(allLessons.length);
+    expect(screen.getAllByRole("listitem")).toHaveLength(coursePages.length);
     expect(screen.queryByText("Done")).not.toBeInTheDocument();
   });
 

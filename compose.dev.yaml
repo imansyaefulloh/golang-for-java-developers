@@ -13,6 +13,7 @@ services:
       - ./web/src:/app/web/src:ro
       - ./web/public:/app/web/public:ro
       - ./content:/app/content:ro
+      - ./projects:/app/projects:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
       interval: 10s

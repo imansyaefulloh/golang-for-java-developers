@@ -528,31 +528,31 @@ The owner approved `docs/SPEC-url-shortener.md` on 2026-12-27.
 **Verify:** its Maven build
 **Depends on:** T69 · **Size:** M · **Files:** `projects/url-shortener-spring/`, `.github/workflows/ci.yml`
 
-### [ ] T73: Project pages on the site
-- [ ] `/project/<step>` shows text and code blocks with a file name and a Copy button. The Spring block can be opened with the keyboard.
-- [ ] Code blocks come from the real files. A missing file or region stops the build.
-- [ ] Steps with a Run button use the lesson page. Steps have previous and next links and a "done" mark, and the home page lists them.
+### [x] T73: Project pages on the site
+- [x] `/project/<step>` shows text and code blocks with a file name and a Copy button. The Spring block can be opened with the keyboard.
+- [x] Code blocks come from the real files. A missing file or region stops the build.
+- [x] Steps with a Run button use the lesson page. Steps have previous and next links and a "done" mark, and the home page lists them.
 
 **Verify:** `cd web && npm test -- --run && npm run build`
 **Depends on:** T71, T72 · **Size:** L · **Files:** `web/lessonsPlugin.ts`, `web/src/features/project/`, `web/src/pages/`, `web/src/App.tsx`
 
-### [ ] T74: Steps 1 to 4
-- [ ] Each step's code compiles, and does something new that the reader can try.
-- [ ] Steps 2 and 3 run on the site and pass the lesson check.
+### [x] T74: Steps 1 to 4
+- [x] Each step's code compiles, and does something new that the reader can try.
+- [x] Steps 2 and 3 run on the site and pass the lesson check.
 
 **Verify:** the check for steps, and following the text in an empty folder
 **Depends on:** T73 · **Size:** M · **Files:** `content/project/01-…` to `04-…`
 
-### [ ] T75: Steps 5 to 8
-- [ ] As in T74. Steps 6 and 7 run on the site.
-- [ ] The text says why this app shouldn't be put on the internet as it is.
+### [x] T75: Steps 5 to 8
+- [x] As in T74. Steps 6 and 7 run on the site.
+- [x] The text says why this app shouldn't be put on the internet as it is.
 
 **Verify:** as in T74
 **Depends on:** T74 · **Size:** M · **Files:** `content/project/05-…` to `08-…`
 
-### [ ] T76: Check the project as a whole
-- [ ] The accessibility and browser checks cover all eight steps.
-- [ ] The files after step 8 are the same as in `projects/url-shortener/`.
+### [x] T76: Check the project as a whole
+- [x] The accessibility and browser checks cover all eight steps.
+- [x] The files after step 8 are the same as in `projects/url-shortener/`.
 
 **Verify:** `cd web && npm run e2e`
 **Depends on:** T75 · **Size:** S · **Files:** `web/e2e/`
