@@ -1,0 +1,53 @@
+# What development and production share. Use it together with compose.dev.yaml.
+name: golang-for-java-developers
+
+services:
+  api:
+    environment:
+      RUNNER_SECRET: ${RUNNER_SECRET:?Set RUNNER_SECRET}
+      # Only on the internal network, where the runners are.
+      API_RUNNERS_ADDRESS: 10.213.78.2:9000
+    networks:
+      default:
+      runners: {ipv4_address: 10.213.78.2}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "/api", "health"]
+      interval: 10s
+      timeout: 4s
+      start_period: 10s
+      start_interval: 1s
+
+  # Runs visitors' code. Each container does one job, exits, and is replaced by
+  # a clean one. One works at a time, and the others are ready for the next.
+  runner:
+    runtime: ${RUNNER_RUNTIME:-runsc}
+    restart: always
+    deploy: {replicas: 4}
+    depends_on: [api]
+    environment:
+      RUNNER_SECRET: ${RUNNER_SECRET}
+      # An address, because Docker's name lookup doesn't work in gVisor.
+      RUNNER_API: http://10.213.78.2:9000
+    networks: [runners]
+    read_only: true
+    tmpfs: ["/tmp:size=400m,mode=1777,exec,nosuid,nodev"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 1.0
+    mem_limit: 512m # includes the files in /tmp
+    memswap_limit: 512m
+    pids_limit: 128
+
+networks:
+  default:
+  runners:
+    internal: true
+    driver_opts:
+      # The computer itself has no address on this network either.
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    # Runners get addresses from 8 up, so they never take the api's.
+    ipam: {config: [{subnet: 10.213.78.0/28, ip_range: 10.213.78.8/29}]}

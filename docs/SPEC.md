@@ -265,7 +265,7 @@ No accounts, cookies or trackers. Submitted code is never logged or stored after
 | | Development | Production |
 |---|---|---|
 | Frontend | Vite dev server with live reload | Static build in the web container |
-| Runner | gVisor if installed, otherwise Docker's default | gVisor required |
+| Runner | gVisor, or Docker's default if `RUNNER_RUNTIME=runc` is set | gVisor required |
 | Images | Built locally | Built by GitHub Actions, tagged with the commit SHA, and pulled from GitHub Container Registry |
 | Open ports | `127.0.0.1` only | web only, on `127.0.0.1:3300` |
 

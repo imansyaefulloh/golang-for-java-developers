@@ -62,18 +62,18 @@ Offer `POST /api/runs` and `GET /api/health`.
 **Verify:** `cd server && go test -race ./internal/web/ ./cmd/api/`
 **Depends on:** T4 · **Size:** M · **Files:** `server/cmd/api/main.go`, `main_test.go`, `server/internal/web/web.go`, `runs.go`, `runs_test.go`
 
-### [ ] T7: Start the backend with Compose
+### [x] T7: Start the backend with Compose
 Run the api and four runners together for development.
-- [ ] One command starts everything. `/api/health` reports four ready runners.
-- [ ] The runners use gVisor if it is installed. They are only on an internal network without internet access, and no container has the Docker socket.
-- [ ] A Java and a Go job sent with `curl` return the expected output, five times in a row.
+- [x] One command starts everything. `/api/health` reports four ready runners.
+- [x] The runners use gVisor unless `RUNNER_RUNTIME=runc` is set. They are only on an internal network without internet access, and no container has the Docker socket.
+- [x] A Java and a Go job sent with `curl` return the expected output, five times in a row.
 
 **Verify:** `docker compose -f compose.yaml -f compose.dev.yaml up --build --wait && tests/smoke.sh`
-**Depends on:** T5, T6 · **Size:** M · **Files:** `compose.yaml`, `compose.dev.yaml`, `deploy/api/Dockerfile`, `tests/smoke.sh`
+**Depends on:** T5, T6 · **Size:** M · **Files:** `compose.yaml`, `compose.dev.yaml`, `deploy/api/Dockerfile`, `deploy/runner/Dockerfile`, `tests/smoke.sh`, `.env.example`
 
 ### Checkpoint A: first run
-- [ ] Java and Go run through the API inside gVisor.
-- [ ] All server tests pass.
+- [x] Java and Go run through the API inside gVisor.
+- [x] All server tests pass.
 
 ## Phase 2: Safe runs
 
