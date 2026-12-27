@@ -445,12 +445,12 @@ New behavior starts with a failing test. There is no overall coverage target, bu
 
 ### M1: First five lessons
 
-- [ ] One command starts the whole site locally.
-- [ ] All five lessons show the explanation, both programs and both outputs on one page at 1,440 px.
-- [ ] Both programs can be edited, run and reset in all five lessons.
-- [ ] Compile errors, crashes, timeouts and memory limits each show a clear message.
-- [ ] The lesson check passes for all ten programs.
-- [ ] All sandbox attacks are contained locally, and the next run after each attack works.
+- [x] One command starts the whole site locally.
+- [x] All five lessons show the explanation, both programs and both outputs on one page at 1,440 px.
+- [x] Both programs can be edited, run and reset in all five lessons.
+- [x] Compile errors, crashes, timeouts and memory limits each show a clear message.
+- [x] The lesson check passes for all ten programs.
+- [x] All sandbox attacks are contained locally, and the next run after each attack works.
 - [ ] The owner has studied all five lessons and approved the format.
 
 ### M2: Launch
