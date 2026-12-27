@@ -489,10 +489,10 @@ The owner approved `docs/SPEC-url-shortener.md` on 2026-12-27.
 ### Checkpoint G: plan milestone M3
 - [x] Tasks for the 8 steps are added here after T67 is approved.
 
-### [ ] T68: Codes, URL checks and storage in memory
-- [ ] `NewCode` returns 7 letters and digits from `crypto/rand`, without favoring any of them.
-- [ ] Only `http` and `https` URLs with a host and at most 2,048 characters are accepted.
-- [ ] The store in memory passes the tests that every store must pass, also with `-race`.
+### [x] T68: Codes, URL checks and storage in memory
+- [x] `NewCode` returns 7 letters and digits from `crypto/rand`, without favoring any of them.
+- [x] Only `http` and `https` URLs with a host and at most 2,048 characters are accepted.
+- [x] The store in memory passes the tests that every store must pass, also with `-race`.
 
 **Verify:** `cd projects/url-shortener && go test -race ./...`
 **Depends on:** T67 · **Size:** M · **Files:** `projects/url-shortener/internal/link/`, `internal/memory/`
