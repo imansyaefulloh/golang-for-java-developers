@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "@/App";
+import { counterparts } from "@/features/home/counterparts";
+import { examples } from "@/features/home/examples";
 import { coursePages } from "@/features/lesson/course";
 import { allLessons } from "@/features/lesson/lessons";
 import { reloadProgress } from "@/features/progress/useProgress";
@@ -25,6 +27,23 @@ describe("the home page", () => {
     expect(basics.getByRole("link", { name: /Hello, Go/ })).toHaveAttribute("href", "/lessons/hello-go");
     expect(screen.getAllByRole("listitem")).toHaveLength(coursePages.length);
     expect(screen.queryByText("Done")).not.toBeInTheDocument();
+  });
+
+  it("shows for every lesson what it translates", () => {
+    expect(Object.keys(counterparts).sort()).toEqual(allLessons.map(({ slug }) => slug).sort());
+    open("/");
+    expect(screen.getByRole("link", { name: /Slices compared with ArrayList.*Java:\s*ArrayList<T>\s*Go:\s*\[\]T/ })).toBeVisible();
+  });
+
+  it("compares another topic, and leads to its lesson", async () => {
+    open("/");
+    expect(screen.getByRole("group", { name: "Errors in Go" })).toHaveTextContent("strconv.Atoi(text)");
+    for (const { name, lesson } of examples) {
+      await userEvent.click(screen.getByRole("tab", { name }));
+      expect(screen.getByRole("group", { name: `${name} in Java` })).toBeVisible();
+      expect(screen.getByRole("link", { name: `Run it in the lesson about ${name.toLowerCase()}` })).toHaveAttribute("href", `/lessons/${lesson}`);
+      expect(allLessons.map(({ slug }) => slug)).toContain(lesson);
+    }
   });
 
   it("offers to start, and later to continue", async () => {

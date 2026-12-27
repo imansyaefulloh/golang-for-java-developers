@@ -60,7 +60,7 @@ On a wide screen:
 
 ### Home page (`/`)
 
-A short introduction, the lessons grouped by section, a mark on finished lessons, and a button to start or continue.
+A short introduction, a button to start or continue, and a comparison of Java and Go that switches between four topics. The lessons are grouped by section. Each one shows its counterpart in both languages, such as `ArrayList<T>` and `[]T`, and finished ones have a mark. The guided project follows with its steps.
 
 ### Saved progress
 

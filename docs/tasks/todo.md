@@ -562,3 +562,11 @@ The owner approved `docs/SPEC-url-shortener.md` on 2026-12-27.
 
 **Verify:** the M3 list in the spec.
 **Depends on:** T76 · **Size:** M · **Files:** corrections
+
+### [x] T78: A better home page
+- [x] The top compares Java and Go in four topics, and each one leads to its lesson.
+- [x] Each lesson shows its counterpart in both languages. A test finds lessons without one.
+- [x] It works from 320 px up, in both themes, with the keyboard, and passes the accessibility check.
+
+**Verify:** `cd web && npm test -- --run && npm run e2e`
+**Depends on:** T73 · **Size:** M · **Files:** `web/src/pages/HomePage.tsx`, `web/src/features/home/`
