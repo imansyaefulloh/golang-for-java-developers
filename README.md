@@ -59,6 +59,7 @@ tests/sandbox/check.sh
 
 - [Intent](docs/intent/golang-for-java-developers.md): why this project exists
 - [Spec](docs/SPEC.md): what is being built, and the rules it follows
+- [Deployment](docs/deployment.md): how the site gets onto the server, and what to do there
 - [Plan](docs/tasks/plan.md) and [tasks](docs/tasks/todo.md): the order of the work, and what is done
 
 ## Branches
