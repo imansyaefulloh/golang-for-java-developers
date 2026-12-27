@@ -215,7 +215,7 @@ Errors use `application/problem+json`. `GET /api/health` reports the state of th
 
 **Input rules:** 1 to 8 files and 64 KB in total. Paths are unique and at most one folder deep. Folder names use lowercase letters and digits. Files end in `.java` or `.go`, matching the language. The runner creates `go.mod` itself.
 
-If the visitor closes the page, a waiting job is dropped.
+If the visitor closes the page, a waiting job is dropped and a running one is stopped.
 
 ### Limits
 
