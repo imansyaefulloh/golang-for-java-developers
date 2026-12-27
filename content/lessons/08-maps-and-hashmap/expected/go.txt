@@ -1,0 +1,5 @@
+coconut 1
+mango 3
+vanilla 2
+nobody chose durian
+Flavors left: 2
