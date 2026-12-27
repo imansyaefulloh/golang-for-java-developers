@@ -104,6 +104,25 @@ jobs:
           TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
       - run: ./check.sh
 
+  # The Spring code that the guided project shows next to its Go code.
+  spring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: projects/url-shortener-spring
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: projects/url-shortener-spring/pom.xml
+      - run: mvn --batch-mode --no-transfer-progress verify
+
   # Hostile programs, which must not get out of the sandbox.
   sandbox:
     runs-on: ubuntu-latest
