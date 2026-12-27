@@ -199,11 +199,11 @@ Connect the Run buttons and show the output below each editor.
 **Verify:** `cd web && npm test -- --run`, and run lesson 1 in both languages in the browser.
 **Depends on:** T18, T19 · **Size:** M · **Files:** `web/src/features/runner/runApi.ts`, `useRun.ts`, `OutputPanel.tsx`, `runApi.test.ts`, `OutputPanel.test.tsx`
 
-### [ ] T21: Run both languages together
+### [x] T21: Run both languages together
 Add **Run both** and the keyboard shortcut.
-- [ ] Each result appears as soon as it is ready, and one failing doesn't hide the other.
-- [ ] `Ctrl+Enter` or `Cmd+Enter` runs the focused editor.
-- [ ] A second click while a run is active does nothing, and leaving the page cancels it.
+- [x] Each result appears as soon as it is ready, and one failing doesn't hide the other.
+- [x] `Ctrl+Enter` or `Cmd+Enter` runs the focused editor.
+- [x] A second click while a run is active does nothing, and leaving the page cancels it.
 
 **Verify:** `cd web && npm test -- --run`
 **Depends on:** T20 · **Size:** M · **Files:** `web/src/features/runner/RunBothButton.tsx`, `RunBothButton.test.tsx`, `useRun.ts`, `web/src/pages/LessonPage.tsx`

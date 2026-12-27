@@ -2,7 +2,7 @@ import { indentWithTab } from "@codemirror/commands";
 import { go } from "@codemirror/lang-go";
 import { java } from "@codemirror/lang-java";
 import { indentUnit, syntaxHighlighting } from "@codemirror/language";
-import { EditorState } from "@codemirror/state";
+import { EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { classHighlighter } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
@@ -17,6 +17,8 @@ type Props = {
   /** The id of a text that explains the keys. */
   describedBy: string;
   onChange: (value: string) => void;
+  /** Called for Ctrl+Enter, or Cmd+Enter on a Mac. */
+  onRun: () => void;
 };
 
 // The colors of the code itself are in index.css, because lesson texts share them.
@@ -46,10 +48,11 @@ const languageSupport = {
 };
 
 /** An editor for one file. Give it a new `key` to show another file. */
-export function CodeEditor({ language, value, label, describedBy, onChange }: Props) {
+export function CodeEditor({ language, value, label, describedBy, onChange, onRun }: Props) {
   const parent = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
   const changed = useEffectEvent(onChange);
+  const runRequested = useEffectEvent(onRun);
   const initialValue = useEffectEvent(() => value);
 
   useEffect(() => {
@@ -59,6 +62,8 @@ export function CodeEditor({ language, value, label, describedBy, onChange }: Pr
       state: EditorState.create({
         doc: initialValue(),
         extensions: [
+          // First, because the usual keys use Ctrl+Enter for a new line.
+          Prec.highest(keymap.of([{ key: "Mod-Enter", run: () => (runRequested(), true) }])),
           basicSetup,
           keymap.of([indentWithTab]), // Escape, then Tab, leaves the editor.
           EditorState.tabSize.of(4),
