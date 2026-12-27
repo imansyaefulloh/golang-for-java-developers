@@ -217,11 +217,11 @@ Keep edited code in the browser, and let the learner go back to the original.
 **Verify:** `cd web && npm test -- --run`
 **Depends on:** T18 · **Size:** M · **Files:** `web/src/lib/storage.ts`, `storage.test.ts`, `web/src/features/editor/useSavedCode.ts`, `ResetButton.tsx`, `CodePanel.tsx`
 
-### [ ] T23: Add the home page and progress
+### [x] T23: Add the home page and progress
 List the lessons, remember finished ones, and offer to continue.
-- [ ] Lessons are grouped by section, and finished ones are marked.
-- [ ] The button says "Start" on the first visit, and later continues with the last lesson opened.
-- [ ] "Mark as done" can be undone, and the lesson menu shows the same marks.
+- [x] Lessons are grouped by section, and finished ones are marked.
+- [x] The button says "Start" on the first visit, and later continues with the last lesson opened.
+- [x] "Mark as done" can be undone, and the lesson menu shows the same marks.
 
 **Verify:** `cd web && npm test -- --run`
 **Depends on:** T17, T22 · **Size:** M · **Files:** `web/src/pages/HomePage.tsx`, `HomePage.test.tsx`, `web/src/features/progress/useProgress.ts`, `LessonMenu.tsx`, `DoneButton.tsx`

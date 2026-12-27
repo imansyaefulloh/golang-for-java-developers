@@ -1,4 +1,4 @@
-import { use } from "react";
+import { use, useEffect } from "react";
 import { Link, useParams } from "react-router";
 import { Logo } from "@/components/Logo";
 import { PageHeading } from "@/components/PageHeading";
@@ -8,6 +8,9 @@ import { Explanation } from "@/features/lesson/Explanation";
 import { LessonNavigation } from "@/features/lesson/LessonNavigation";
 import { findLesson, loadLesson } from "@/features/lesson/lessons";
 import type { LessonInfo } from "@/features/lesson/lessonTypes";
+import { DoneButton } from "@/features/progress/DoneButton";
+import { LessonMenu } from "@/features/progress/LessonMenu";
+import { setLastOpened } from "@/features/progress/useProgress";
 import { RunBothButton } from "@/features/runner/RunBothButton";
 import { isActive, useRun, useRunsOff } from "@/features/runner/useRun";
 import { NotFoundPage } from "./NotFoundPage";
@@ -24,15 +27,16 @@ function Lesson({ lesson }: { lesson: LessonInfo }) {
   const [runsOff, setRunsOff] = useRunsOff();
   const javaRun = useRun("java", setRunsOff);
   const goRun = useRun("go", setRunsOff);
+  useEffect(() => setLastOpened(lesson.slug), [lesson.slug]);
   const runJava = () => void javaRun.run(java.files);
   const runGo = () => void goRun.run(go.files);
   return (
     <div className="flex flex-col lg:h-dvh lg:min-h-144">
-      <header className="flex items-center gap-4 border-b bg-card px-4 py-2.5">
-        <Link to="/" className="flex items-center gap-2 text-sm">
+      <header className="flex items-center gap-2 border-b bg-card px-4 py-2.5">
+        <Link to="/" aria-label="Home" className="rounded-sm p-1">
           <Logo />
-          Lessons
         </Link>
+        <LessonMenu key={lesson.slug} current={lesson.slug} />
         <PageHeading title={lesson.title} className="min-w-0 flex-1 text-lg font-semibold lg:truncate">
           {lesson.number}. {lesson.title}
         </PageHeading>
@@ -58,7 +62,9 @@ function Lesson({ lesson }: { lesson: LessonInfo }) {
         <CodePanel language="java" code={java} run={javaRun.state} onRun={runsOff ? undefined : runJava} />
         <CodePanel language="go" code={go} run={goRun.state} onRun={runsOff ? undefined : runGo} />
       </main>
-      <LessonNavigation lesson={lesson} />
+      <LessonNavigation lesson={lesson}>
+        <DoneButton slug={lesson.slug} />
+      </LessonNavigation>
     </div>
   );
 }
