@@ -62,13 +62,12 @@ head -c 600000 /dev/zero | tr '\0' 'x' >"$WORK/big"
 get -H 'Content-Type: application/json' --data-binary "@$WORK/big" "$BASE/api/runs"
 check "an oversized request gets a JSON 413" '[ "$STATUS" = 413 ] && header content-type | grep -q problem+json && body | grep -q "\"status\":413"'
 
-for _ in $(seq 80); do
-  printf 'url = "%s/api/runs"\noutput = "/dev/null"\nheader = "Content-Type: application/json"\ndata = "{}"\nwrite-out = "%%{http_code}\\n"\nnext\n' "$BASE"
+for i in $(seq 80); do
+  printf 'url = "%s/api/runs"\noutput = "%s"\nheader = "Content-Type: application/json"\ndata = "{}"\nwrite-out = "%%{http_code} %%{content_type} %%header{retry-after}\\n"\nnext\n' "$BASE" "$WORK/answer$i"
 done | sed '$d' >"$WORK/burst.conf"
 curl -s -m 50 -K "$WORK/burst.conf" >"$WORK/burst"
 check "a burst from one address is limited" 'grep -q 429 "$WORK/burst" && grep -q 400 "$WORK/burst"'
-get -H 'Content-Type: application/json' -d '{}' "$BASE/api/runs"
-check "the limit is explained as JSON" '[ "$STATUS" = 429 ] && header retry-after | grep -q . && body | grep -q "\"status\":429"'
+check "the limit is explained as JSON" 'grep -Eq "^429 application/problem\+json [0-9]+" "$WORK/burst" && grep -q "\"status\":429" "$WORK"/answer*'
 
 if [ -n "${STACK:-}" ]; then
   sleep 5 # The burst is forgotten again.
