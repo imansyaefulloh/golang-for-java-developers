@@ -463,7 +463,7 @@ Measure the real server with several visitors, at a quiet time.
 **Depends on:** T64 · **Size:** S · **Files:** `deploy/load-test.py`, `docs/deployment.md`
 
 ### [ ] T66: Rehearse a rollback and check the launch criteria [You]
-- [ ] The previous version was released by hand, and then the newest again.
+- [x] The previous version was released by hand, and then the newest again.
 - [ ] The off switch was tried. Lessons stayed readable, and the page explained why code can't run.
 - [ ] Every M2 criterion in the spec is ticked.
 
