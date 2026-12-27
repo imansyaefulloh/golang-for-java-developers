@@ -14,7 +14,7 @@ function open(path: string) {
 describe("App", () => {
   it("shows the home page", () => {
     open("/");
-    expect(screen.getByRole("heading", { level: 1, name: "Golang for Java Developers" })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Learn Go from the Java you know" })).toBeVisible();
   });
 
   it.each(["/nope", "/lessons", "/lessons/a/b"])("shows a helpful page for %s", (path) => {
