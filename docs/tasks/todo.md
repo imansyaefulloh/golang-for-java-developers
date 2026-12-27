@@ -17,11 +17,11 @@ Initialize Git with the branches `main` and `dev`, and connect it to a public Gi
 **Verify:** `git status --short` prints nothing, `git check-ignore .env web/node_modules web/dist` lists all three, and `git ls-remote --heads origin` shows both branches.
 **Depends on:** none · **Size:** S · **Files:** `.gitignore`, `README.md`
 
-### [ ] T2: Define jobs and their input rules
+### [x] T2: Define jobs and their input rules
 Create the Go module, and the types for a job and its result with every input rule from the spec.
-- [ ] Valid Java and Go jobs are accepted, including files one folder deep.
-- [ ] Each rule has a test that breaks it: language, number of files, total size, duplicate paths, bad paths such as `../x.go`, wrong extension, and missing main file.
-- [ ] The compile and run commands come only from the language, never from the request.
+- [x] Valid Java and Go jobs are accepted, including files one folder deep.
+- [x] Each rule has a test that breaks it: language, number of files, total size, duplicate paths, bad paths such as `../x.go`, wrong extension, and missing main file.
+- [x] The compile and run commands come only from the language, never from the request.
 
 **Verify:** `cd server && go vet ./... && go test -race ./internal/job/`
 **Depends on:** T1 · **Size:** S · **Files:** `server/go.mod`, `server/internal/job/job.go`, `job_test.go`
