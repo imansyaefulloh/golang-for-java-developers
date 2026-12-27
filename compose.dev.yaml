@@ -8,3 +8,6 @@ services:
   runner:
     image: gfj-runner:local
     build: {context: ., dockerfile: deploy/runner/Dockerfile}
+    environment:
+      # Lets RUNNER_RUNTIME=runc work. Production never sets this.
+      RUNNER_ALLOW_NO_GVISOR: "yes"

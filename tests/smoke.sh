@@ -1,10 +1,12 @@
 #!/bin/bash
 # Sends real programs to a running api and checks the answers.
-# Usage: tests/smoke.sh [address]
+# Usage: tests/smoke.sh [basics|separation]...   (all groups without arguments)
+# API=http://127.0.0.1:3301 is the address to test.
 set -u
 
-API="${1:-http://127.0.0.1:3301}"
+API="${API:-http://127.0.0.1:3301}"
 ROUNDS=5
+HERE="$(cd "$(dirname "$0")" && pwd)"
 JAVA='{"language":"java","files":[{"path":"Main.java","content":"public class Main { public static void main(String[] a) { System.out.println(\"Java \" + (40 + 2)); } }"}]}'
 GO='{"language":"go","files":[{"path":"main.go","content":"package main\n\nimport \"fmt\"\n\nfunc main() { fmt.Println(\"Go\", 40+2) }"}]}'
 BROKEN='{"language":"go","files":[{"path":"main.go","content":"package main\n\nfunc main() { x }"}]}'
@@ -28,10 +30,25 @@ for _ in $(seq 30); do
 done
 expect "four runners are ready" '"readyRunners":4' "$health"
 
-for round in $(seq "$ROUNDS"); do
-  expect "Java, round $round" '"status":"success","stdout":"Java 42\n"' "$(send "$JAVA")"
-  expect "Go, round $round" '"status":"success","stdout":"Go 42\n"' "$(send "$GO")"
+# go_job <file>: a job with one Go program.
+go_job() { jq -n --rawfile code "$1" '{language: "go", files: [{path: "main.go", content: $code}]}'; }
+
+basics() {
+  for round in $(seq "$ROUNDS"); do
+    expect "Java, round $round" '"status":"success","stdout":"Java 42\n"' "$(send "$JAVA")"
+    expect "Go, round $round" '"status":"success","stdout":"Go 42\n"' "$(send "$GO")"
+  done
+  expect "compile error" '"status":"compile_error"' "$(send "$BROKEN")"
+  expect "bad request" '"status":400' "$(send '{}')"
+}
+
+separation() {
+  expect "own server on 127.0.0.1" '"stdout":"hello from my own server"' "$(send "$(go_job "$HERE/programs/own-server.go")")"
+  expect "nothing else is visible" '"stdout":"processes: 2\nnetwork cards: lo\napi: unreachable\nuser: 65532\nrunner settings found: 0\n"' \
+    "$(send "$(go_job "$HERE/programs/surroundings.go")")"
+}
+
+for group in "${@:-basics separation}"; do
+  for name in $group; do "$name"; done
 done
-expect "compile error" '"status":"compile_error"' "$(send "$BROKEN")"
-expect "bad request" '"status":400' "$(send '{}')"
 exit $failed
