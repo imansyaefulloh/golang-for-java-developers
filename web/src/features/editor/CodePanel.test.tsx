@@ -13,7 +13,7 @@ const original = [
 
 function Panel({ files }: { files: SourceFile[] }) {
   const code = useCode(files);
-  return <CodePanel language="go" files={code.files} onEdit={code.edit} />;
+  return <CodePanel language="go" files={code.files} onEdit={code.edit} run={{ phase: "idle" }} onRun={() => {}} />;
 }
 
 /** Real typing needs a browser, so tests change the document instead. */

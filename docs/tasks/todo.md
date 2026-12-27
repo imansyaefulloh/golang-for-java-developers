@@ -190,11 +190,11 @@ Add the web app to the development Compose setup.
 **Verify:** start from a clean checkout, following only `README.md`.
 **Depends on:** T7, T13 · **Size:** M · **Files:** `compose.dev.yaml`, `deploy/web/Dockerfile.dev`, `web/vite.config.ts`, `README.md`
 
-### [ ] T20: Run code from the page
+### [x] T20: Run code from the page
 Connect the Run buttons and show the output below each editor.
-- [ ] The panel shows waiting, running and the result with its duration.
-- [ ] Compile errors, crashes, timeouts, memory limits, cut output, `429`, `503` and a lost connection each show a clear message.
-- [ ] Output appears as plain text, and a program that prints HTML proves it in a test.
+- [x] The panel shows waiting, running and the result with its duration.
+- [x] Compile errors, crashes, timeouts, memory limits, cut output, `429`, `503` and a lost connection each show a clear message.
+- [x] Output appears as plain text, and a program that prints HTML proves it in a test.
 
 **Verify:** `cd web && npm test -- --run`, and run lesson 1 in both languages in the browser.
 **Depends on:** T18, T19 · **Size:** M · **Files:** `web/src/features/runner/runApi.ts`, `useRun.ts`, `OutputPanel.tsx`, `runApi.test.ts`, `OutputPanel.test.tsx`

@@ -8,6 +8,7 @@ import { Explanation } from "@/features/lesson/Explanation";
 import { LessonNavigation } from "@/features/lesson/LessonNavigation";
 import { findLesson, loadLesson } from "@/features/lesson/lessons";
 import type { LessonInfo } from "@/features/lesson/lessonTypes";
+import { useRun, useRunsOff } from "@/features/runner/useRun";
 import { NotFoundPage } from "./NotFoundPage";
 
 export default function LessonPage() {
@@ -19,6 +20,9 @@ function Lesson({ lesson }: { lesson: LessonInfo }) {
   const { explanation, code } = use(loadLesson(lesson.slug));
   const java = useCode(code.java);
   const go = useCode(code.go);
+  const [runsOff, setRunsOff] = useRunsOff();
+  const javaRun = useRun("java", setRunsOff);
+  const goRun = useRun("go", setRunsOff);
   return (
     <div className="flex flex-col lg:h-dvh lg:min-h-144">
       <header className="flex items-center gap-4 border-b bg-card px-4 py-2.5">
@@ -30,12 +34,17 @@ function Lesson({ lesson }: { lesson: LessonInfo }) {
           {lesson.number}. {lesson.title}
         </PageHeading>
       </header>
+      {runsOff && (
+        <p role="status" className="border-b bg-secondary px-4 py-2 text-sm">
+          Running programs is switched off at the moment. You can still read all lessons and change the code.
+        </p>
+      )}
       <main className="grid min-h-0 flex-1 lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[23rem_minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-label="Explanation" className="overflow-y-auto bg-card px-5 pb-8 lg:border-r">
           <Explanation text={explanation} />
         </section>
-        <CodePanel language="java" files={java.files} onEdit={java.edit} />
-        <CodePanel language="go" files={go.files} onEdit={go.edit} />
+        <CodePanel language="java" files={java.files} onEdit={java.edit} run={javaRun.state} onRun={runsOff ? undefined : () => void javaRun.run(java.files)} />
+        <CodePanel language="go" files={go.files} onEdit={go.edit} run={goRun.state} onRun={runsOff ? undefined : () => void goRun.run(go.files)} />
       </main>
       <LessonNavigation lesson={lesson} />
     </div>
