@@ -464,8 +464,8 @@ New behavior starts with a failing test. There is no overall coverage target, bu
 
 - [x] All 28 lessons are published and pass the lesson check.
 - [x] All sandbox attacks are contained on the VPS, and no other container there restarts.
-- [ ] With an empty line, 95% of runs of unedited lesson code finish within 6 seconds on the VPS.
-- [ ] With 10 visitors running code at once, every request gets a result or a clear "busy" message, and the VPS's other sites keep responding.
+- [x] With an empty line, 95% of runs of unedited lesson code finish within 6 seconds on the VPS.
+- [x] With 10 visitors running code at once, every request gets a result or a clear "busy" message, and the VPS's other sites keep responding.
 - [x] The 21st run within 5 minutes from one address gets `429`.
 - [ ] Explanations and code stay readable while the api is stopped.
 - [x] Automatic accessibility checks find no WCAG 2.2 AA violations, and every feature works with the keyboard.

@@ -453,11 +453,11 @@ Merge `dev` into `main`. `deploy/setup-github.sh` has switched releases on befor
 **Verify:** `deploy/test-stack.sh https://golang-for-java-developers.imans.dev`
 **Depends on:** T37, T63 · **Size:** S · **Files:** none
 
-### [ ] T65: Test the load and tune the limits [You]
+### [x] T65: Test the load and tune the limits [You]
 Measure the real server with several visitors, at a quiet time.
-- [ ] With an empty line, 95% of runs of unedited lesson code finish within 6 seconds.
-- [ ] With 10 visitors at once, every request gets a result or a clear "busy" message.
-- [ ] The VPS's other sites keep responding, and changed limits are in the spec.
+- [x] With an empty line, 95% of runs of unedited lesson code finish within 6 seconds.
+- [x] With 10 visitors at once, every request gets a result or a clear "busy" message.
+- [x] The VPS's other sites keep responding, and changed limits are in the spec.
 
 **Verify:** `deploy/load-test.py`, with the results in `docs/deployment.md`.
 **Depends on:** T64 · **Size:** S · **Files:** `deploy/load-test.py`, `docs/deployment.md`

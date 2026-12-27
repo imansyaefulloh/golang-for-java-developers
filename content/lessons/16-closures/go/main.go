@@ -25,8 +25,8 @@ func main() {
 	fmt.Println("By length:", names)
 
 	limit := 4
-	short := slices.DeleteFunc(names, func(name string) bool {
+	names = slices.DeleteFunc(names, func(name string) bool {
 		return len(name) > limit
 	})
-	fmt.Println("Short enough:", short)
+	fmt.Println("Short enough:", names)
 }
