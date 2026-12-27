@@ -459,8 +459,8 @@ Measure the real server with several visitors, at a quiet time.
 - [ ] With 10 visitors at once, every request gets a result or a clear "busy" message.
 - [ ] The VPS's other sites keep responding, and changed limits are in the spec.
 
-**Verify:** `deploy/load-test.sh`, with the results in `docs/deployment.md`.
-**Depends on:** T64 · **Size:** S · **Files:** `deploy/load-test.sh`, `docs/deployment.md`
+**Verify:** `deploy/load-test.py`, with the results in `docs/deployment.md`.
+**Depends on:** T64 · **Size:** S · **Files:** `deploy/load-test.py`, `docs/deployment.md`
 
 ### [ ] T66: Rehearse a rollback and check the launch criteria [You]
 - [ ] The previous version was released by hand, and then the newest again.
