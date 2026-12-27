@@ -405,7 +405,7 @@ The [criteria for every lesson](#criteria-for-every-lesson) apply to T40–T62. 
 | Done | Task | Lesson | Must explain |
 |---|---|---|---|
 | [x] | T53 | 18. Wrapping and inspecting errors | `%w`, `errors.Is` and `errors.As` compared with causes |
-| [ ] | T54 | 19. `defer`, `panic` and `recover` | `defer` compared with `finally` and try-with-resources |
+| [x] | T54 | 19. `defer`, `panic` and `recover` | `defer` compared with `finally` and try-with-resources |
 | [ ] | T55 | 20. `nil` compared with `null` | Usable `nil` slices, and an interface that holds a `nil` pointer |
 
 - [ ] **Review:** the owner has approved this section.
