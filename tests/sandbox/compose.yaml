@@ -8,6 +8,8 @@ services:
     image: gfj-api:attack
     build: {context: ., dockerfile: deploy/api/Dockerfile}
     ports: ["127.0.0.1:3399:8080"]
+    environment:
+      API_RUNS_PER_VISITOR: 1000 # All attacks come from one address.
 
   runner:
     image: gfj-runner:attack

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/imansyaefulloh/golang-for-java-developers/server/internal/job"
+	"github.com/imansyaefulloh/golang-for-java-developers/server/internal/limit"
 	"github.com/imansyaefulloh/golang-for-java-developers/server/internal/queue"
 )
 
@@ -23,10 +24,21 @@ type health struct {
 	ReadyRunners int    `json:"readyRunners"`
 }
 
+// Config is what the handler needs.
+type Config struct {
+	Jobs     Queue
+	Visitors *limit.Visitors
+	Log      *slog.Logger
+	// BehindProxy means that nginx passes on the visitor's address. Without
+	// nginx in front, visitors could claim any address.
+	BehindProxy bool
+}
+
 // Handler answers everything under /api.
-func Handler(jobs Queue, log *slog.Logger) http.Handler {
+func Handler(config Config) http.Handler {
+	jobs, log := config.Jobs, config.Log
 	mux := http.NewServeMux()
-	mux.Handle("POST /api/runs", runs{jobs, log})
+	mux.Handle("POST /api/runs", runs{config})
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(health{"ok", jobs.Ready()})

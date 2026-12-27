@@ -4,6 +4,9 @@ services:
     image: gfj-api:local
     build: {context: ., dockerfile: deploy/api/Dockerfile}
     ports: ["127.0.0.1:${API_PORT:-3301}:8080"]
+    environment:
+      # The tests run more programs than a visitor may. The default is 20.
+      API_RUNS_PER_VISITOR: ${API_RUNS_PER_VISITOR:-1000}
 
   runner:
     image: gfj-runner:local

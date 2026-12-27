@@ -104,14 +104,14 @@ Write the attack tests, and make them easy to run on the VPS as well.
 **Verify:** `./tests/sandbox/check.sh` passes locally with gVisor.
 **Depends on:** T9 · **Size:** M · **Files:** `tests/sandbox/sandbox_test.go`, `attacks/probe.go`, `check.sh`, `compose.yaml`, `docs/decisions/001-sandbox.md`
 
-### [ ] T11: Limit each visitor
+### [x] T11: Limit each visitor
 Count runs per IPv4 address or IPv6 /64 network.
-- [ ] The 21st run within 5 minutes, and a third run in line at once, get `429` with `Retry-After`.
-- [ ] The visitor's address comes from the proxy header only when the setting for it is on.
-- [ ] Addresses stay in memory only, and old entries are removed.
+- [x] The 21st run within 5 minutes, and a third run in line at once, get `429` with `Retry-After`.
+- [x] The visitor's address comes from the proxy header only when the setting for it is on.
+- [x] Addresses stay in memory only, and old entries are removed.
 
 **Verify:** `cd server && go test -race ./internal/limit/ ./internal/web/`
-**Depends on:** T6 · **Size:** M · **Files:** `server/internal/limit/limit.go`, `limit_test.go`, `server/internal/web/runs.go`, `server/cmd/api/main.go`
+**Depends on:** T6 · **Size:** M · **Files:** `server/internal/limit/limit.go`, `limit_test.go`, `server/internal/web/runs.go`, `web.go`, `server/cmd/api/main.go`, `compose.dev.yaml`
 
 ### [ ] T12: Add the off switch
 Let one setting stop all runs without stopping the site.

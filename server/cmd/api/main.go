@@ -11,9 +11,11 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
+	"github.com/imansyaefulloh/golang-for-java-developers/server/internal/limit"
 	"github.com/imansyaefulloh/golang-for-java-developers/server/internal/queue"
 	"github.com/imansyaefulloh/golang-for-java-developers/server/internal/web"
 )
@@ -35,10 +37,32 @@ func main() {
 	}
 }
 
+// settings come from the environment.
+type settings struct {
+	secret         string
+	behindProxy    bool
+	runsPerVisitor int // in 5 minutes
+}
+
+func readSettings() (settings, error) {
+	s := settings{secret: os.Getenv("RUNNER_SECRET"), behindProxy: os.Getenv("API_BEHIND_PROXY") == "yes", runsPerVisitor: 20}
+	if s.secret == "" {
+		return s, errors.New("RUNNER_SECRET is missing")
+	}
+	if value := os.Getenv("API_RUNS_PER_VISITOR"); value != "" {
+		runs, err := strconv.Atoi(value)
+		if err != nil || runs < 1 {
+			return s, fmt.Errorf("API_RUNS_PER_VISITOR is %q, but must be a positive number", value)
+		}
+		s.runsPerVisitor = runs
+	}
+	return s, nil
+}
+
 func run(ctx context.Context) error {
-	secret := os.Getenv("RUNNER_SECRET")
-	if secret == "" {
-		return errors.New("RUNNER_SECRET is missing")
+	settings, err := readSettings()
+	if err != nil {
+		return err
 	}
 	visitors, err := net.Listen("tcp", cmp.Or(os.Getenv("API_ADDRESS"), ":8080"))
 	if err != nil {
@@ -49,13 +73,13 @@ func run(ctx context.Context) error {
 		visitors.Close()
 		return err
 	}
-	return serve(ctx, visitors, runners, secret, slog.Default())
+	return serve(ctx, visitors, runners, settings, slog.Default())
 }
 
 // serve answers visitors and runners on separate addresses until the context
 // ends. Only the internal network can reach the runners' one.
-func serve(ctx context.Context, visitors, runners net.Listener, secret string, log *slog.Logger) error {
-	jobs := queue.New(secret)
+func serve(ctx context.Context, visitors, runners net.Listener, settings settings, log *slog.Logger) error {
+	jobs := queue.New(settings.secret)
 	// Ending this context ends the requests that are still open.
 	open, end := context.WithCancel(context.WithoutCancel(ctx))
 	defer end()
@@ -68,7 +92,11 @@ func serve(ctx context.Context, visitors, runners net.Listener, secret string, l
 			ErrorLog:          slog.NewLogLogger(log.Handler(), slog.LevelWarn),
 		}
 	}
-	site, desk := server(web.Handler(jobs, log)), server(jobs.Runners())
+	site := server(web.Handler(web.Config{
+		Jobs: jobs, Log: log, BehindProxy: settings.behindProxy,
+		Visitors: limit.New(settings.runsPerVisitor, 5*time.Minute, 2),
+	}))
+	desk := server(jobs.Runners())
 
 	failed := make(chan error, 2)
 	go func() { failed <- site.Serve(visitors) }()
