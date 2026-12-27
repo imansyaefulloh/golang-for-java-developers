@@ -53,14 +53,14 @@ Write the program that takes one job, compiles and runs it, reports the result a
 **Verify:** `cd server && go test -race ./internal/runner/` (uses the local Go and Java)
 **Depends on:** T3, T4 · **Size:** M · **Files:** `server/cmd/runner/main.go`, `server/internal/runner/runner.go`, `commands.go`, `runner_test.go`
 
-### [ ] T6: Add the run API
+### [x] T6: Add the run API
 Offer `POST /api/runs` and `GET /api/health`.
-- [ ] The answer streams `waiting`, `running` and `result` lines as they happen.
-- [ ] Bad input, a request that is too large and a full line return `400`, `413` and `503` as `application/problem+json`.
-- [ ] Logs contain no submitted code and no full IP addresses, and a test proves it.
+- [x] The answer streams `waiting`, `running` and `result` lines as they happen.
+- [x] Bad input, a request that is too large and a full line return `400`, `413` and `503` as `application/problem+json`.
+- [x] Logs contain no submitted code and no full IP addresses, and a test proves it.
 
 **Verify:** `cd server && go test -race ./internal/web/ ./cmd/api/`
-**Depends on:** T4 · **Size:** M · **Files:** `server/cmd/api/main.go`, `server/internal/web/runs.go`, `health.go`, `runs_test.go`
+**Depends on:** T4 · **Size:** M · **Files:** `server/cmd/api/main.go`, `main_test.go`, `server/internal/web/web.go`, `runs.go`, `runs_test.go`
 
 ### [ ] T7: Start the backend with Compose
 Run the api and four runners together for development.
@@ -119,7 +119,7 @@ Let one setting stop all runs without stopping the site.
 - [ ] The api starts and stays healthy without any runner.
 
 **Verify:** `cd server && go test -race ./internal/web/`
-**Depends on:** T7 · **Size:** S · **Files:** `server/internal/web/health.go`, `server/cmd/api/main.go`
+**Depends on:** T7 · **Size:** S · **Files:** `server/internal/web/web.go`, `server/cmd/api/main.go`
 
 ### Checkpoint B: runs are safe locally
 - [ ] Every attack is contained, and the next run after each one works.
