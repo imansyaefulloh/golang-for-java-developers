@@ -308,7 +308,7 @@ Exact versions are pinned in lockfiles and image tags. If two tools conflict, us
 
 ## Commands
 
-These are the commands the project will provide. None exist yet.
+Run them from the folder named in each comment.
 
 ```bash
 # Everything, development (from the project root)

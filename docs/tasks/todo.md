@@ -321,13 +321,13 @@ Release one commit on the VPS, and return to the previous one if it isn't health
 **Verify:** `deploy/test-deploy.sh` covers all three.
 **Depends on:** T32 · **Size:** S · **Files:** `deploy/deploy.sh`, `deploy/test-deploy.sh`
 
-### [ ] T35: Release automatically from `main`
+### [x] T35: Release automatically from `main`
 Add the workflow that builds, uploads and releases after CI passes on `main`.
-- [ ] It does nothing until `DEPLOY_ENABLED` is `true`.
-- [ ] Only commits that passed CI on `main` are released. An earlier one can be released by hand.
-- [ ] Only the release job, limited to `main`, can read the deployment secrets.
+- [x] It does nothing until `DEPLOY_ENABLED` is `true`.
+- [x] Only commits that passed CI on `main` are released. An earlier one can be released by hand.
+- [x] Only the release job, limited to `main`, can read the deployment secrets.
 
-**Verify:** merging into `main` with the variable unset starts no release job.
+**Verify:** merging into `main` with the variable unset starts no release job. This is still to be seen, at the owner's next merge into `main`.
 **Depends on:** T33, T34 · **Size:** S · **Files:** `.github/workflows/deploy.yml`
 
 ### [ ] T36: Measure the sandbox on the VPS [You]
