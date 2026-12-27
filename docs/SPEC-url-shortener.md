@@ -119,8 +119,18 @@ In addition:
 
 Accounts, own codes, expiry dates, statistics beyond a count, a web page for the shortener, caching, and rate limits. The last step suggests some of them as exercises.
 
-## Questions for the owner
+## Answers from the owner
 
-1. **Database access:** `pgx` directly, as above, or `database/sql` with `pgx` as its driver? `database/sql` resembles JDBC more closely, and `pgx` is what many new Go projects use. The draft assumes `pgx`.
-2. **Java:** compare with Spring, as above, although it can't run on the site? Or show Java only in the steps with a Run button? The draft assumes Spring in a block that can be opened.
-3. **Visit counts:** keep them? They make steps 4 and 5 more interesting, because reading a link also changes it. The draft keeps them.
+From 2026-12-27:
+
+1. **Database access:** `pgx` directly.
+2. **Java:** open. The owner asked for a recommendation, which is below.
+3. **Visit counts:** they stay.
+
+### Recommendation for Java
+
+Keep Spring in a block that can be opened, as above, with three rules:
+
+- It shows only the part that matches the Go code, in at most about 25 lines.
+- It says that this code doesn't run on the site.
+- It comes from a small Spring project in this repository, which CI compiles. Code that nobody compiles soon contains mistakes.
