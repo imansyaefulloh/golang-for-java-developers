@@ -1,0 +1,26 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+
+# Dependencies and build output
+node_modules
+dist
+bin
+coverage
+test-results
+playwright-report
+*.class
+*.test
+*.out
+
+# Editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Written by the release script
+.deployed
+.deploy.lock

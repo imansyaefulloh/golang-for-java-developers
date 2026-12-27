@@ -1,0 +1,488 @@
+# Tasks: Golang for Java Developers — V1
+
+Order, decisions and risks: [plan.md](plan.md). Requirements: [SPEC.md](../SPEC.md).
+
+**A task is done only when** all its criteria are met, linters, type checks and tests pass for the code it touched, the spec still matches what was built, and its branch is merged into `dev`.
+
+**[You]** marks tasks that need the owner's action or access. Sizes: **S** is 1 to 2 files, **M** is 3 to 5. Generated files, lockfiles and small test data don't count.
+
+## Phase 1: First run
+
+### [ ] T1: Set up the repository [You: GitHub]
+Initialize Git with the branches `main` and `dev`, and connect it to a public GitHub repository.
+- [x] The first commit on `main` contains the docs, `README.md` and `.gitignore`. `dev` starts from it.
+- [x] `.env`, build output and dependency folders are ignored.
+- [ ] Both branches are on GitHub, in a public repository.
+
+**Verify:** `git status --short` prints nothing, `git check-ignore .env web/node_modules web/dist` lists all three, and `git ls-remote --heads origin` shows both branches.
+**Depends on:** none · **Size:** S · **Files:** `.gitignore`, `README.md`
+
+### [ ] T2: Define jobs and their input rules
+Create the Go module, and the types for a job and its result with every input rule from the spec.
+- [ ] Valid Java and Go jobs are accepted, including files one folder deep.
+- [ ] Each rule has a test that breaks it: language, number of files, total size, duplicate paths, bad paths such as `../x.go`, wrong extension, and missing main file.
+- [ ] The compile and run commands come only from the language, never from the request.
+
+**Verify:** `cd server && go vet ./... && go test -race ./internal/job/`
+**Depends on:** T1 · **Size:** S · **Files:** `server/go.mod`, `server/internal/job/job.go`, `job_test.go`
+
+### [ ] T3: Build the runner image
+Create one image with Go 1.27, JDK 21 and a filled Go build cache.
+- [ ] A small Java and a small Go program compile and run in it without a network, as an ordinary user, with a read-only system.
+- [ ] Both also work with `--runtime=runsc`, 512 MB of memory and 128 processes.
+- [ ] A Go program that uses `fmt`, `sync`, `net/http` and `encoding/json` compiles within 5 seconds on the development computer.
+
+**Verify:** `docker build -t gfj-runner:local -f deploy/runner/Dockerfile . && deploy/runner/test.sh`
+**Depends on:** T1 · **Size:** M · **Files:** `deploy/runner/Dockerfile`, `deploy/runner/warm/main.go`, `deploy/runner/test.sh`
+
+### [ ] T4: Add the queue
+Hold waiting jobs in the api, and hand each one to a runner that asks for work.
+- [ ] One job runs at a time and 10 can wait. The next is refused, and a job that waits longer than 20 seconds ends as `unavailable`.
+- [ ] A visitor who leaves removes a waiting job. A runner that goes silent for 5 seconds ends its job.
+- [ ] Runner requests without the right secret are refused.
+
+**Verify:** `cd server && go test -race ./internal/queue/`
+**Depends on:** T2 · **Size:** M · **Files:** `server/internal/queue/queue.go`, `runners.go`, `client.go`, `queue_test.go`
+
+### [ ] T5: Run one job in the supervisor
+Write the program that takes one job, compiles and runs it, reports the result and exits.
+- [ ] Working code, a compile error and a crash end as `success`, `compile_error` and `runtime_error` for both languages, with the right output and exit code.
+- [ ] The supervisor creates `go.mod` for Go jobs.
+- [ ] It exits after one job, and stays at least 10 seconds in total.
+
+**Verify:** `cd server && go test -race ./internal/runner/` (uses the local Go and Java)
+**Depends on:** T3, T4 · **Size:** M · **Files:** `server/cmd/runner/main.go`, `server/internal/runner/runner.go`, `commands.go`, `runner_test.go`
+
+### [ ] T6: Add the run API
+Offer `POST /api/runs` and `GET /api/health`.
+- [ ] The answer streams `waiting`, `running` and `result` lines as they happen.
+- [ ] Bad input, a request that is too large and a full line return `400`, `413` and `503` as `application/problem+json`.
+- [ ] Logs contain no submitted code and no full IP addresses, and a test proves it.
+
+**Verify:** `cd server && go test -race ./internal/web/ ./cmd/api/`
+**Depends on:** T4 · **Size:** M · **Files:** `server/cmd/api/main.go`, `server/internal/web/runs.go`, `health.go`, `runs_test.go`
+
+### [ ] T7: Start the backend with Compose
+Run the api and four runners together for development.
+- [ ] One command starts everything. `/api/health` reports four ready runners.
+- [ ] The runners use gVisor if it is installed. They are only on an internal network without internet access, and no container has the Docker socket.
+- [ ] A Java and a Go job sent with `curl` return the expected output, five times in a row.
+
+**Verify:** `docker compose -f compose.yaml -f compose.dev.yaml up --build --wait && tests/smoke.sh`
+**Depends on:** T5, T6 · **Size:** M · **Files:** `compose.yaml`, `compose.dev.yaml`, `deploy/api/Dockerfile`, `tests/smoke.sh`
+
+### Checkpoint A: first run
+- [ ] Java and Go run through the API inside gVisor.
+- [ ] All server tests pass.
+
+## Phase 2: Safe runs
+
+### [ ] T8: Separate visitors' code from the supervisor
+Start each program with its own network, process list and user inside the container.
+- [ ] The program can't see or stop the supervisor, reach the api, or find the runner secret.
+- [ ] It can still open a server on `127.0.0.1` and call it.
+- [ ] In production mode, the runner refuses to work without gVisor.
+
+**Verify:** `tests/smoke.sh`, and `cd server && go test -race ./internal/runner/`
+**Depends on:** T7 · **Size:** M · **Files:** `server/internal/runner/inside.go`, `loopback.go`, `inside_test.go`, `deploy/runner/seccomp.json`, `compose.yaml`
+
+### [ ] T9: Enforce the run limits
+Stop programs that use too much time, memory, output or too many processes.
+- [ ] An endless loop ends as `timeout` after 15 seconds, including compilation.
+- [ ] A Java and a Go program that fill the memory both end as `memory_limit`.
+- [ ] Output stops at 64 KB with `truncated: true`, and nothing from a stopped program keeps running.
+
+**Verify:** `cd server && go test -race ./internal/runner/ && ../tests/smoke.sh limits`
+**Depends on:** T8 · **Size:** M · **Files:** `server/internal/runner/limits.go`, `limits_test.go`, `runner.go`, `compose.yaml`, `tests/smoke.sh`
+
+### [ ] T10: Attack the sandbox
+Write the attack tests, and make them easy to run on the VPS as well.
+- [ ] Attacks on the internet, the host, other containers, the api, host files, the supervisor and the Docker socket all fail.
+- [ ] Floods of memory, processes, files and output are stopped by their limits, and the next run works.
+- [ ] With the separation from T8 removed on purpose, the test reports a failure.
+
+**Verify:** `./tests/sandbox/check.sh` passes locally with gVisor.
+**Depends on:** T9 · **Size:** M · **Files:** `tests/sandbox/sandbox_test.go`, `check.sh`, `compose.yaml`, `docs/decisions/001-sandbox.md`
+
+### [ ] T11: Limit each visitor
+Count runs per IPv4 address or IPv6 /64 network.
+- [ ] The 21st run within 5 minutes, and a third run in line at once, get `429` with `Retry-After`.
+- [ ] The visitor's address comes from the proxy header only when the setting for it is on.
+- [ ] Addresses stay in memory only, and old entries are removed.
+
+**Verify:** `cd server && go test -race ./internal/limit/ ./internal/web/`
+**Depends on:** T6 · **Size:** M · **Files:** `server/internal/limit/limit.go`, `limit_test.go`, `server/internal/web/runs.go`, `server/cmd/api/main.go`
+
+### [ ] T12: Add the off switch
+Let one setting stop all runs without stopping the site.
+- [ ] With runs switched off, `POST /api/runs` returns `503`, and `/api/health` says that runs are off.
+- [ ] The api starts and stays healthy without any runner.
+
+**Verify:** `cd server && go test -race ./internal/web/`
+**Depends on:** T7 · **Size:** S · **Files:** `server/internal/web/health.go`, `server/cmd/api/main.go`
+
+### Checkpoint B: runs are safe locally
+- [ ] Every attack is contained, and the next run after each one works.
+- [ ] The owner has read `docs/decisions/001-sandbox.md`, including what risk remains.
+
+## Phase 3: Lesson page
+
+### [ ] T13: Create the web app
+Set up React, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router, ESLint and Vitest.
+- [ ] Two empty pages exist: `/` and `/lessons/:slug`. Unknown addresses show a "not found" page.
+- [ ] TypeScript runs in strict mode, and `any` is a lint error.
+- [ ] `lint`, `typecheck`, `test` and `build` all pass.
+
+**Verify:** `cd web && npm ci && npm run lint && npm run typecheck && npm test -- --run && npm run build`
+**Depends on:** T1 · **Size:** M · **Files:** `web/package.json`, `vite.config.ts`, `eslint.config.js`, `src/App.tsx`, `src/App.test.tsx`
+
+### [ ] T14: Add CI [You: push]
+Check every pull request and every push to `dev` and `main` on GitHub.
+- [ ] The web and server jobs run their linters, type checks, tests and builds.
+- [ ] Actions are pinned to full commit SHAs, and the workflow can only read the repository.
+- [ ] A deliberately broken test on a trial branch makes CI fail.
+
+**Verify:** CI is green for `dev` on GitHub.
+**Depends on:** T2, T13 · **Size:** S · **Files:** `.github/workflows/ci.yml`
+
+### [ ] T15: Define the lesson format with lesson 1
+Load lessons from `content/lessons/` at build time, and write "Hello, Go: program structure and variables".
+- [ ] Lesson 1 meets the [lesson criteria](#criteria-for-every-lesson).
+- [ ] A missing file, an unknown section, a duplicate slug or an incomplete header stops the build with a message that names the lesson.
+- [ ] Lessons are sorted by folder number.
+
+**Verify:** `cd web && npm test -- --run lessons && npm run build`
+**Depends on:** T13 · **Size:** M · **Files:** `web/src/features/lesson/lessons.ts`, `lessons.test.ts`, `content/lessons/01-hello-go/`
+
+### [ ] T16: Check every lesson automatically
+Write the command that compiles and runs each lesson and compares its output.
+- [ ] It names the lesson and shows the difference when output doesn't match.
+- [ ] For `output: varies`, the same lines in another order pass, and a missing line fails.
+- [ ] Go code that isn't formatted with `gofmt` fails. CI runs the check.
+
+**Verify:** `cd server && go test ./cmd/lessoncheck/ && go run ./cmd/lessoncheck ../content/lessons`
+**Depends on:** T14, T15 · **Size:** M · **Files:** `server/cmd/lessoncheck/main.go`, `check.go`, `check_test.go`, `.github/workflows/ci.yml`
+
+### [ ] T17: Show a lesson
+Build the page layout with the explanation, the title, and links to the previous and next lesson.
+- [ ] At 1,440 px, the explanation, Java and Go are next to each other, as in the spec's drawing.
+- [ ] Code in the explanation is highlighted, and raw HTML in lesson text isn't rendered.
+- [ ] The page title and headings match the lesson, and an unknown slug shows "not found".
+
+**Verify:** `cd web && npm test -- --run`, and look at `/lessons/hello-go` in the browser.
+**Depends on:** T15 · **Size:** M · **Files:** `web/src/pages/LessonPage.tsx`, `LessonPage.test.tsx`, `web/src/features/lesson/Explanation.tsx`, `LessonNavigation.tsx`
+
+### [ ] T18: Add the code editors
+Show each language in a CodeMirror editor.
+- [ ] Java and Go code is highlighted and can be edited, and lines are numbered.
+- [ ] Lessons with several files show file tabs, and switching between them keeps edits.
+- [ ] Tab indents, and Escape followed by Tab leaves the editor.
+
+**Verify:** `cd web && npm test -- --run`, and edit both programs in the browser.
+**Depends on:** T17 · **Size:** M · **Files:** `web/src/features/editor/CodeEditor.tsx`, `FileTabs.tsx`, `CodePanel.tsx`, `CodePanel.test.tsx`
+
+### [ ] T19: Start the whole site with one command
+Add the web app to the development Compose setup.
+- [ ] `docker compose -f compose.yaml -f compose.dev.yaml up --build` serves the site on `127.0.0.1`.
+- [ ] Changes to the web app and lessons appear without a restart.
+- [ ] `/api` reaches the api from the page, and streamed lines arrive one by one.
+
+**Verify:** start from a clean checkout, following only `README.md`.
+**Depends on:** T7, T13 · **Size:** M · **Files:** `compose.dev.yaml`, `deploy/web/Dockerfile.dev`, `web/vite.config.ts`, `README.md`
+
+### [ ] T20: Run code from the page
+Connect the Run buttons and show the output below each editor.
+- [ ] The panel shows waiting, running and the result with its duration.
+- [ ] Compile errors, crashes, timeouts, memory limits, cut output, `429`, `503` and a lost connection each show a clear message.
+- [ ] Output appears as plain text, and a program that prints HTML proves it in a test.
+
+**Verify:** `cd web && npm test -- --run`, and run lesson 1 in both languages in the browser.
+**Depends on:** T18, T19 · **Size:** M · **Files:** `web/src/features/runner/runApi.ts`, `useRun.ts`, `OutputPanel.tsx`, `runApi.test.ts`, `OutputPanel.test.tsx`
+
+### [ ] T21: Run both languages together
+Add **Run both** and the keyboard shortcut.
+- [ ] Each result appears as soon as it is ready, and one failing doesn't hide the other.
+- [ ] `Ctrl+Enter` or `Cmd+Enter` runs the focused editor.
+- [ ] A second click while a run is active does nothing, and leaving the page cancels it.
+
+**Verify:** `cd web && npm test -- --run`
+**Depends on:** T20 · **Size:** M · **Files:** `web/src/features/runner/RunBothButton.tsx`, `RunBothButton.test.tsx`, `useRun.ts`, `web/src/pages/LessonPage.tsx`
+
+### [ ] T22: Save edits and add Reset
+Keep edited code in the browser, and let the learner go back to the original.
+- [ ] Edits are still there after a reload. Unedited lessons store nothing.
+- [ ] Reset asks for confirmation only when there are edits, and affects one language.
+- [ ] Everything else works when `localStorage` is blocked, full or damaged.
+
+**Verify:** `cd web && npm test -- --run`
+**Depends on:** T18 · **Size:** M · **Files:** `web/src/lib/storage.ts`, `storage.test.ts`, `web/src/features/editor/useSavedCode.ts`, `ResetButton.tsx`, `CodePanel.tsx`
+
+### [ ] T23: Add the home page and progress
+List the lessons, remember finished ones, and offer to continue.
+- [ ] Lessons are grouped by section, and finished ones are marked.
+- [ ] The button says "Start" on the first visit, and later continues with the last lesson opened.
+- [ ] "Mark as done" can be undone, and the lesson menu shows the same marks.
+
+**Verify:** `cd web && npm test -- --run`
+**Depends on:** T17, T22 · **Size:** M · **Files:** `web/src/pages/HomePage.tsx`, `HomePage.test.tsx`, `web/src/features/progress/useProgress.ts`, `LessonMenu.tsx`, `DoneButton.tsx`
+
+### [ ] T24: Support small screens
+Make the lesson page work below 1,024 px.
+- [ ] The explanation comes first, and Java and Go become two tabs.
+- [ ] Nothing scrolls sideways at 375 px except code.
+- [ ] Switching tabs keeps edits, output and active runs.
+
+**Verify:** `cd web && npm test -- --run`, and use the page at 375, 768 and 1,440 px.
+**Depends on:** T21, T22 · **Size:** S · **Files:** `web/src/pages/LessonPage.tsx`, `web/src/features/lesson/LessonLayout.tsx`
+
+### [ ] T25: Add light and dark themes
+Follow the system until the visitor chooses.
+- [ ] The choice is remembered, and the page doesn't flash in the wrong theme while loading.
+- [ ] Text, editors and output meet WCAG AA contrast in both themes.
+
+**Verify:** `cd web && npm test -- --run`, and check both themes in the browser.
+**Depends on:** T20 · **Size:** M · **Files:** `web/src/features/theme/useTheme.ts`, `ThemeButton.tsx`, `ThemeButton.test.tsx`, `web/src/index.css`, `web/index.html`
+
+### Criteria for every lesson
+
+These apply to T15, T26–T29 and T40–T62. Each lesson is one folder in `content/lessons/`, and counts as size S.
+
+- [ ] It has all four parts: the task, how Go does it (150 to 400 words), watch out for, and one to three things to try.
+- [ ] Both programs solve the same task, are idiomatic, use only the standard library, and stay under about 60 lines.
+- [ ] Every claim about Go has been checked against the official documentation, and the suggested changes have been tried.
+
+**Verify:** `cd server && go run ./cmd/lessoncheck ../content/lessons`, then read and run the lesson in the browser.
+
+### [ ] T26: Lesson 7, slices compared with `ArrayList`
+Task: keep a list of daily step counts, add days, and take the last week. Watch out for: slices that share memory, and forgetting to use what `append` returns.
+**Depends on:** T16
+
+### [ ] T27: Lesson 9, structs and methods instead of classes
+Task: a bank account with deposits and a printed statement. Watch out for: copies on assignment, and constructors that are ordinary functions.
+**Depends on:** T16
+
+### [ ] T28: Lesson 17, errors instead of exceptions
+Task: read an age from text and refuse impossible values. Watch out for: ignored errors, and using `panic` like `throw`.
+**Depends on:** T16
+
+### [ ] T29: Lesson 21, goroutines and channels: a first look
+Task: ask three slow weather stations at once and collect the answers. Java uses virtual threads. Watch out for: `main` ending early, and blocked channels.
+**Depends on:** T16
+
+### [ ] T30: Test the site end to end
+Cover the main journeys in a real browser, against the running development setup.
+- [ ] Open, edit, run, reset and finish a lesson, on desktop and phone sizes.
+- [ ] Automatic accessibility checks find no WCAG 2.2 AA violations on both pages in both themes.
+- [ ] One journey uses only the keyboard.
+
+**Verify:** `cd web && npm run e2e`
+**Depends on:** T21, T23, T24, T25 · **Size:** M · **Files:** `web/playwright.config.ts`, `web/e2e/lesson.spec.ts`, `home.spec.ts`, `accessibility.spec.ts`
+
+### Checkpoint C: milestone M1 [You]
+- [ ] Every M1 criterion in the spec is met.
+- [ ] The owner has studied all five lessons and approved the format. Requested changes are in the spec and in all five lessons.
+- [ ] **Stop here until the owner approves.**
+
+## Phase 4: Release pipeline
+
+### [ ] T31: Build the production web image
+Serve the built site with nginx, and pass `/api` to the api.
+- [ ] Lesson addresses work after a reload, and lessons stay readable while the api is stopped.
+- [ ] Oversized requests and too many requests are refused, and streamed lines aren't held back.
+- [ ] A strict Content Security Policy is sent, and logs contain only shortened IP addresses.
+
+**Verify:** build the image and run `deploy/test-stack.sh` against it.
+**Depends on:** Checkpoint C · **Size:** M · **Files:** `deploy/web/Dockerfile`, `nginx.conf`, `security-headers.conf`, `deploy/test-stack.sh`
+
+### [ ] T32: Add the production Compose setup
+Use prebuilt images, limits and one local port.
+- [ ] Only `127.0.0.1:3300` is open. The runners require gVisor.
+- [ ] Each service has a memory limit, a read-only system, no capabilities, health checks and log rotation.
+- [ ] It doesn't start without `IMAGE_TAG` and the runner secret.
+
+**Verify:** build and start it locally, then run `deploy/test-stack.sh http://127.0.0.1:3300`.
+**Depends on:** T31 · **Size:** S · **Files:** `compose.prod.yaml`, `.env.example`
+
+### [ ] T33: Test the production setup in CI
+Run the end-to-end tests and the sandbox attacks on GitHub.
+- [ ] CI installs gVisor, builds the production images and runs the end-to-end tests against them.
+- [ ] The sandbox attacks run in their own job.
+- [ ] A failure keeps the container logs and the Playwright report.
+
+**Verify:** CI is green for `dev`.
+**Depends on:** T10, T30, T32 · **Size:** S · **Files:** `.github/workflows/ci.yml`, `.github/actions/setup-gvisor/action.yml`
+
+### [ ] T34: Write the release script
+Release one commit on the VPS, and return to the previous one if it isn't healthy.
+- [ ] It accepts only a full commit SHA that is on `main`.
+- [ ] If the new version doesn't become healthy, the previous one runs again and the script fails.
+- [ ] Two releases can't run at the same time.
+
+**Verify:** `deploy/test-deploy.sh` covers all three.
+**Depends on:** T32 · **Size:** S · **Files:** `deploy/deploy.sh`, `deploy/test-deploy.sh`
+
+### [ ] T35: Release automatically from `main`
+Add the workflow that builds, uploads and releases after CI passes on `main`.
+- [ ] It does nothing until `DEPLOY_ENABLED` is `true`.
+- [ ] Only commits that passed CI on `main` are released. An earlier one can be released by hand.
+- [ ] Only the release job, limited to `main`, can read the deployment secrets.
+
+**Verify:** merging into `main` with the variable unset starts no release job.
+**Depends on:** T33, T34 · **Size:** S · **Files:** `.github/workflows/deploy.yml`
+
+### [ ] T36: Measure the sandbox on the VPS [You]
+Run the attacks and time real runs before more is built on top. This can be done any time after Checkpoint B, at a quiet time for the other sites.
+- [ ] All attacks are contained, and no other container restarts.
+- [ ] The times of 20 Java and 20 Go runs are recorded. 95% finish within 6 seconds.
+- [ ] Port 3300 and the network `10.213.78.0/28` are free.
+
+**Verify:** the results are in `docs/decisions/001-sandbox.md`.
+**Depends on:** T10, Checkpoint B · **Size:** S · **Files:** `tests/sandbox/check.sh`, `docs/decisions/001-sandbox.md`
+
+### [ ] T37: Prepare the VPS [You]
+Write the deployment guide, and set up everything a first release needs.
+- [ ] The restricted deployment key answers anything but a commit SHA with an error, and opens no shell.
+- [ ] The VPS's nginx has the new site with HTTPS, and the other sites still work.
+- [ ] The GitHub environment `production` is limited to `main` and has its secrets. `main` requires CI.
+
+**Verify:** follow `docs/deployment.md` from start to end. The domain then answers over HTTPS with an nginx error, because nothing is released yet.
+**Depends on:** T34, T35, T36 · **Size:** S · **Files:** `docs/deployment.md`, `deploy/nginx/host-site.conf`
+
+### Checkpoint D: ready to release
+- [ ] The sandbox is safe and fast enough on the VPS. If not, agree on a response before T38.
+- [ ] CI is green, and the release workflow is in place but off.
+
+## Phase 5: Remaining lessons
+
+### [ ] T38: Write the lesson guide
+Record what the first five lessons taught us, so the others stay consistent.
+- [ ] It explains the format, the tone, how to choose a task, and how to compare fairly with Java.
+- [ ] It includes a checklist and an empty template.
+
+**Verify:** write T40 by following only the guide, and fix what was unclear.
+**Depends on:** Checkpoint C, T36 · **Size:** S · **Files:** `docs/lesson-guide.md`
+
+### [ ] T39: Support test lessons
+Add a fixed `test` command for lesson 28: `go test` for Go, and JUnit for Java.
+- [ ] A lesson chooses it with `mode: test` in its header, and the request with `"mode": "test"`. The spec is updated first.
+- [ ] A failing test ends as `runtime_error` and shows the test report.
+- [ ] JUnit is in the image, and nothing is downloaded during a run.
+
+**Verify:** `cd server && go test -race ./... && ../tests/smoke.sh test-mode`
+**Depends on:** T16, T20, Checkpoint C · **Size:** M · **Files:** `server/internal/job/job.go`, `server/internal/runner/commands.go`, `deploy/runner/Dockerfile`, `server/cmd/lessoncheck/check.go`, `web/src/features/lesson/lessons.ts`
+
+The [criteria for every lesson](#criteria-for-every-lesson) apply to T40–T62. All depend on T38. The owner reviews each section before the next one starts.
+
+### Basics
+
+| Done | Task | Lesson | Must explain |
+|---|---|---|---|
+| [ ] | T40 | 2. Types, conversions and zero values | No implicit conversions, and every variable has a value |
+| [ ] | T41 | 3. Constants and `iota` | Untyped constants, and `iota` compared with `enum` |
+| [ ] | T42 | 4. `if`, `switch` and `for` | One loop keyword, and no fall-through in `switch` |
+| [ ] | T43 | 5. Functions and multiple return values | Several results instead of a small result class |
+| [ ] | T44 | 6. Strings, bytes and runes | `len` counts bytes, and `range` gives runes |
+| [ ] | T45 | 8. Maps compared with `HashMap` | The "comma ok" form, and random order |
+
+- [ ] **Review:** the owner has approved the Basics section.
+
+### Go's way of modeling
+
+| Done | Task | Lesson | Must explain |
+|---|---|---|---|
+| [ ] | T46 | 10. Pointers | Java references compared with explicit pointers |
+| [ ] | T47 | 11. Value and pointer receivers | Which one to choose, and changes that get lost |
+| [ ] | T48 | 12. Interfaces without `implements` | Implicit implementation, and small interfaces |
+| [ ] | T49 | 13. Embedding instead of inheritance | Embedding isn't a subtype relationship |
+| [ ] | T50 | 14. Packages and visibility | Capital letters instead of `public`. Uses several files |
+| [ ] | T51 | 15. Generics | Constraints, and no type erasure as in Java |
+| [ ] | T52 | 16. Closures and function values | Captured variables can change, unlike in Java |
+
+- [ ] **Review:** the owner has approved this section.
+
+### Errors and cleanup
+
+| Done | Task | Lesson | Must explain |
+|---|---|---|---|
+| [ ] | T53 | 18. Wrapping and inspecting errors | `%w`, `errors.Is` and `errors.As` compared with causes |
+| [ ] | T54 | 19. `defer`, `panic` and `recover` | `defer` compared with `finally` and try-with-resources |
+| [ ] | T55 | 20. `nil` compared with `null` | Usable `nil` slices, and an interface that holds a `nil` pointer |
+
+- [ ] **Review:** the owner has approved this section.
+
+### Concurrency
+
+| Done | Task | Lesson | Must explain |
+|---|---|---|---|
+| [ ] | T56 | 22. Buffered channels, closing and `range` | Who closes a channel, compared with `BlockingQueue` |
+| [ ] | T57 | 23. `select` and timeouts | Waiting for several channels at once |
+| [ ] | T58 | 24. Mutexes and data races | `sync.Mutex` compared with `synchronized` |
+| [ ] | T59 | 25. `context` and cancellation | Passing cancellation on, compared with interruption |
+
+- [ ] **Review:** the owner has approved this section.
+
+### Toward a web service
+
+| Done | Task | Lesson | Must explain |
+|---|---|---|---|
+| [ ] | T60 | 26. JSON | Struct tags. Java has no JSON support in its standard library, and the lesson says so |
+| [ ] | T61 | 27. HTTP handlers | `net/http` compared with the JDK's `HttpServer`, called from the same program |
+| [ ] | T62 | 28. Testing | Table tests compared with parameterized JUnit tests. Also depends on T39 |
+
+- [ ] **Review:** the owner has approved this section.
+
+### Checkpoint E: all lessons
+- [ ] All 28 lessons pass the lesson check, and previous and next links work across sections.
+
+## Phase 6: Launch
+
+### [ ] T63: Close accessibility and speed gaps
+Check the finished site as a whole.
+- [ ] The automatic checks cover all 28 lessons and find no WCAG 2.2 AA violations.
+- [ ] Every feature works with the keyboard, and run results are announced to screen readers.
+- [ ] The home page doesn't load the editor or any lesson code.
+
+**Verify:** `cd web && npm run e2e`, plus a keyboard walkthrough.
+**Depends on:** Checkpoint E · **Size:** M · **Files:** `web/e2e/accessibility.spec.ts`, `web/src/App.tsx`, and components with findings
+
+### [ ] T64: Make the first release [You]
+Set `DEPLOY_ENABLED` to `true`, then merge `dev` into `main`.
+- [ ] The site works over HTTPS at `golang-for-java-developers.imans.dev`, without manual steps on the VPS.
+- [ ] Visitors get separate limits, so the address arrives correctly through both nginx servers.
+
+**Verify:** `deploy/test-stack.sh https://golang-for-java-developers.imans.dev`
+**Depends on:** T37, T63 · **Size:** S · **Files:** none
+
+### [ ] T65: Test the load and tune the limits [You]
+Measure the real server with several visitors, at a quiet time.
+- [ ] With an empty line, 95% of runs of unedited lesson code finish within 6 seconds.
+- [ ] With 10 visitors at once, every request gets a result or a clear "busy" message.
+- [ ] The VPS's other sites keep responding, and changed limits are in the spec.
+
+**Verify:** `deploy/load-test.sh`, with the results in `docs/deployment.md`.
+**Depends on:** T64 · **Size:** S · **Files:** `deploy/load-test.sh`, `docs/deployment.md`
+
+### [ ] T66: Rehearse a rollback and check the launch criteria [You]
+- [ ] The previous version was released by hand, and then the newest again.
+- [ ] The off switch was tried. Lessons stayed readable, and the page explained why code can't run.
+- [ ] Every M2 criterion in the spec is ticked.
+
+**Verify:** go through the M2 list in the spec.
+**Depends on:** T65 · **Size:** S · **Files:** `docs/SPEC.md`, `docs/deployment.md`
+
+### Checkpoint F: milestone M2, launched
+- [ ] The owner confirms the launch.
+
+## Phase 7: URL shortener
+
+### [ ] T67: Write the URL shortener spec
+Turn the spec's 8-step outline into a short spec of its own.
+- [ ] It settles the API, the database schema, the step format on the site, and which steps have a Run button.
+- [ ] It covers the M3 criteria of the main spec.
+- [ ] The owner has approved it.
+
+**Verify:** the owner's approval.
+**Depends on:** Checkpoint F · **Size:** S · **Files:** `docs/SPEC-url-shortener.md`
+
+### Checkpoint G: plan milestone M3
+- [ ] Tasks for the 8 steps are added here after T67 is approved. They aren't listed now, because they depend on that spec.
