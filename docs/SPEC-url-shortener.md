@@ -1,6 +1,6 @@
 # Spec: URL shortener, the guided project (M3)
 
-**Status:** draft from 2026-12-27, not approved. No work on M3 starts before the owner approves it. The rules of the [main spec](SPEC.md) apply here too, and this document only adds to them.
+**Status:** approved by the owner on 2026-12-27. The rules of the [main spec](SPEC.md) apply here too, and this document only adds to them.
 
 ## Objective
 
@@ -53,6 +53,7 @@ projects/url-shortener/
   internal/postgres/      the Store that uses the database
   internal/web/           routes and handlers
   Dockerfile, compose.yaml, README.md
+projects/url-shortener-spring/   the Spring code that the steps show. CI compiles it
 ```
 
 It is a Go module of its own, so the site's server doesn't get its dependencies.
@@ -124,12 +125,12 @@ Accounts, own codes, expiry dates, statistics beyond a count, a web page for the
 From 2026-12-27:
 
 1. **Database access:** `pgx` directly.
-2. **Java:** open. The owner asked for a recommendation, which is below.
+2. **Java:** Spring, with the three rules below.
 3. **Visit counts:** they stay.
 
-### Recommendation for Java
+### Rules for the Spring code
 
-Keep Spring in a block that can be opened, as above, with three rules:
+It stands in a block that can be opened, as above.
 
 - It shows only the part that matches the Go code, in at most about 25 lines.
 - It says that this code doesn't run on the site.

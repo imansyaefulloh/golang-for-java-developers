@@ -6,7 +6,7 @@ Status: approved on 2026-12-27
 
 ## Overview
 
-67 tasks in seven phases. The first two phases prove that code from strangers can run safely, because everything else depends on it. Then comes the lesson page with five lessons, which completes milestone M1. After the owner approves the lesson format, the release pipeline is built and the other 23 lessons are written. The URL shortener gets its own spec and tasks after launch.
+77 tasks in seven phases. The first two phases prove that code from strangers can run safely, because everything else depends on it. Then comes the lesson page with five lessons, which completes milestone M1. After the owner approves the lesson format, the release pipeline is built and the other 23 lessons are written. The URL shortener gets its own spec and tasks after launch.
 
 | Phase | Tasks | Result | Milestone |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Status: approved on 2026-12-27
 | 4. Release pipeline | T31–T37 | The VPS is measured and ready for automatic releases | M2 |
 | 5. Remaining lessons | T38–T62 | All 28 lessons | M2 |
 | 6. Launch | T63–T66 | The site is public | M2 |
-| 7. URL shortener | T67 | An approved spec, then a task list of its own | M3 |
+| 7. URL shortener | T67–T77 | An approved spec, then a task list of its own | M3 |
 
 ## Dependencies
 
