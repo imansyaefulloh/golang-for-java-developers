@@ -123,15 +123,15 @@ Let one setting stop all runs without stopping the site.
 
 ### Checkpoint B: runs are safe locally
 - [x] Every attack is contained, and the next run after each one works.
-- [ ] The owner has read `docs/decisions/001-sandbox.md`, including what risk remains.
+- [x] The owner has read `docs/decisions/001-sandbox.md`, including what risk remains. Accepted on 2026-12-27.
 
 ## Phase 3: Lesson page
 
-### [ ] T13: Create the web app
+### [x] T13: Create the web app
 Set up React, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router, ESLint and Vitest.
-- [ ] Two empty pages exist: `/` and `/lessons/:slug`. Unknown addresses show a "not found" page.
-- [ ] TypeScript runs in strict mode, and `any` is a lint error.
-- [ ] `lint`, `typecheck`, `test` and `build` all pass.
+- [x] Two empty pages exist: `/` and `/lessons/:slug`. Unknown addresses show a "not found" page.
+- [x] TypeScript runs in strict mode, and `any` is a lint error.
+- [x] `lint`, `typecheck`, `test` and `build` all pass.
 
 **Verify:** `cd web && npm ci && npm run lint && npm run typecheck && npm test -- --run && npm run build`
 **Depends on:** T1 · **Size:** M · **Files:** `web/package.json`, `vite.config.ts`, `eslint.config.js`, `src/App.tsx`, `src/App.test.tsx`
