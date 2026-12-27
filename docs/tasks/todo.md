@@ -330,11 +330,11 @@ Add the workflow that builds, uploads and releases after CI passes on `main`.
 **Verify:** merging into `main` with the variable unset starts no release job. This is still to be seen, at the owner's next merge into `main`.
 **Depends on:** T33, T34 · **Size:** S · **Files:** `.github/workflows/deploy.yml`
 
-### [ ] T36: Measure the sandbox on the VPS [You]
+### [x] T36: Measure the sandbox on the VPS [You]
 Run the attacks and time real runs before more is built on top. This can be done any time after Checkpoint B, at a quiet time for the other sites.
-- [ ] All attacks are contained, and no other container restarts.
-- [ ] The times of 20 Java and 20 Go runs are recorded. 95% finish within 6 seconds.
-- [ ] Port 3300 and the network `10.213.78.0/28` are free.
+- [x] All attacks are contained, and no other container restarts.
+- [x] The times of 20 Java and 20 Go runs are recorded. 95% finish within 6 seconds.
+- [x] Port 3300 and the network `10.213.78.0/28` are free.
 
 **Verify:** the results are in `docs/decisions/001-sandbox.md`.
 **Depends on:** T10, Checkpoint B · **Size:** S · **Files:** `tests/sandbox/check.sh`, `docs/decisions/001-sandbox.md`
@@ -349,7 +349,7 @@ Write the deployment guide, and set up everything a first release needs.
 **Depends on:** T34, T35, T36 · **Size:** S · **Files:** `docs/deployment.md`, `deploy/nginx/host-site.conf`
 
 ### Checkpoint D: ready to release
-- [ ] The sandbox is safe and fast enough on the VPS. If not, agree on a response before T38.
+- [x] The sandbox is safe and fast enough on the VPS. If not, agree on a response before T38.
 - [ ] CI is green, and the release workflow is in place but off.
 
 ## Phase 5: Remaining lessons

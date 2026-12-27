@@ -1,7 +1,7 @@
 # Decision 001: How visitors' code runs
 
 Date: 2026-12-27
-Status: passed on the development computer, and the owner accepted the remaining risks (Checkpoint B). The test on the VPS (T36) is still open.
+Status: passed on the development computer and on the VPS. The owner accepted the remaining risks (Checkpoint B).
 
 ## The decision
 
@@ -52,7 +52,20 @@ To check that the attacks can succeed, the separation was removed on purpose. Th
 
 ## What the VPS showed
 
-Not measured yet. T36 adds the results and the times of Java and Go runs.
+The owner ran the same checks there on 2026-12-27, with Linux 7.0.0-44 and gVisor `release-20261224.0`:
+
+- **Attacks:** all were contained, and no other container restarted. 46 addresses of the server and its containers were unreachable from inside.
+- **Another site during the attacks:** `design-patterns.imans.dev` answered all 348 requests. The middle time rose from 19 to 31 ms, and the slowest took 108 ms.
+- **Free for this project:** port 3300 and the network `10.213.78.0/28`.
+
+`deploy/load-test.py --own` then timed 20 runs of each language, one after another. All succeeded:
+
+| Language | Middle | 95% within | Slowest | Limit for 95% |
+|---|---|---|---|---|
+| Java | 3.0 s | 4.6 s | 5.3 s | 6 s |
+| Go | 1.7 s | 2.7 s | 2.8 s | 6 s |
+
+That is fast enough for one visitor at a time. Several visitors at once are measured in T65, after the first release.
 
 ## Risks that remain
 
