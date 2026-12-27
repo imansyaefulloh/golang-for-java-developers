@@ -61,7 +61,7 @@ Not measured yet. T36 adds the results and the times of Java and Go runs.
 - **CPU time.** A visitor can use one of the two CPUs for up to 15 seconds per run. T65 measures what that means for the other sites.
 - **The reviewer wrote the code.** Claude wrote both the sandbox and the attacks. A review by someone else would find things that neither covers.
 
-If something goes wrong, the off switch (T12) stops all runs, and the lessons stay online.
+If something goes wrong, `API_RUNS=off` stops all runs, and the lessons stay online.
 
 ## Origin
 

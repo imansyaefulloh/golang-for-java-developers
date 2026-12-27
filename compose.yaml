@@ -5,6 +5,8 @@ services:
   api:
     environment:
       RUNNER_SECRET: ${RUNNER_SECRET:?Set RUNNER_SECRET}
+      # "off" stops all runs. The site then shows lessons without Run buttons.
+      API_RUNS: ${API_RUNS:-on}
       # Only on the internal network, where the runners are.
       API_RUNNERS_ADDRESS: ${RUNNERS_NET:-10.213.78}.2:9000
     networks:

@@ -186,7 +186,7 @@ func TestLeavingCancelsTheJob(t *testing.T) {
 func TestHealth(t *testing.T) {
 	recorder := httptest.NewRecorder()
 	handler(fakeQueue{ready: 4}).ServeHTTP(recorder, httptest.NewRequest("GET", "/api/health", nil))
-	if recorder.Code != 200 || strings.TrimSpace(recorder.Body.String()) != `{"status":"ok","readyRunners":4}` {
+	if recorder.Code != 200 || strings.TrimSpace(recorder.Body.String()) != `{"status":"ok","runs":"on","readyRunners":4}` {
 		t.Errorf("health = %d %s", recorder.Code, recorder.Body)
 	}
 }
@@ -261,5 +261,27 @@ func TestTooManyRuns(t *testing.T) {
 				t.Errorf("another visitor: status = %d", got.Code)
 			}
 		})
+	}
+}
+
+func TestRunsSwitchedOff(t *testing.T) {
+	h := Handler(Config{
+		Jobs: fakeQueue{submit: func(context.Context, job.Job, func(queue.Progress)) (job.Result, error) {
+			panic("a job reached the queue although runs are off")
+		}},
+		Visitors: limit.New(20, time.Minute, 2), Log: slog.New(slog.DiscardHandler), RunsOff: true,
+	})
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequest("POST", "/api/runs", strings.NewReader(valid))
+	request.Header.Set("Content-Type", "application/json")
+	h.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusServiceUnavailable || recorder.Header().Get("Content-Type") != "application/problem+json" ||
+		!strings.Contains(recorder.Body.String(), "switched off") {
+		t.Errorf("run = %d %s", recorder.Code, recorder.Body)
+	}
+	recorder = httptest.NewRecorder()
+	h.ServeHTTP(recorder, httptest.NewRequest("GET", "/api/health", nil))
+	if recorder.Code != 200 || strings.TrimSpace(recorder.Body.String()) != `{"status":"ok","runs":"off","readyRunners":0}` {
+		t.Errorf("health = %d %s", recorder.Code, recorder.Body)
 	}
 }

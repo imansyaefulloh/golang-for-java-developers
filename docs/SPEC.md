@@ -211,7 +211,7 @@ Requests that never get in line are refused with a normal HTTP error:
 | `429` | Visitor limit reached. `Retry-After` says when to try again |
 | `503` | Line full, or runs are switched off |
 
-Errors use `application/problem+json`. `GET /api/health` reports the state of the api and the number of ready runners.
+Errors use `application/problem+json`. `GET /api/health` reports whether runs are on or off, and the number of ready runners.
 
 **Input rules:** 1 to 8 files and 64 KB in total. Paths are unique and at most one folder deep. Folder names use lowercase letters and digits. Files end in `.java` or `.go`, matching the language. The runner creates `go.mod` itself.
 
@@ -243,7 +243,7 @@ One visitor means one IPv4 address or one IPv6 /64 network.
 - Ordinary user, read-only system, no capabilities, `no-new-privileges`, and a restricted system call list.
 - Files exist only in memory. Each job gets a new container.
 - No host folders, Docker socket or secrets are reachable from visitors' code.
-- An off switch stops all runs. The site then shows lessons without Run buttons and explains why.
+- An off switch (`API_RUNS=off`) stops all runs. The site then shows lessons without Run buttons and explains why.
 
 ### Speed
 

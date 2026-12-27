@@ -21,6 +21,7 @@ type Queue interface {
 
 type health struct {
 	Status       string `json:"status"`
+	Runs         string `json:"runs"` // "on" or "off"
 	ReadyRunners int    `json:"readyRunners"`
 }
 
@@ -32,6 +33,8 @@ type Config struct {
 	// BehindProxy means that nginx passes on the visitor's address. Without
 	// nginx in front, visitors could claim any address.
 	BehindProxy bool
+	// RunsOff refuses all programs. Everything else keeps working.
+	RunsOff bool
 }
 
 // Handler answers everything under /api.
@@ -41,7 +44,11 @@ func Handler(config Config) http.Handler {
 	mux.Handle("POST /api/runs", runs{config})
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(health{"ok", jobs.Ready()})
+		runs := "on"
+		if config.RunsOff {
+			runs = "off"
+		}
+		_ = json.NewEncoder(w).Encode(health{"ok", runs, jobs.Ready()})
 	})
 	return logged(mux, log)
 }
