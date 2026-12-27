@@ -261,11 +261,11 @@ Task: keep a list of daily step counts, add days, and take the last week. Watch 
 Task: a bank account with deposits and a printed statement. Watch out for: copies on assignment, and constructors that are ordinary functions.
 **Depends on:** T16
 
-### [ ] T28: Lesson 17, errors instead of exceptions
+### [x] T28: Lesson 17, errors instead of exceptions
 Task: read an age from text and refuse impossible values. Watch out for: ignored errors, and using `panic` like `throw`.
 **Depends on:** T16
 
-### [ ] T29: Lesson 21, goroutines and channels: a first look
+### [x] T29: Lesson 21, goroutines and channels: a first look
 Task: ask three slow weather stations at once and collect the answers. Java uses virtual threads. Watch out for: `main` ending early, and blocked channels.
 **Depends on:** T16
 
