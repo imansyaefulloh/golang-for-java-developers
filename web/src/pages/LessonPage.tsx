@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router";
 import { Logo } from "@/components/Logo";
 import { PageHeading } from "@/components/PageHeading";
 import { CodePanel } from "@/features/editor/CodePanel";
-import { useCode } from "@/features/editor/useCode";
+import { useSavedCode } from "@/features/editor/useSavedCode";
 import { Explanation } from "@/features/lesson/Explanation";
 import { LessonNavigation } from "@/features/lesson/LessonNavigation";
 import { findLesson, loadLesson } from "@/features/lesson/lessons";
@@ -19,8 +19,8 @@ export default function LessonPage() {
 
 function Lesson({ lesson }: { lesson: LessonInfo }) {
   const { explanation, code } = use(loadLesson(lesson.slug));
-  const java = useCode(code.java);
-  const go = useCode(code.go);
+  const java = useSavedCode(lesson.slug, "java", code.java);
+  const go = useSavedCode(lesson.slug, "go", code.go);
   const [runsOff, setRunsOff] = useRunsOff();
   const javaRun = useRun("java", setRunsOff);
   const goRun = useRun("go", setRunsOff);
@@ -55,8 +55,8 @@ function Lesson({ lesson }: { lesson: LessonInfo }) {
         <section aria-label="Explanation" className="overflow-y-auto bg-card px-5 pb-8 lg:border-r">
           <Explanation text={explanation} />
         </section>
-        <CodePanel language="java" files={java.files} onEdit={java.edit} run={javaRun.state} onRun={runsOff ? undefined : runJava} />
-        <CodePanel language="go" files={go.files} onEdit={go.edit} run={goRun.state} onRun={runsOff ? undefined : runGo} />
+        <CodePanel language="java" code={java} run={javaRun.state} onRun={runsOff ? undefined : runJava} />
+        <CodePanel language="go" code={go} run={goRun.state} onRun={runsOff ? undefined : runGo} />
       </main>
       <LessonNavigation lesson={lesson} />
     </div>

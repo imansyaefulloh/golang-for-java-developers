@@ -2,23 +2,25 @@ import { Play } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { languageNames, type Language, type SourceFile } from "@/features/lesson/lessonTypes";
+import { languageNames, type Language } from "@/features/lesson/lessonTypes";
 import { OutputPanel } from "@/features/runner/OutputPanel";
 import { isActive, type RunState } from "@/features/runner/useRun";
 import { CodeEditor } from "./CodeEditor";
 import { FileTabs } from "./FileTabs";
+import { ResetButton } from "./ResetButton";
+import type { SavedCode } from "./useSavedCode";
 
 type Props = {
   language: Language;
-  files: SourceFile[];
-  onEdit: (path: string, content: string) => void;
+  code: SavedCode;
   run: RunState;
   /** Missing while runs are switched off. */
   onRun: (() => void) | undefined;
 };
 
 /** One language of a lesson: its files and their editor. */
-export function CodePanel({ language, files, onEdit, run, onRun }: Props) {
+export function CodePanel({ language, code, run, onRun }: Props) {
+  const { files, isEdited, edit, reset } = code;
   const [path, setPath] = useState(files[0]?.path ?? "");
   const help = useId();
   const name = languageNames[language];
@@ -31,6 +33,7 @@ export function CodePanel({ language, files, onEdit, run, onRun }: Props) {
     >
       <div className="flex min-h-11 items-center gap-2 px-3 py-1.5">
         <h2 className="flex-1 font-semibold text-(--language)">{name}</h2>
+        <ResetButton name={name} isEdited={isEdited} onReset={reset} />
         {onRun && (
           // Not "disabled", because that would take the keyboard focus away.
           <Button size="sm" aria-disabled={isActive(run)} onClick={onRun} title="Ctrl+Enter in the editor, or Cmd+Enter on a Mac" className="bg-(--language) hover:bg-(--language)/85 aria-disabled:opacity-60">
@@ -51,7 +54,7 @@ export function CodePanel({ language, files, onEdit, run, onRun }: Props) {
               value={file.content}
               label={`${name} code, ${path}`}
               describedBy={help}
-              onChange={(content) => onEdit(path, content)}
+              onChange={(content) => edit(path, content)}
               onRun={() => onRun?.()}
             />
           </Tabs.Content>
