@@ -10,7 +10,8 @@ public class Main {
         int total = tickets * TICKET_PRICE;
 
         System.out.println("Welcome to " + CINEMA);
-        System.out.printf("%s booked %d tickets for %d euros%n", customer, tickets, total);
+        System.out.printf("%s booked %d tickets for %d euros%n",
+                customer, tickets, total);
         System.out.println("Paid: " + paid);
     }
 }

@@ -8,13 +8,14 @@ const (
 )
 
 func main() {
-	customer := "Dewi" // The compiler works out the type, like Java's var.
+	customer := "Dewi" // The type is known, as with Java's var.
 	tickets := 3
-	var paid bool // Without a value, a bool starts as false.
+	var paid bool // It starts as false.
 
 	total := tickets * ticketPrice
 
 	fmt.Println("Welcome to", cinema)
-	fmt.Printf("%s booked %d tickets for %d euros\n", customer, tickets, total)
+	fmt.Printf("%s booked %d tickets for %d euros\n",
+		customer, tickets, total)
 	fmt.Println("Paid:", paid)
 }
