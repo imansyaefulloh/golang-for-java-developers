@@ -505,10 +505,10 @@ The owner approved `docs/SPEC-url-shortener.md` on 2026-12-27.
 **Verify:** `go test -race ./...`
 **Depends on:** T68 · **Size:** M · **Files:** `projects/url-shortener/internal/web/`
 
-### [ ] T70: Storage in PostgreSQL
-- [ ] It passes the same tests as the store in memory, against a real database.
-- [ ] Without `TEST_DATABASE_URL`, these tests are skipped with a message.
-- [ ] Counting is right when many visits arrive at once.
+### [x] T70: Storage in PostgreSQL
+- [x] It passes the same tests as the store in memory, against a real database.
+- [x] Without `TEST_DATABASE_URL`, these tests are skipped with a message.
+- [x] Counting is right when many visits arrive at once.
 
 **Verify:** `TEST_DATABASE_URL=… go test -race ./internal/postgres`
 **Depends on:** T68 · **Size:** S · **Files:** `projects/url-shortener/internal/postgres/`, `go.mod`
