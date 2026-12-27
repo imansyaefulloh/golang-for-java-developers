@@ -41,7 +41,9 @@ func TestServe(t *testing.T) {
 	site, desk := "http://"+visitors.Addr().String(), "http://"+runners.Addr().String()
 	ctx, stop := context.WithCancel(t.Context())
 	stopped := make(chan error, 1)
-	go func() { stopped <- serve(ctx, visitors, runners, "secret", slog.New(slog.DiscardHandler)) }()
+	go func() {
+		stopped <- serve(ctx, visitors, runners, settings{secret: "secret", runsPerVisitor: 20}, slog.New(slog.DiscardHandler))
+	}()
 
 	if err := checkHealth(site); err != nil {
 		t.Errorf("checkHealth() = %v", err)
@@ -78,9 +80,29 @@ func TestServe(t *testing.T) {
 	}
 }
 
-func TestSecretIsRequired(t *testing.T) {
-	t.Setenv("RUNNER_SECRET", "")
-	if err := run(t.Context()); err == nil || !strings.Contains(err.Error(), "RUNNER_SECRET") {
-		t.Errorf("run() without a secret = %v", err)
+func TestSettings(t *testing.T) {
+	for name, test := range map[string]struct {
+		secret, runs string
+		want         int
+		problem      string
+	}{
+		"defaults":    {"x", "", 20, ""},
+		"more runs":   {"x", "1000", 1000, ""},
+		"no secret":   {"", "", 0, "RUNNER_SECRET"},
+		"no number":   {"x", "many", 0, "API_RUNS_PER_VISITOR"},
+		"no runs":     {"x", "0", 0, "API_RUNS_PER_VISITOR"},
+		"minus a run": {"x", "-1", 0, "API_RUNS_PER_VISITOR"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("RUNNER_SECRET", test.secret)
+			t.Setenv("API_RUNS_PER_VISITOR", test.runs)
+			got, err := readSettings()
+			if test.problem == "" && (err != nil || got.runsPerVisitor != test.want || got.behindProxy) {
+				t.Errorf("readSettings() = %+v, %v", got, err)
+			}
+			if test.problem != "" && (err == nil || !strings.Contains(err.Error(), test.problem)) {
+				t.Errorf("readSettings() = %v, want an error about %s", err, test.problem)
+			}
+		})
 	}
 }

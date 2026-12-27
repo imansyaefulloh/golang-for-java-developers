@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/imansyaefulloh/golang-for-java-developers/server/internal/job"
+	"github.com/imansyaefulloh/golang-for-java-developers/server/internal/limit"
 	"github.com/imansyaefulloh/golang-for-java-developers/server/internal/queue"
 )
 
@@ -32,12 +33,16 @@ func ends(result job.Result, err error) fakeQueue {
 	return fakeQueue{submit: func(context.Context, job.Job, func(queue.Progress)) (job.Result, error) { return result, err }}
 }
 
+func handler(jobs Queue) http.Handler {
+	return Handler(Config{Jobs: jobs, Visitors: limit.New(20, time.Minute, 2), Log: slog.New(slog.DiscardHandler)})
+}
+
 func post(t *testing.T, jobs Queue, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest("POST", "/api/runs", strings.NewReader(body))
 	request.Header.Set("Content-Type", "application/json")
-	Handler(jobs, slog.New(slog.DiscardHandler)).ServeHTTP(recorder, request)
+	handler(jobs).ServeHTTP(recorder, request)
 	return recorder
 }
 
@@ -56,7 +61,7 @@ func TestRunStreamsWhatHappens(t *testing.T) {
 		<-next
 		return job.Result{Status: job.RuntimeError, Stderr: "<b>oops</b>", ExitCode: &exit, DurationMs: 12}, nil
 	}}
-	server := httptest.NewServer(Handler(jobs, slog.New(slog.DiscardHandler)))
+	server := httptest.NewServer(handler(jobs))
 	defer server.Close()
 	client := &http.Client{Timeout: 5 * time.Second}
 	response, err := client.Post(server.URL+"/api/runs", "application/json", strings.NewReader(valid))
@@ -150,7 +155,7 @@ func TestOnlyJSONIsAccepted(t *testing.T) {
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest("POST", "/api/runs", strings.NewReader(valid))
 	request.Header.Set("Content-Type", "text/plain")
-	Handler(ends(job.Result{}, nil), slog.New(slog.DiscardHandler)).ServeHTTP(recorder, request)
+	handler(ends(job.Result{}, nil)).ServeHTTP(recorder, request)
 	if recorder.Code != http.StatusBadRequest {
 		t.Errorf("status = %d, want 400", recorder.Code)
 	}
@@ -164,7 +169,7 @@ func TestLeavingCancelsTheJob(t *testing.T) {
 		close(canceled)
 		return job.Result{}, ctx.Err()
 	}}
-	server := httptest.NewServer(Handler(jobs, slog.New(slog.DiscardHandler)))
+	server := httptest.NewServer(handler(jobs))
 	defer server.Close()
 	response, err := http.Post(server.URL+"/api/runs", "application/json", strings.NewReader(valid))
 	if err != nil {
@@ -180,7 +185,7 @@ func TestLeavingCancelsTheJob(t *testing.T) {
 
 func TestHealth(t *testing.T) {
 	recorder := httptest.NewRecorder()
-	Handler(fakeQueue{ready: 4}, slog.New(slog.DiscardHandler)).ServeHTTP(recorder, httptest.NewRequest("GET", "/api/health", nil))
+	handler(fakeQueue{ready: 4}).ServeHTTP(recorder, httptest.NewRequest("GET", "/api/health", nil))
 	if recorder.Code != 200 || strings.TrimSpace(recorder.Body.String()) != `{"status":"ok","readyRunners":4}` {
 		t.Errorf("health = %d %s", recorder.Code, recorder.Body)
 	}
@@ -190,7 +195,7 @@ func TestLogsHaveNoCodeAndNoAddress(t *testing.T) {
 	var logs bytes.Buffer
 	exit := 0
 	jobs := ends(job.Result{Status: job.Success, Stdout: "secret-output", ExitCode: &exit}, nil)
-	handler := Handler(jobs, slog.New(slog.NewTextHandler(&logs, nil)))
+	handler := Handler(Config{Jobs: jobs, Visitors: limit.New(20, time.Minute, 2), Log: slog.New(slog.NewTextHandler(&logs, nil))})
 	for _, body := range []string{
 		`{"language":"go","files":[{"path":"main.go","content":"secret-code"}]}`,
 		`{"language":"go","files":[{"path":"secret-path","content":"secret-code"}]}`,
@@ -211,5 +216,50 @@ func TestLogsHaveNoCodeAndNoAddress(t *testing.T) {
 		if strings.Contains(logs.String(), private) {
 			t.Errorf("the log contains %q:\n%s", private, &logs)
 		}
+	}
+}
+
+func TestTooManyRuns(t *testing.T) {
+	send := func(h http.Handler, body, from, header string) *httptest.ResponseRecorder {
+		request := httptest.NewRequest("POST", "/api/runs", strings.NewReader(body))
+		request.Header.Set("Content-Type", "application/json")
+		request.Header.Set("X-Real-IP", header)
+		request.RemoteAddr = from + ":4444"
+		recorder := httptest.NewRecorder()
+		h.ServeHTTP(recorder, request)
+		return recorder
+	}
+	for name, test := range map[string]struct {
+		proxy bool
+		from  func(visitor string) (address, header string)
+	}{
+		"without a proxy": {false, func(visitor string) (string, string) { return visitor, "198.51.100.99" }},
+		"behind a proxy":  {true, func(visitor string) (string, string) { return "172.18.0.2", visitor }},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := Handler(Config{
+				Jobs: ends(job.Result{Status: job.Success}, nil), Visitors: limit.New(2, time.Minute, 2),
+				Log: slog.New(slog.DiscardHandler), BehindProxy: test.proxy,
+			})
+			address, header := test.from("203.0.113.7")
+			for range 5 { // Refused for another reason, so they don't count.
+				if got := send(h, "{}", address, header); got.Code != http.StatusBadRequest {
+					t.Fatalf("status = %d", got.Code)
+				}
+			}
+			for i, want := range []int{200, 200, 429} {
+				got := send(h, valid, address, header)
+				if got.Code != want {
+					t.Errorf("run %d: status = %d, want %d", i+1, got.Code, want)
+				}
+				if want == 429 && (got.Header().Get("Retry-After") != "60" || got.Header().Get("Content-Type") != "application/problem+json") {
+					t.Errorf("headers = %v", got.Header())
+				}
+			}
+			address, header = test.from("203.0.113.8")
+			if got := send(h, valid, address, header); got.Code != 200 {
+				t.Errorf("another visitor: status = %d", got.Code)
+			}
+		})
 	}
 }

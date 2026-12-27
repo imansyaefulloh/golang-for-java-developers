@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"log/slog"
+	"math"
 	"mime"
+	"net"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/imansyaefulloh/golang-for-java-developers/server/internal/job"
@@ -38,10 +40,7 @@ type (
 	}
 )
 
-type runs struct {
-	jobs Queue
-	log  *slog.Logger
-}
+type runs struct{ Config }
 
 func (s runs) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	j, err := readJob(w, r)
@@ -54,8 +53,16 @@ func (s runs) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	done, wait, ok := s.Visitors.Start(s.address(r))
+	if !ok {
+		w.Header().Set("Retry-After", strconv.Itoa(int(math.Ceil(wait.Seconds()))))
+		problem(w, http.StatusTooManyRequests, "you are running too many programs")
+		return
+	}
+	defer done()
+
 	out := &stream{w: w}
-	result, err := s.jobs.Submit(r.Context(), j, func(p queue.Progress) {
+	result, err := s.Jobs.Submit(r.Context(), j, func(p queue.Progress) {
 		if p.Running {
 			out.send(plainLine{"running"})
 		} else {
@@ -71,12 +78,21 @@ func (s runs) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, queue.ErrFull):
 		problem(w, http.StatusServiceUnavailable, err.Error())
 	case out.started:
-		s.log.Error("run failed", "error", err)
+		s.Log.Error("run failed", "error", err)
 		out.send(plainLine{"unavailable"})
 	default:
-		s.log.Error("run failed", "error", err)
+		s.Log.Error("run failed", "error", err)
 		problem(w, http.StatusInternalServerError, "something went wrong")
 	}
+}
+
+// address returns where a request came from.
+func (s runs) address(r *http.Request) string {
+	if s.BehindProxy {
+		return r.Header.Get("X-Real-IP")
+	}
+	host, _, _ := net.SplitHostPort(r.RemoteAddr)
+	return host
 }
 
 // readJob reads and checks the one job in a request.
