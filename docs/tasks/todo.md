@@ -113,16 +113,16 @@ Count runs per IPv4 address or IPv6 /64 network.
 **Verify:** `cd server && go test -race ./internal/limit/ ./internal/web/`
 **Depends on:** T6 · **Size:** M · **Files:** `server/internal/limit/limit.go`, `limit_test.go`, `server/internal/web/runs.go`, `web.go`, `server/cmd/api/main.go`, `compose.dev.yaml`
 
-### [ ] T12: Add the off switch
+### [x] T12: Add the off switch
 Let one setting stop all runs without stopping the site.
-- [ ] With runs switched off, `POST /api/runs` returns `503`, and `/api/health` says that runs are off.
-- [ ] The api starts and stays healthy without any runner.
+- [x] With runs switched off, `POST /api/runs` returns `503`, and `/api/health` says that runs are off.
+- [x] The api starts and stays healthy without any runner.
 
 **Verify:** `cd server && go test -race ./internal/web/`
-**Depends on:** T7 · **Size:** S · **Files:** `server/internal/web/web.go`, `server/cmd/api/main.go`
+**Depends on:** T7 · **Size:** S · **Files:** `server/internal/web/web.go`, `runs.go`, `server/cmd/api/main.go`, `compose.yaml`, `.env.example`
 
 ### Checkpoint B: runs are safe locally
-- [ ] Every attack is contained, and the next run after each one works.
+- [x] Every attack is contained, and the next run after each one works.
 - [ ] The owner has read `docs/decisions/001-sandbox.md`, including what risk remains.
 
 ## Phase 3: Lesson page

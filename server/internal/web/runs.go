@@ -43,6 +43,10 @@ type (
 type runs struct{ Config }
 
 func (s runs) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.RunsOff {
+		problem(w, http.StatusServiceUnavailable, "running programs is switched off")
+		return
+	}
 	j, err := readJob(w, r)
 	if err != nil {
 		if tooLarge := new(http.MaxBytesError); errors.As(err, &tooLarge) || errors.Is(err, job.ErrTooLarge) {

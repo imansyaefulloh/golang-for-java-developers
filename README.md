@@ -20,10 +20,18 @@ The api answers on `http://127.0.0.1:3301`. To stop everything:
 docker compose -f compose.yaml -f compose.dev.yaml down
 ```
 
+## Tests
+
 The server's tests need Go 1.27 and a JDK 21:
 
 ```bash
 cd server && go test -race ./...
+```
+
+`tests/smoke.sh` sends real programs to the running api, and needs `jq`. This attacks the sandbox in containers of its own, in about two minutes. [Decision 001](docs/decisions/001-sandbox.md) explains the protection and the risks that remain:
+
+```bash
+tests/sandbox/check.sh
 ```
 
 ## Documentation

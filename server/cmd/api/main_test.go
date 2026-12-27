@@ -80,6 +80,20 @@ func TestServe(t *testing.T) {
 	}
 }
 
+func TestOffSwitch(t *testing.T) {
+	t.Setenv("RUNNER_SECRET", "x")
+	for value, off := range map[string]bool{"": false, "on": false, "off": true} {
+		t.Setenv("API_RUNS", value)
+		if got, err := readSettings(); err != nil || got.runsOff != off {
+			t.Errorf("API_RUNS=%q: off = %t, %v", value, got.runsOff, err)
+		}
+	}
+	t.Setenv("API_RUNS", "OFF!")
+	if _, err := readSettings(); err == nil {
+		t.Error("an unclear value was accepted")
+	}
+}
+
 func TestSettings(t *testing.T) {
 	for name, test := range map[string]struct {
 		secret, runs string

@@ -41,6 +41,7 @@ func main() {
 type settings struct {
 	secret         string
 	behindProxy    bool
+	runsOff        bool
 	runsPerVisitor int // in 5 minutes
 }
 
@@ -48,6 +49,14 @@ func readSettings() (settings, error) {
 	s := settings{secret: os.Getenv("RUNNER_SECRET"), behindProxy: os.Getenv("API_BEHIND_PROXY") == "yes", runsPerVisitor: 20}
 	if s.secret == "" {
 		return s, errors.New("RUNNER_SECRET is missing")
+	}
+	// Anything unclear stops the api, because this switch is for emergencies.
+	switch value := os.Getenv("API_RUNS"); value {
+	case "", "on":
+	case "off":
+		s.runsOff = true
+	default:
+		return s, fmt.Errorf(`API_RUNS is %q, but must be "on" or "off"`, value)
 	}
 	if value := os.Getenv("API_RUNS_PER_VISITOR"); value != "" {
 		runs, err := strconv.Atoi(value)
@@ -93,7 +102,7 @@ func serve(ctx context.Context, visitors, runners net.Listener, settings setting
 		}
 	}
 	site := server(web.Handler(web.Config{
-		Jobs: jobs, Log: log, BehindProxy: settings.behindProxy,
+		Jobs: jobs, Log: log, BehindProxy: settings.behindProxy, RunsOff: settings.runsOff,
 		Visitors: limit.New(settings.runsPerVisitor, 5*time.Minute, 2),
 	}))
 	desk := server(jobs.Runners())
