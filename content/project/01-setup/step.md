@@ -69,7 +69,7 @@ curl http://localhost:8080
 
 You see `Hello from the URL shortener`. Ctrl+C stops the server.
 
-If Go says `address already in use`, another program has port 8080. Then use another number, such as 8090, everywhere in this project.
+If Go says `address already in use`, another program has port 8080. Then use another number, such as 8095, everywhere in this project.
 
 Now ask for `http://localhost:8080/anything`. The answer is the same, because the pattern `GET /` matches every path. Change it to `GET /{$}`, which matches only `/`, start the server again, and compare.
 
