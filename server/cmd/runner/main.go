@@ -62,6 +62,7 @@ func run(ctx context.Context) error {
 		API:          os.Getenv("RUNNER_API"),
 		Secret:       secret,
 		Workspace:    space,
+		InMemory:     []string{"/tmp", "/dev/shm"},
 		ShortestLife: 10500 * time.Millisecond,
 	})
 }

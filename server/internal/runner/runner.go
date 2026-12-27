@@ -20,6 +20,9 @@ type Config struct {
 	API       string // address of the queue, such as http://10.213.78.2:9000
 	Secret    string
 	Workspace Workspace
+	// InMemory are the folders that programs can write to. They are kept in
+	// memory, so they are emptied before the next runner starts its job.
+	InMemory []string
 	// Docker restarts a container at once only if it lived for ten seconds.
 	// After shorter lives it waits longer and longer.
 	ShortestLife time.Duration
@@ -34,8 +37,10 @@ func Run(ctx context.Context, config Config) error {
 		return err
 	}
 	work(ctx, client, claim, config.Workspace)
-	if err := empty(config.Workspace.Folder); err != nil {
-		slog.Warn("could not remove the job's files", "error", err)
+	for _, folder := range append([]string{config.Workspace.Folder}, config.InMemory...) {
+		if err := empty(folder); err != nil {
+			slog.Warn("could not remove all files", "folder", folder, "error", err)
+		}
 	}
 	pause(ctx, time.Until(born.Add(config.ShortestLife)))
 	return nil
@@ -102,12 +107,15 @@ func pause(ctx context.Context, duration time.Duration) {
 	}
 }
 
-// empty removes everything in a folder. In a container it is kept in memory.
+// empty removes everything in a folder, also what a program made unreadable.
 func empty(folder string) error {
+	_ = filepath.WalkDir(folder, func(path string, entry os.DirEntry, _ error) error {
+		if entry != nil && entry.IsDir() && path != folder {
+			_ = os.Chmod(path, 0o700)
+		}
+		return nil
+	})
 	entries, err := os.ReadDir(folder)
-	if err != nil {
-		return err
-	}
 	for _, entry := range entries {
 		err = errors.Join(err, os.RemoveAll(filepath.Join(folder, entry.Name())))
 	}

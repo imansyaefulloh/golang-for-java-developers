@@ -94,9 +94,9 @@ func watchMemory(ctx context.Context, used func() int64, tooMuch func()) {
 	}
 }
 
-// MemoryUsed returns how much memory the container uses for data and for files
-// in memory. It works only in gVisor: elsewhere, these are the numbers of the
-// whole computer. Adding up what each process uses would be wrong, because that
+// MemoryUsed returns how much memory the container uses for data. In gVisor, that
+// number includes files in memory. Elsewhere it doesn't, and it is about the
+// whole computer, so this works only in gVisor. Adding up what each process uses would be wrong, because that
 // includes about 200 MB of Java's own files, which cost the container nothing.
 func MemoryUsed() int64 {
 	data, _ := os.ReadFile("/proc/meminfo")
@@ -104,15 +104,13 @@ func MemoryUsed() int64 {
 }
 
 func memoryUsed(info string) int64 {
-	var sum int64
 	for line := range strings.Lines(info) {
-		var name string
 		var kilobytes int64
-		if n, _ := fmt.Sscan(line, &name, &kilobytes); n == 2 && (name == "AnonPages:" || name == "Shmem:") {
-			sum += kilobytes << 10
+		if n, _ := fmt.Sscanf(line, "AnonPages: %d kB", &kilobytes); n == 1 {
+			return kilobytes << 10
 		}
 	}
-	return sum
+	return 0
 }
 
 // javaRanOut says whether a Java program ended because its heap was full. Java

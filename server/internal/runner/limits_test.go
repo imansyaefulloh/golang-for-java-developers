@@ -89,8 +89,8 @@ func TestJavaRunsOutOfMemory(t *testing.T) {
 	}
 }
 
-func TestMemoryUsedCountsDataAndFilesInMemory(t *testing.T) {
-	info := "MemTotal:  524288 kB\nMemFree:  222000 kB\nCached:  170000 kB\nAnonPages:  1000 kB\nMapped:  170000 kB\nShmem:  24 kB\n"
+func TestMemoryUsedCountsFilesOnce(t *testing.T) {
+	info := "MemTotal:  524288 kB\nMemFree:  222000 kB\nCached:  170000 kB\nAnonPages:  1024 kB\nMapped:  170000 kB\nShmem:  500 kB\n"
 	if got := memoryUsed(info); got != 1024<<10 {
 		t.Errorf("memoryUsed() = %d, want %d", got, 1024<<10)
 	}
