@@ -1,0 +1,7 @@
+Places on the shelf: 2
+Sold loaf 1
+Sold loaf 2
+Sold loaf 3
+Sold loaf 4
+Sold loaf 5
+The bakery closes after 5
