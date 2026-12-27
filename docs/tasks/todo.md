@@ -285,11 +285,11 @@ Cover the main journeys in a real browser, against the running development setup
 
 ## Phase 4: Release pipeline
 
-### [ ] T31: Build the production web image
+### [x] T31: Build the production web image
 Serve the built site with nginx, and pass `/api` to the api.
-- [ ] Lesson addresses work after a reload, and lessons stay readable while the api is stopped.
-- [ ] Oversized requests and too many requests are refused, and streamed lines aren't held back.
-- [ ] A strict Content Security Policy is sent, and logs contain only shortened IP addresses.
+- [x] Lesson addresses work after a reload, and lessons stay readable while the api is stopped.
+- [x] Oversized requests and too many requests are refused, and streamed lines aren't held back.
+- [x] A strict Content Security Policy is sent, and logs contain only shortened IP addresses.
 
 **Verify:** build the image and run `deploy/test-stack.sh` against it.
 **Depends on:** Checkpoint C · **Size:** M · **Files:** `deploy/web/Dockerfile`, `nginx.conf`, `security-headers.conf`, `deploy/test-stack.sh`
