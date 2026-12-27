@@ -257,7 +257,7 @@ These apply to T15, T26–T29 and T40–T62. Each lesson is one folder in `conte
 Task: keep a list of daily step counts, add days, and take the last week. Watch out for: slices that share memory, and forgetting to use what `append` returns.
 **Depends on:** T16
 
-### [ ] T27: Lesson 9, structs and methods instead of classes
+### [x] T27: Lesson 9, structs and methods instead of classes
 Task: a bank account with deposits and a printed statement. Watch out for: copies on assignment, and constructors that are ordinary functions.
 **Depends on:** T16
 

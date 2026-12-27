@@ -1,0 +1,4 @@
+Account of Dewi
+  deposit 120
+  deposit 30
+  balance 150
