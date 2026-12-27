@@ -462,29 +462,103 @@ Measure the real server with several visitors, at a quiet time.
 **Verify:** `deploy/load-test.py`, with the results in `docs/deployment.md`.
 **Depends on:** T64 · **Size:** S · **Files:** `deploy/load-test.py`, `docs/deployment.md`
 
-### [ ] T66: Rehearse a rollback and check the launch criteria [You]
+### [x] T66: Rehearse a rollback and check the launch criteria [You]
 - [x] The previous version was released by hand, and then the newest again.
-- [ ] The off switch was tried. Lessons stayed readable, and the page explained why code can't run.
-- [ ] Every M2 criterion in the spec is ticked.
+- [x] The off switch was tried. Lessons stayed readable, and the page explained why code can't run. (The owner used the switch on the live site. The page itself was checked on a local copy of the production stack.)
+- [x] Every M2 criterion in the spec is ticked.
 
 **Verify:** go through the M2 list in the spec.
 **Depends on:** T65 · **Size:** S · **Files:** `docs/SPEC.md`, `docs/deployment.md`
 
 ### Checkpoint F: milestone M2, launched
-- [ ] The owner confirms the launch.
+- [x] The owner confirms the launch.
 
 ## Phase 7: URL shortener
 
-### [ ] T67: Write the URL shortener spec
+### [x] T67: Write the URL shortener spec
 Turn the spec's 8-step outline into a short spec of its own.
-- [ ] It settles the API, the database schema, the step format on the site, and which steps have a Run button.
-- [ ] It covers the M3 criteria of the main spec.
-- [ ] The owner has approved it.
+- [x] It settles the API, the database schema, the step format on the site, and which steps have a Run button.
+- [x] It covers the M3 criteria of the main spec.
+- [x] The owner has approved it.
 
-A draft for the owner is in `docs/SPEC-url-shortener.md` since 2026-12-27. It ends with three questions.
+The owner approved `docs/SPEC-url-shortener.md` on 2026-12-27.
 
 **Verify:** the owner's approval.
 **Depends on:** Checkpoint F · **Size:** S · **Files:** `docs/SPEC-url-shortener.md`
 
 ### Checkpoint G: plan milestone M3
-- [ ] Tasks for the 8 steps are added here after T67 is approved. They aren't listed now, because they depend on that spec.
+- [x] Tasks for the 8 steps are added here after T67 is approved.
+
+### [ ] T68: Codes, URL checks and storage in memory
+- [ ] `NewCode` returns 7 letters and digits from `crypto/rand`, without favoring any of them.
+- [ ] Only `http` and `https` URLs with a host and at most 2,048 characters are accepted.
+- [ ] The store in memory passes the tests that every store must pass, also with `-race`.
+
+**Verify:** `cd projects/url-shortener && go test -race ./...`
+**Depends on:** T67 · **Size:** M · **Files:** `projects/url-shortener/internal/link/`, `internal/memory/`
+
+### [ ] T69: Routes, JSON and errors
+- [ ] All four routes answer as in the spec's table, including each error.
+- [ ] Errors are `application/problem+json`, and never contain internal details.
+- [ ] A code that is already taken is replaced, at most 5 times.
+
+**Verify:** `go test -race ./...`
+**Depends on:** T68 · **Size:** M · **Files:** `projects/url-shortener/internal/web/`
+
+### [ ] T70: Storage in PostgreSQL
+- [ ] It passes the same tests as the store in memory, against a real database.
+- [ ] Without `TEST_DATABASE_URL`, these tests are skipped with a message.
+- [ ] Counting is right when many visits arrive at once.
+
+**Verify:** `TEST_DATABASE_URL=… go test -race ./internal/postgres`
+**Depends on:** T68 · **Size:** S · **Files:** `projects/url-shortener/internal/postgres/`, `go.mod`
+
+### [ ] T71: Start, clean shutdown, Docker Compose and CI
+- [ ] `docker compose up` starts the app and its database, and a link still redirects after a restart of both.
+- [ ] `docker compose stop` ends the app within 10 seconds, and a running request is finished.
+- [ ] CI runs all tests with a database, and tries the whole app.
+
+**Verify:** `projects/url-shortener/check.sh`
+**Depends on:** T69, T70 · **Size:** M · **Files:** `projects/url-shortener/main.go`, `Dockerfile`, `compose.yaml`, `README.md`, `check.sh`, `.github/workflows/ci.yml`
+
+### [ ] T72: Spring code for comparison
+- [ ] A small Spring Boot project with Java 21 contains every piece that the steps show.
+- [ ] CI compiles it and runs its tests.
+
+**Verify:** its Maven build
+**Depends on:** T69 · **Size:** M · **Files:** `projects/url-shortener-spring/`, `.github/workflows/ci.yml`
+
+### [ ] T73: Project pages on the site
+- [ ] `/project/<step>` shows text and code blocks with a file name and a Copy button. The Spring block can be opened with the keyboard.
+- [ ] Code blocks come from the real files. A missing file or region stops the build.
+- [ ] Steps with a Run button use the lesson page. Steps have previous and next links and a "done" mark, and the home page lists them.
+
+**Verify:** `cd web && npm test -- --run && npm run build`
+**Depends on:** T71, T72 · **Size:** L · **Files:** `web/lessonsPlugin.ts`, `web/src/features/project/`, `web/src/pages/`, `web/src/App.tsx`
+
+### [ ] T74: Steps 1 to 4
+- [ ] Each step's code compiles, and does something new that the reader can try.
+- [ ] Steps 2 and 3 run on the site and pass the lesson check.
+
+**Verify:** the check for steps, and following the text in an empty folder
+**Depends on:** T73 · **Size:** M · **Files:** `content/project/01-…` to `04-…`
+
+### [ ] T75: Steps 5 to 8
+- [ ] As in T74. Steps 6 and 7 run on the site.
+- [ ] The text says why this app shouldn't be put on the internet as it is.
+
+**Verify:** as in T74
+**Depends on:** T74 · **Size:** M · **Files:** `content/project/05-…` to `08-…`
+
+### [ ] T76: Check the project as a whole
+- [ ] The accessibility and browser checks cover all eight steps.
+- [ ] The files after step 8 are the same as in `projects/url-shortener/`.
+
+**Verify:** `cd web && npm run e2e`
+**Depends on:** T75 · **Size:** S · **Files:** `web/e2e/`
+
+### [ ] T77: Build the app by following the steps [You]
+- [ ] The owner has built and run the app from the site's text alone.
+
+**Verify:** the M3 list in the spec.
+**Depends on:** T76 · **Size:** M · **Files:** corrections
