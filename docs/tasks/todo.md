@@ -226,11 +226,11 @@ List the lessons, remember finished ones, and offer to continue.
 **Verify:** `cd web && npm test -- --run`
 **Depends on:** T17, T22 · **Size:** M · **Files:** `web/src/pages/HomePage.tsx`, `HomePage.test.tsx`, `web/src/features/progress/useProgress.ts`, `LessonMenu.tsx`, `DoneButton.tsx`
 
-### [ ] T24: Support small screens
+### [x] T24: Support small screens
 Make the lesson page work below 1,024 px.
-- [ ] The explanation comes first, and Java and Go become two tabs.
-- [ ] Nothing scrolls sideways at 375 px except code.
-- [ ] Switching tabs keeps edits, output and active runs.
+- [x] The explanation comes first, and Java and Go become two tabs.
+- [x] Nothing scrolls sideways at 375 px except code.
+- [x] Switching tabs keeps edits, output and active runs.
 
 **Verify:** `cd web && npm test -- --run`, and use the page at 375, 768 and 1,440 px.
 **Depends on:** T21, T22 · **Size:** S · **Files:** `web/src/pages/LessonPage.tsx`, `web/src/features/lesson/LessonLayout.tsx`
