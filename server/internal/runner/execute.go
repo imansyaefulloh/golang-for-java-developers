@@ -1,7 +1,7 @@
 package runner
 
 import (
-	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -10,7 +10,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"strings"
 	"syscall"
 	"time"
 
@@ -24,6 +23,11 @@ type Workspace struct {
 	// Separate keeps programs away from the supervisor and the network. It works
 	// only in the runner's container, and needs gVisor.
 	Separate bool
+	// Time is the limit for compiling and running. The default is maxTime.
+	Time time.Duration
+	// MemoryUsed tells how much memory the program uses now, in bytes. Without
+	// it, only the container limits memory.
+	MemoryUsed func() int64
 }
 
 // goModule makes the visitor's files a module, so that main.go can import
@@ -51,18 +55,24 @@ func (w Workspace) Execute(ctx context.Context, j job.Job) (job.Result, error) {
 	}
 
 	start := time.Now()
+	ctx, done := context.WithTimeoutCause(ctx, cmp.Or(w.Time, maxTime), errTime)
+	defer done()
 	compile, run := j.Commands(out)
 	result, err := w.command(ctx, source, compile)
 	if err != nil {
 		return job.Result{}, fmt.Errorf("compile: %w", err)
 	}
-	if result.Status == job.Success {
+	switch result.Status {
+	case job.Success:
 		// What compilers say about working code isn't the program's output.
 		result, err = w.command(ctx, source, run)
 		if err != nil {
 			return job.Result{}, fmt.Errorf("run: %w", err)
 		}
-	} else {
+		if javaRanOut(j, result) {
+			result.Status = job.MemoryLimit
+		}
+	case job.RuntimeError:
 		result.Status = job.CompileError
 		result.Stderr = goHeading.ReplaceAllString(result.Stderr, "")
 	}
@@ -91,12 +101,14 @@ func writeFiles(folder string, j job.Job) error {
 
 // command runs one command until it ends, and then ends what it left behind.
 func (w Workspace) command(ctx context.Context, folder string, args []string) (job.Result, error) {
-	var stdout, stderr bytes.Buffer
+	ctx, stop := context.WithCancelCause(ctx)
+	defer stop(nil)
+	out := &output{left: maxOutput, tooMuch: func() { stop(errOutput) }}
 	if w.Separate {
 		args = separated(args)
 	}
 	cmd := exec.CommandContext(ctx, args[0], args[1:]...)
-	cmd.Dir, cmd.Stdout, cmd.Stderr = folder, &stdout, &stderr
+	cmd.Dir, cmd.Stdout, cmd.Stderr = folder, out.writer(&out.stdout), out.writer(&out.stderr)
 	// Nothing else from the runner's own environment.
 	cmd.Env = []string{
 		"PATH=" + os.Getenv("PATH"), "HOME=" + w.home(), "LANG=C.UTF-8",
@@ -122,11 +134,31 @@ func (w Workspace) command(ctx context.Context, folder string, args []string) (j
 	if err != nil {
 		return job.Result{}, err
 	}
+	if w.MemoryUsed != nil {
+		go watchMemory(ctx, w.MemoryUsed, func() { stop(errMemory) })
+	}
 	err = cmd.Wait()
 	_ = stopGroup()
 	killEverything()
-	if ctx.Err() != nil {
-		return job.Result{}, ctx.Err()
+	out.mu.Lock() // A writer that Wait gave up on may still be busy.
+	defer out.mu.Unlock()
+
+	// A stopped program has no exit code, but its output so far may explain why.
+	why := context.Cause(ctx)
+	cut := errors.Is(why, errOutput)
+	result := job.Result{Stdout: text(&out.stdout, cut), Stderr: text(&out.stderr, cut), Truncated: cut}
+	switch {
+	case errors.Is(why, errTime):
+		result.Status = job.Timeout
+		return result, nil
+	case errors.Is(why, errMemory):
+		result.Status = job.MemoryLimit
+		return result, nil
+	case cut:
+		result.Status = job.RuntimeError
+		return result, nil
+	case why != nil:
+		return job.Result{}, why
 	}
 	if failed := new(exec.ExitError); err != nil && !errors.As(err, &failed) && !errors.Is(err, exec.ErrWaitDelay) {
 		return job.Result{}, err
@@ -137,11 +169,11 @@ func (w Workspace) command(ctx context.Context, folder string, args []string) (j
 		// This is the code of the helper. It passes on the program's own.
 		var end outcome
 		if err := json.NewDecoder(read).Decode(&end); err != nil {
-			return job.Result{}, fmt.Errorf("the helper failed with code %d: %s", code, text(&stderr))
+			return job.Result{}, fmt.Errorf("the helper failed with code %d: %s", code, result.Stderr)
 		}
 		code = end.Code
 	}
-	result := job.Result{Status: job.Success, Stdout: text(&stdout), Stderr: text(&stderr)}
+	result.Status = job.Success
 	if code >= 0 {
 		result.ExitCode = &code
 	}
@@ -150,5 +182,3 @@ func (w Workspace) command(ctx context.Context, folder string, args []string) (j
 	}
 	return result, nil
 }
-
-func text(output *bytes.Buffer) string { return strings.ToValidUTF8(output.String(), "\uFFFD") }

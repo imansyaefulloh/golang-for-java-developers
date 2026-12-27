@@ -86,14 +86,14 @@ Start each program with its own network, process list and user inside the contai
 **Verify:** `tests/smoke.sh`, and `cd server && go test -race ./internal/runner/`
 **Depends on:** T7 · **Size:** M · **Files:** `server/internal/runner/inside.go`, `protect.go`, `loopback.go`, `inside_test.go`, `deploy/runner/seccomp.json`, `compose.yaml`, `tests/programs/`
 
-### [ ] T9: Enforce the run limits
+### [x] T9: Enforce the run limits
 Stop programs that use too much time, memory, output or too many processes.
-- [ ] An endless loop ends as `timeout` after 15 seconds, including compilation.
-- [ ] A Java and a Go program that fill the memory both end as `memory_limit`.
-- [ ] Output stops at 64 KB with `truncated: true`, and nothing from a stopped program keeps running.
+- [x] An endless loop ends as `timeout` after 15 seconds, including compilation.
+- [x] A Java and a Go program that fill the memory both end as `memory_limit`.
+- [x] Output stops at 64 KB with `truncated: true`, and nothing from a stopped program keeps running.
 
 **Verify:** `cd server && go test -race ./internal/runner/ && ../tests/smoke.sh limits`
-**Depends on:** T8 · **Size:** M · **Files:** `server/internal/runner/limits.go`, `limits_test.go`, `runner.go`, `compose.yaml`, `tests/smoke.sh`
+**Depends on:** T8 · **Size:** M · **Files:** `server/internal/runner/limits.go`, `limits_test.go`, `execute.go`, `tests/smoke.sh`, `tests/programs/`
 
 ### [ ] T10: Attack the sandbox
 Write the attack tests, and make them easy to run on the VPS as well.

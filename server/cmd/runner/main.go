@@ -54,10 +54,14 @@ func run(ctx context.Context) error {
 	if err := runner.LinkCache(readyCache, goCache); err != nil {
 		return err
 	}
+	space := runner.Workspace{Folder: folder, GoCache: goCache, Separate: protected}
+	if protected {
+		space.MemoryUsed = runner.MemoryUsed
+	}
 	return runner.Run(ctx, runner.Config{
 		API:          os.Getenv("RUNNER_API"),
 		Secret:       secret,
-		Workspace:    runner.Workspace{Folder: folder, GoCache: goCache, Separate: protected},
+		Workspace:    space,
 		ShortestLife: 10500 * time.Millisecond,
 	})
 }
