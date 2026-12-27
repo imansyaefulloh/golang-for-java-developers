@@ -1,0 +1,4 @@
+Jakarta: 31 °C
+Malang: 22 °C
+Bandung: 24 °C
+Below 900 ms: true
