@@ -395,7 +395,7 @@ The [criteria for every lesson](#criteria-for-every-lesson) apply to T40–T62. 
 | [x] | T48 | 12. Interfaces without `implements` | Implicit implementation, and small interfaces |
 | [x] | T49 | 13. Embedding instead of inheritance | Embedding isn't a subtype relationship |
 | [x] | T50 | 14. Packages and visibility | Capital letters instead of `public`. Uses several files |
-| [ ] | T51 | 15. Generics | Constraints, and no type erasure as in Java |
+| [x] | T51 | 15. Generics | Constraints, and no type erasure as in Java |
 | [ ] | T52 | 16. Closures and function values | Captured variables can change, unlike in Java |
 
 - [ ] **Review:** the owner has approved this section.
