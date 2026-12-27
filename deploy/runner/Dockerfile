@@ -16,6 +16,10 @@ FROM debian:trixie-slim
 COPY --from=go /usr/local/go /usr/local/go
 COPY --from=go /opt/cache /opt/cache
 COPY --from=eclipse-temurin:21.0.13.1_2-jdk-noble /opt/java/openjdk /opt/java/openjdk
+# For test lessons. server/cmd/lessoncheck/junit.go names the same file.
+ADD --chmod=444 --checksum=sha256:e62b96ac475dbcde8599ea905d088f65d90778f86e259b856a49fa5c4ea256ec \
+    https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/6.1.3/junit-platform-console-standalone-6.1.3.jar \
+    /opt/junit.jar
 # LANG makes Java print UTF-8.
 ENV PATH=/usr/local/go/bin:/opt/java/openjdk/bin:/usr/bin:/bin \
     JAVA_HOME=/opt/java/openjdk LANG=C.UTF-8 \

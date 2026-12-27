@@ -20,6 +20,7 @@ import (
 type Workspace struct {
 	Folder  string // must be empty, and belongs to one job
 	GoCache string // Go's build cache, which must be writable
+	JUnit   string // JUnit's jar. The default is where the runner's image has it
 	// Separate keeps programs away from the supervisor and the network. It works
 	// only in the runner's container, and needs gVisor.
 	Separate bool
@@ -29,6 +30,9 @@ type Workspace struct {
 	// it, only the container limits memory.
 	MemoryUsed func() int64
 }
+
+// imageJUnit is the place of JUnit in the runner's image.
+const imageJUnit = "/opt/junit.jar"
 
 // goModule makes the visitor's files a module, so that main.go can import
 // packages in folders as "program/<folder>".
@@ -57,7 +61,7 @@ func (w Workspace) Execute(ctx context.Context, j job.Job) (job.Result, error) {
 	start := time.Now()
 	ctx, done := context.WithTimeoutCause(ctx, cmp.Or(w.Time, maxTime), errTime)
 	defer done()
-	compile, run := j.Commands(out)
+	compile, run := j.Commands(out, cmp.Or(w.JUnit, imageJUnit))
 	result, err := w.command(ctx, source, compile)
 	if err != nil {
 		return job.Result{}, fmt.Errorf("compile: %w", err)
@@ -75,6 +79,7 @@ func (w Workspace) Execute(ctx context.Context, j job.Job) (job.Result, error) {
 	case job.RuntimeError:
 		result.Status = job.CompileError
 		result.Stderr = goHeading.ReplaceAllString(result.Stderr, "")
+		result.Stdout = "" // "go test" repeats there that something failed.
 	}
 	result.DurationMs = time.Since(start).Milliseconds()
 	return result, nil

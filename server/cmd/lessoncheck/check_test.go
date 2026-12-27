@@ -85,3 +85,42 @@ func TestAnUnreadableLessonIsAnError(t *testing.T) {
 		t.Error("a missing file must be an error")
 	}
 }
+
+func TestCheckRunsTests(t *testing.T) {
+	const (
+		header   = "---\ntitle: x\nmode: test\n---\ntext"
+		goTest   = "package shop\n\nimport \"testing\"\n\nfunc TestPrice(t *testing.T) {\n\tif 1+1 != 2 {\n\t\tt.Error(\"wrong\")\n\t}\n}\n"
+		javaTest = "import org.junit.jupiter.api.Test; class PriceTest { @Test void price() { org.junit.jupiter.api.Assertions.assertEquals(2, 1 + 1); } }"
+	)
+	report := "=== RUN   TestPrice\n--- PASS: TestPrice (12.34s)\nPASS\n"
+	folder := lesson(t, map[string]string{
+		"lesson.md": header, "go/price_test.go": goTest, "java/PriceTest.java": javaTest, "expected/go.txt": report,
+	})
+	// The usual programs of lesson() don't belong here.
+	for _, path := range []string{"go/main.go", "java/Main.java"} {
+		if err := os.Remove(filepath.Join(folder, path)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cache := t.TempDir()
+	problems, err := check(t.Context(), folder, cache)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Go's report fits, although it took another time. Java's isn't "one, two".
+	if len(problems) != 1 || !strings.HasPrefix(problems[0], "java: line 1 of the output") {
+		t.Errorf("problems = %q", problems)
+	}
+}
+
+func TestJUnitIsTheSameAsInTheImage(t *testing.T) {
+	dockerfile, err := os.ReadFile("../../../deploy/runner/Dockerfile")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{junitURL, junitSHA256} {
+		if !strings.Contains(string(dockerfile), want) {
+			t.Errorf("deploy/runner/Dockerfile doesn't contain %s", want)
+		}
+	}
+}

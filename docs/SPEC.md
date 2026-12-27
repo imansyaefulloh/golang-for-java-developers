@@ -108,6 +108,7 @@ slug: goroutines-and-channels
 section: concurrency
 summary: Start concurrent tasks and collect their results.
 output: varies        # fixed (default) or varies, when the order can change
+mode: run             # run (default) or test, which runs tests instead of a program
 ---
 ```
 
@@ -178,6 +179,10 @@ The commands are fixed, and visitors can't influence them:
 |---|---|---|
 | Java | `javac -d <out> <files>` | `java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx256m -cp <out> Main` |
 | Go | `go build -o <out> .` | `<out>` |
+| Java tests | `javac -cp <junit> -d <out> <files>` | `java <the same options> -jar <junit> execute --class-path <out> --scan-class-path` |
+| Go tests | `go test -c -vet=off -o <out> .` | `<out> -test.v` |
+
+JUnit is in the image, because nothing can be downloaded during a run.
 
 ### Run API
 
@@ -189,6 +194,8 @@ The commands are fixed, and visitors can't influence them:
   "files": [{ "path": "main.go", "content": "package main ..." }]
 }
 ```
+
+With `"mode": "test"`, the server runs the tests in the files instead of a program. It then needs a test file, `*_test.go` or `*Test.java`, instead of the main file. A failing test ends as `runtime_error`, and the test report is the output.
 
 The answer is a stream with one JSON object per line (`application/x-ndjson`), so the page can show whether the run is in line or running:
 

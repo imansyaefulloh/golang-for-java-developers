@@ -1,6 +1,6 @@
 #!/bin/bash
 # Sends real programs to a running api and checks the answers.
-# Usage: tests/smoke.sh [basics|separation|limits]...   (all groups without arguments)
+# Usage: tests/smoke.sh [basics|separation|limits|test-mode]...   (all groups without arguments)
 # API=http://127.0.0.1:3301 is the address to test.
 set -u
 
@@ -62,7 +62,19 @@ limits() {
   expect "the next run works" '"stdout":"Go 42\n"' "$(send "$GO")"
 }
 
-for group in "${@:-basics separation limits}"; do
+test-mode() {
+  local go='{"language":"go","mode":"test","files":[{"path":"sum_test.go","content":"package sum\n\nimport \"testing\"\n\nfunc TestSum(t *testing.T) {\n\tif 1+1 != WANT {\n\t\tt.Error(\"wrong sum\")\n\t}\n}\n"}]}'
+  local java='{"language":"java","mode":"test","files":[{"path":"SumTest.java","content":"import org.junit.jupiter.api.*; class SumTest { @Test void sum() { Assertions.assertEquals(WANT, 1 + 1); } }"}]}'
+  expect "Go tests pass" '"status":"success","stdout":"=== RUN   TestSum\n--- PASS: TestSum' "$(send "${go/WANT/2}")"
+  expect "Go tests fail" 'wrong sum\n--- FAIL: TestSum' "$(send "${go/WANT/3}")"
+  expect "a failing Go test is a runtime error" '"status":"runtime_error"' "$(send "${go/WANT/3}")"
+  expect "Java tests pass" '1 tests successful' "$(send "${java/WANT/2}")"
+  expect "Java tests fail" '"status":"runtime_error"' "$(send "${java/WANT/3}")"
+  expect "Java says what was expected" 'expected: <3> but was: <2>' "$(send "${java/WANT/3}")"
+  expect "tests need a test file" '"status":400' "$(send "${GO/\"language\"/\"mode\":\"test\",\"language\"}")"
+}
+
+for group in "${@:-basics separation limits test-mode}"; do
   for name in $group; do "$name"; done
 done
 exit $failed

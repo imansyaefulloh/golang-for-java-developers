@@ -40,7 +40,7 @@ export function lessonsPlugin(folder: string): Plugin {
       }
       const lesson = lessons.find(({ slug }) => id === `\0${LESSON}${slug}`);
       if (!lesson) return;
-      return `export const explanation = ${JSON.stringify(lesson.explanation)};\nexport const code = ${JSON.stringify(lesson.code)};`;
+      return `export const mode = ${JSON.stringify(lesson.mode)};\nexport const explanation = ${JSON.stringify(lesson.explanation)};\nexport const code = ${JSON.stringify(lesson.code)};`;
     },
     configureServer(server) {
       server.watcher.add(folder);

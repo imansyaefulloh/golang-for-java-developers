@@ -362,11 +362,11 @@ Record what the first five lessons taught us, so the others stay consistent.
 **Verify:** write T40 by following only the guide, and fix what was unclear.
 **Depends on:** Checkpoint C, T36 · **Size:** S · **Files:** `docs/lesson-guide.md`
 
-### [ ] T39: Support test lessons
+### [x] T39: Support test lessons
 Add a fixed `test` command for lesson 28: `go test` for Go, and JUnit for Java.
-- [ ] A lesson chooses it with `mode: test` in its header, and the request with `"mode": "test"`. The spec is updated first.
-- [ ] A failing test ends as `runtime_error` and shows the test report.
-- [ ] JUnit is in the image, and nothing is downloaded during a run.
+- [x] A lesson chooses it with `mode: test` in its header, and the request with `"mode": "test"`. The spec is updated first.
+- [x] A failing test ends as `runtime_error` and shows the test report.
+- [x] JUnit is in the image, and nothing is downloaded during a run.
 
 **Verify:** `cd server && go test -race ./... && ../tests/smoke.sh test-mode`
 **Depends on:** T16, T20, Checkpoint C · **Size:** M · **Files:** `server/internal/job/job.go`, `server/internal/runner/commands.go`, `deploy/runner/Dockerfile`, `server/cmd/lessoncheck/check.go`, `web/src/features/lesson/lessons.ts`
