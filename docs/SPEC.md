@@ -60,7 +60,7 @@ On a wide screen:
 
 ### Home page (`/`)
 
-A short introduction, the lessons grouped by section, a mark on finished lessons, and a button to start or continue.
+A short introduction, a button to start or continue, and a comparison of Java and Go that switches between four topics. The lessons are grouped by section. Each one shows its counterpart in both languages, such as `ArrayList<T>` and `[]T`, and finished ones have a mark. The guided project follows with its steps.
 
 ### Saved progress
 
@@ -467,16 +467,16 @@ New behavior starts with a failing test. There is no overall coverage target, bu
 - [x] With an empty line, 95% of runs of unedited lesson code finish within 6 seconds on the VPS.
 - [x] With 10 visitors running code at once, every request gets a result or a clear "busy" message, and the VPS's other sites keep responding.
 - [x] The 21st run within 5 minutes from one address gets `429`.
-- [ ] Explanations and code stay readable while the api is stopped.
+- [x] Explanations and code stay readable while the api is stopped.
 - [x] Automatic accessibility checks find no WCAG 2.2 AA violations, and every feature works with the keyboard.
 - [x] The site is available over HTTPS at `golang-for-java-developers.imans.dev`.
 - [x] Merging `dev` into `main` releases the new version without manual steps on the VPS.
-- [ ] Going back to the previous version has been tried once.
+- [x] Going back to the previous version has been tried once.
 
 ### M3: URL shortener
 
-- [ ] `docker compose up` in `projects/url-shortener/` starts the app and its database.
-- [ ] A shortened URL redirects, and still does after a restart.
+- [x] `docker compose up` in `projects/url-shortener/` starts the app and its database.
+- [x] A shortened URL redirects, and still does after a restart.
 - [ ] The owner has built the app by following the steps.
 
 ## Out of Scope (Deferred)

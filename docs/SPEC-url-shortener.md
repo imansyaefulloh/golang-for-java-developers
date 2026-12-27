@@ -1,6 +1,6 @@
 # Spec: URL shortener, the guided project (M3)
 
-**Status:** draft from 2026-12-27, not approved. No work on M3 starts before the owner approves it. The rules of the [main spec](SPEC.md) apply here too, and this document only adds to them.
+**Status:** approved by the owner on 2026-12-27. The rules of the [main spec](SPEC.md) apply here too, and this document only adds to them.
 
 ## Objective
 
@@ -53,6 +53,7 @@ projects/url-shortener/
   internal/postgres/      the Store that uses the database
   internal/web/           routes and handlers
   Dockerfile, compose.yaml, README.md
+projects/url-shortener-spring/   the Spring code that the steps show. CI compiles it
 ```
 
 It is a Go module of its own, so the site's server doesn't get its dependencies.
@@ -77,16 +78,18 @@ After each step, the program compiles and does something new that the reader can
 - The project has its own section after the lessons, at `/project/<step>`. Steps have previous and next links and a "done" mark, like lessons.
 - Without a Run button, a step uses one wide column: text and code blocks with a file name and a Copy button. Java stands in a block that can be opened, because Spring code can't run here and shouldn't take the space.
 - With a Run button, a step uses the lesson page as it is.
-- Texts are in `content/project/NN-name/step.md`. Code blocks name a file and a region of the real project instead of repeating the code:
+- Texts are in `content/project/NN-name/step.md`. Code blocks name a file instead of repeating the code. Go files are always shown whole, so that readers can copy them. Spring code can be a part, between the comments `// region create` and `// endregion`:
 
   ````
-  ```go file=internal/link/code.go region=newcode
+  ```go file=internal/link/code.go
+  ```
+  ```java spring=LinkController.java region=create
   ```
   ````
 
   A missing file or region fails the build, so the text can't drift away from the code.
 
-The project folder shows the finished app. Each step also gives the complete files as they are at that point, if they change later, in `content/project/NN-name/files/`. CI compiles these for each step.
+The project folder shows the finished app. If a file changes in a later step, its earlier version is in `content/project/NN-name/files/`. `projects/check-steps.sh` follows all steps like a reader, compiles after each one, and compares the result with the finished app.
 
 ## Testing
 
@@ -105,22 +108,32 @@ The project folder shows the finished app. Each step also gives the complete fil
 
 From the main spec:
 
-- [ ] `docker compose up` in `projects/url-shortener/` starts the app and its database.
-- [ ] A shortened URL redirects, and still does after a restart.
+- [x] `docker compose up` in `projects/url-shortener/` starts the app and its database.
+- [x] A shortened URL redirects, and still does after a restart.
 - [ ] The owner has built the app by following the steps.
 
 In addition:
 
-- [ ] All eight steps are on the site, and each one's code compiles.
-- [ ] `docker compose stop` ends the app within 10 seconds, and running requests are finished.
-- [ ] The accessibility checks cover the project's pages.
+- [x] All eight steps are on the site, and each one's code compiles.
+- [x] `docker compose stop` ends the app within 10 seconds, and running requests are finished.
+- [x] The accessibility checks cover the project's pages.
 
 ## Not included
 
 Accounts, own codes, expiry dates, statistics beyond a count, a web page for the shortener, caching, and rate limits. The last step suggests some of them as exercises.
 
-## Questions for the owner
+## Answers from the owner
 
-1. **Database access:** `pgx` directly, as above, or `database/sql` with `pgx` as its driver? `database/sql` resembles JDBC more closely, and `pgx` is what many new Go projects use. The draft assumes `pgx`.
-2. **Java:** compare with Spring, as above, although it can't run on the site? Or show Java only in the steps with a Run button? The draft assumes Spring in a block that can be opened.
-3. **Visit counts:** keep them? They make steps 4 and 5 more interesting, because reading a link also changes it. The draft keeps them.
+From 2026-12-27:
+
+1. **Database access:** `pgx` directly.
+2. **Java:** Spring, with the three rules below.
+3. **Visit counts:** they stay.
+
+### Rules for the Spring code
+
+It stands in a block that can be opened, as above.
+
+- It shows only the part that matches the Go code, in at most about 25 lines.
+- It says that this code doesn't run on the site.
+- It comes from a small Spring project in this repository, which CI compiles. Code that nobody compiles soon contains mistakes.

@@ -3,83 +3,130 @@ import { Link } from "react-router";
 import { Logo } from "@/components/Logo";
 import { PageHeading } from "@/components/PageHeading";
 import { Button } from "@/components/ui/button";
-import { allLessons, findLesson } from "@/features/lesson/lessons";
-import { LessonList, lessonsBySection } from "@/features/progress/LessonList";
-import { ThemeButton } from "@/features/theme/ThemeButton";
+import { Comparison } from "@/features/home/Comparison";
+import { PageRows } from "@/features/home/PageRows";
+import { ProgressTrack } from "@/features/home/ProgressTrack";
+import { coursePages, lessonChapters, projectChapter } from "@/features/lesson/course";
+import type { SectionId } from "@/features/lesson/lessonTypes";
 import { useProgress } from "@/features/progress/useProgress";
+import { ThemeButton } from "@/features/theme/ThemeButton";
+
+const lessonPages = lessonChapters.flatMap(({ pages }) => pages);
+
+const intros: Record<SectionId, string> = {
+  basics: "The small differences you meet in every Go file.",
+  modeling: "Go has no classes and no inheritance. This is what you use instead.",
+  errors: "No exceptions, and fewer surprises with null.",
+  concurrency: "Goroutines, channels, and how to stop them in time.",
+  "web-service": "The standard library brings JSON, HTTP and tests.",
+};
 
 export function HomePage() {
-  const { done, last } = useProgress();
-  const lastLesson = findLesson(last);
-  const first = lastLesson ?? allLessons[0];
-  const finished = allLessons.filter(({ slug }) => done.includes(slug)).length;
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-20 sm:px-6">
-      <header className="flex items-center gap-2 py-4 text-sm font-medium">
+    <div className="mx-auto max-w-6xl px-4 sm:px-8">
+      <header className="flex items-center gap-2.5 py-4 text-sm">
         <Logo />
-        <span className="flex-1">Golang for Java Developers</span>
+        <span className="min-w-0 flex-1 font-semibold">Golang for Java Developers</span>
+        <nav aria-label="On this page" className="flex gap-1 max-sm:hidden">
+          <Button asChild variant="ghost" size="sm">
+            <a href="#lessons">Lessons</a>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <a href="#project">Project</a>
+          </Button>
+        </nav>
         <ThemeButton />
       </header>
       <main>
-        <div className="grid items-center gap-x-12 gap-y-8 py-10 lg:grid-cols-[5fr_6fr] lg:py-16">
-          <div>
-            <PageHeading className="text-4xl leading-tight font-bold tracking-tight text-balance sm:text-5xl">Learn Go from the Java you know</PageHeading>
-            <p className="mt-5 max-w-prose text-lg text-muted-foreground">
-              Each lesson solves the same small task in Java and in Go, side by side. Change either program, run it, and compare what happens.
-            </p>
-            {first && (
-              <Button asChild size="lg" className="mt-7">
-                <Link to={`/lessons/${first.slug}`}>
-                  {lastLesson ? `Continue with lesson ${lastLesson.number}` : "Start with lesson 1"}
-                  <ArrowRight aria-hidden />
-                </Link>
-              </Button>
-            )}
-          </div>
-          <Comparison />
-        </div>
+        <Welcome />
+        <Comparison />
 
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b pb-3">
-          <h2 className="text-2xl font-bold">Lessons</h2>
-          <p className="text-muted-foreground">
-            {finished} of {allLessons.length} done
-          </p>
-        </div>
-        {lessonsBySection.map((section) => (
-          <section key={section.id} aria-labelledby={section.id} className="grid gap-x-12 gap-y-2 border-b py-6 lg:grid-cols-[14rem_1fr]">
-            <h3 id={section.id} className="px-2 py-2 font-semibold lg:px-0">
-              {section.name}
-            </h3>
-            <LessonList section={section} withSummaries />
-          </section>
-        ))}
+        <section aria-labelledby="lessons" className="pt-20 sm:pt-28">
+          <div className="grid items-end gap-x-12 gap-y-6 pb-8 lg:grid-cols-[1fr_21rem]">
+            <div>
+              <h2 id="lessons" className="scroll-mt-6 text-3xl font-bold tracking-tight sm:text-4xl">
+                Find the Go for what you know
+              </h2>
+              <p className="mt-3 max-w-[58ch] text-lg text-pretty text-muted-foreground">
+                {lessonPages.length} short lessons, in an order that builds up. You can also jump straight to the Java you want to translate.
+              </p>
+            </div>
+            <ProgressTrack pages={lessonPages} />
+          </div>
+          {lessonChapters.map(({ id, name, pages }) => (
+            <section key={id} aria-labelledby={id} className="grid gap-x-12 gap-y-3 border-t py-8 lg:grid-cols-[13rem_1fr] lg:py-10">
+              <div className="self-start lg:sticky lg:top-6 lg:py-3.5">
+                <h3 id={id} className="text-xl leading-6 font-bold">
+                  {name}
+                </h3>
+                <p className="mt-2 max-w-[48ch] text-[0.9375rem] text-pretty text-muted-foreground">{intros[id as SectionId]}</p>
+              </div>
+              <PageRows pages={pages} />
+            </section>
+          ))}
+        </section>
+
+        <Project />
       </main>
+      <footer className="mt-16 border-t py-8 text-sm text-muted-foreground sm:mt-24">
+        <p>Programs run with Java 21 and Go 1.27. Your progress and your changes stay in this browser.</p>
+      </footer>
     </div>
   );
 }
 
-/** What the site is about, at a glance: the same loop in both languages. */
-function Comparison() {
+function Welcome() {
+  const { last } = useProgress();
+  const lastPage = coursePages.find(({ id }) => id === last);
+  const next = lastPage ?? coursePages[0];
   return (
-    <div className="grid overflow-hidden rounded-lg border bg-card font-mono text-[13px] leading-relaxed sm:grid-cols-2">
-      <div className="border-t-3 border-java p-4 max-sm:border-b sm:border-r sm:border-r-border">
-        <p className="mb-2 font-sans text-sm font-semibold text-java">Java</p>
-        <pre className="overflow-x-auto">{`for (var name : names) {
-    if (name.isEmpty()) {
-        continue;
-    }
-    greet(name);
-}`}</pre>
-      </div>
-      <div className="border-t-3 border-go p-4">
-        <p className="mb-2 font-sans text-sm font-semibold text-go">Go</p>
-        <pre className="overflow-x-auto">{`for _, name := range names {
-    if name == "" {
-        continue
-    }
-    greet(name)
-}`}</pre>
+    <div className="grid items-end gap-x-12 gap-y-6 pt-10 pb-10 sm:pt-16 sm:pb-12 lg:grid-cols-[1fr_24rem]">
+      <PageHeading className="text-[2.75rem] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-7xl">
+        Learn <span className="text-go">Go</span> from the <span className="text-java">Java</span> you know
+      </PageHeading>
+      <div>
+        <p className="max-w-[50ch] text-lg leading-relaxed text-pretty text-muted-foreground">
+          Every lesson solves one small task in both languages, side by side. Change either program, run it, and compare.
+        </p>
+        {next && (
+          <div className="mt-6">
+            <Button asChild className="h-12 px-6 text-base has-[>svg]:px-6">
+              <Link to={next.path}>
+                {lastPage ? `Continue with ${lastPage.label}` : "Start with lesson 1"}
+                <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+            <p className="mt-3 text-sm text-muted-foreground">{lastPage ? lastPage.title : "Free, and no account needed."}</p>
+          </div>
+        )}
       </div>
     </div>
+  );
+}
+
+/** What the reader can build in the end, as they would see it in a terminal. */
+function Project() {
+  return (
+    <section aria-labelledby={projectChapter.id} className="mt-12 rounded-lg border bg-card px-4 py-8 sm:mt-16 sm:px-8 lg:px-10 lg:py-12">
+      <div className="grid items-center gap-x-12 gap-y-6 lg:grid-cols-2">
+        <div>
+          <h2 id={projectChapter.id} className="scroll-mt-6 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            {projectChapter.name}
+          </h2>
+          <p className="mt-3 max-w-[52ch] text-lg text-pretty text-muted-foreground">
+            Put the lessons together. In {projectChapter.pages.length} steps, you build a small web service with a database, on your own computer.
+          </p>
+          <ProgressTrack pages={projectChapter.pages} className="mt-6 max-w-sm" />
+        </div>
+        <pre tabIndex={0} role="group" aria-label="Using the finished app" className="overflow-x-auto rounded-md border bg-editor p-4 font-mono text-[13px] leading-6 sm:p-5">
+          <span className="text-muted-foreground">$ </span>curl -d <span className="tok-string">{`'{"url": "https://go.dev/doc"}'`}</span>
+          {" \\\n    localhost:8080/api/links\n"}
+          <span className="text-muted-foreground">{`{"code":"k3X9aQz",\n "shortUrl":"`}</span>
+          <span className="text-go">http://localhost:8080/k3X9aQz</span>
+          <span className="text-muted-foreground">{`",\n "url":"https://go.dev/doc"}`}</span>
+        </pre>
+      </div>
+      <PageRows pages={projectChapter.pages} className="mt-8 border-t lg:grid lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-4 lg:gap-x-12 lg:[&>li:nth-child(5)]:border-t-0" />
+    </section>
   );
 }

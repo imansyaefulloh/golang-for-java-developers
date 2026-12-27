@@ -59,6 +59,8 @@ jobs:
       - run: go build ./...
       - name: Run the programs of every lesson
         run: go run ./cmd/lessoncheck ../content/lessons
+      - name: Run the programs of the guided project
+        run: go run ./cmd/lessoncheck ../content/project
       - name: Check that the sandbox attacks compile
         run: go vet .
         working-directory: tests/sandbox
@@ -73,6 +75,57 @@ jobs:
       - run: docker compose --env-file .env.example -f compose.yaml -f compose.dev.yaml config --quiet
       - run: IMAGE_TAG=ci docker compose --env-file .env.example -f compose.yaml -f compose.prod.yaml config --quiet
       - run: deploy/test-deploy.sh
+
+  # The guided project, which learners run on their own computer.
+  project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: projects/url-shortener
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.27.x
+          cache-dependency-path: projects/url-shortener/go.sum
+      - name: Check the formatting
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+      - run: go vet ./...
+      - run: go test -race ./...
+        env:
+          TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
+      - run: ./check.sh
+      - name: Follow all steps like a reader
+        run: ../check-steps.sh
+
+  # The Spring code that the guided project shows next to its Go code.
+  spring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: projects/url-shortener-spring
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: projects/url-shortener-spring/pom.xml
+      - run: mvn --batch-mode --no-transfer-progress verify
 
   # Hostile programs, which must not get out of the sandbox.
   sandbox:

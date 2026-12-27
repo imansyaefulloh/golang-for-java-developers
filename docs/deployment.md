@@ -192,6 +192,8 @@ Merge `dev` into `main`. When CI has passed, the Deploy workflow builds the imag
 
 Run the **Deploy** workflow by hand with the SHA of an earlier commit on `main`. `/opt/golang-for-java-developers/.deployed` contains the SHA that is running now.
 
+Tried on 2026-12-27, back and forward again. Each way took less than three minutes. Visitors could notice it for about two seconds.
+
 If GitHub isn't available, run this on the VPS. It works for the previous version, whose images are still there:
 
 ```bash

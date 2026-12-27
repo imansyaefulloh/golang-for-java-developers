@@ -1,11 +1,12 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 
-// The editor is large, so only lessons load it.
+// The editor is large, so only lessons and steps load it.
 const LessonPage = lazy(() => import("@/pages/LessonPage"));
+const ProjectPage = lazy(() => import("@/pages/ProjectPage"));
 
 export function App() {
   return (
@@ -14,14 +15,28 @@ export function App() {
       <Route
         path="/lessons/:slug"
         element={
-          <ErrorBoundary>
-            <Suspense fallback={<p className="p-6 text-muted-foreground">Loading…</p>}>
-              <LessonPage />
-            </Suspense>
-          </ErrorBoundary>
+          <Loading>
+            <LessonPage />
+          </Loading>
+        }
+      />
+      <Route
+        path="/project/:slug"
+        element={
+          <Loading>
+            <ProjectPage />
+          </Loading>
         }
       />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+  );
+}
+
+function Loading({ children }: { children: ReactNode }) {
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={<p className="p-6 text-muted-foreground">Loading…</p>}>{children}</Suspense>
+    </ErrorBoundary>
   );
 }

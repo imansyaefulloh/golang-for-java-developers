@@ -1,0 +1,62 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { describe, expect, it } from "vitest";
+import { App } from "@/App";
+import { allLessons } from "@/features/lesson/lessons";
+import { reloadProgress } from "@/features/progress/useProgress";
+
+/** Waits for the render, because the step's text has to load. */
+async function open(path: string) {
+  reloadProgress();
+  return act(async () =>
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>,
+    ),
+  );
+}
+
+describe("a step of the project", () => {
+  it("shows files that can be copied, and Spring only when asked", async () => {
+    const user = userEvent.setup(); // Also provides a clipboard.
+    await open("/project/postgresql");
+    expect(await screen.findByRole("heading", { level: 1, name: "Step 5. PostgreSQL" })).toBeVisible();
+    const file = screen.getByRole("group", { name: "internal/postgres/schema.sql" });
+    expect(file).toHaveTextContent("CREATE TABLE IF NOT EXISTS links");
+    await user.click(screen.getByRole("button", { name: "Copy internal/postgres/schema.sql" }));
+    expect(await screen.findByText("Copied")).toBeVisible();
+    expect(await navigator.clipboard.readText()).toMatch(/^CREATE TABLE[\s\S]*\);\n$/);
+
+    const spring = screen.getByText("The same in Spring:", { exact: false });
+    expect(spring.closest("details")).not.toHaveAttribute("open");
+    expect(screen.queryByRole("button", { name: /^Run/ })).not.toBeInTheDocument();
+  });
+
+  it("has programs if it can run here", async () => {
+    await open("/project/short-codes");
+    const go = within(await screen.findByRole("region", { name: "Go" }));
+    expect(go.getByRole("button", { name: "Run Go" })).toBeVisible();
+    expect(screen.getByRole("group", { name: "internal/link/code.go" })).toHaveTextContent("package link");
+  });
+
+  it("follows the last lesson, and keeps its own progress", async () => {
+    const { unmount } = await open("/project/setup");
+    const navigation = within(await screen.findByRole("navigation", { name: "Lessons before and after" }));
+    expect(navigation.getByRole("link", { name: /Previous/ })).toHaveAttribute("href", `/lessons/${allLessons.at(-1)?.slug}`);
+    expect(navigation.getByRole("link", { name: /Next/ })).toHaveAttribute("href", "/project/short-codes");
+    await userEvent.click(screen.getByRole("button", { name: "Mark as done" }));
+    unmount();
+
+    await open("/");
+    expect(screen.getByRole("link", { name: "Continue with project step 1" })).toHaveAttribute("href", "/project/setup");
+    expect(screen.getByText("1 of 8 done")).toBeVisible();
+    expect(screen.getByText(`0 of ${allLessons.length} done`)).toBeVisible();
+  });
+
+  it("shows help for an unknown step", async () => {
+    await open("/project/nope");
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeVisible();
+  });
+});

@@ -1,14 +1,14 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import type { Plugin } from "vite";
+import type { Plugin, ViteDevServer } from "vite";
 import { parseLessons } from "./src/features/lesson/lessonFiles.ts";
 
 const LIST = "virtual:lessons";
 const LESSON = "virtual:lesson/";
 
-/** Reads all files of all lessons. Hidden files, such as an editor's, are left out. */
-function readFiles(folder: string): Map<string, string> {
-  const files = readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && !entry.name.startsWith("."));
+/** Reads all files in a folder. Hidden files, such as an editor's, are left out, and so is what Maven builds. */
+export function readFiles(folder: string): Map<string, string> {
+  const files = readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && !entry.name.startsWith(".") && !entry.parentPath.includes(`${sep}target`));
   return new Map(
     files.map((entry) => {
       const path = join(entry.parentPath, entry.name);
@@ -42,15 +42,18 @@ export function lessonsPlugin(folder: string): Plugin {
       if (!lesson) return;
       return `export const mode = ${JSON.stringify(lesson.mode)};\nexport const explanation = ${JSON.stringify(lesson.explanation)};\nexport const code = ${JSON.stringify(lesson.code)};`;
     },
-    configureServer(server) {
-      server.watcher.add(folder);
-      server.watcher.on("all", (_, path) => {
-        if (relative(folder, path).startsWith("..")) return;
-        for (const module of server.moduleGraph.idToModuleMap.values()) {
-          if (module.id?.startsWith("\0virtual:lesson")) server.moduleGraph.invalidateModule(module);
-        }
-        server.ws.send({ type: "full-reload" });
-      });
-    },
+    configureServer: (server) => reloadOnChange(server, [folder], "\0virtual:lesson"),
   };
+}
+
+/** Shows changes of the content at once during development. */
+export function reloadOnChange(server: ViteDevServer, folders: string[], modules: string) {
+  server.watcher.add(folders);
+  server.watcher.on("all", (_, path) => {
+    if (folders.every((folder) => relative(folder, path).startsWith(".."))) return;
+    for (const module of server.moduleGraph.idToModuleMap.values()) {
+      if (module.id?.startsWith(modules)) server.moduleGraph.invalidateModule(module);
+    }
+    server.ws.send({ type: "full-reload" });
+  });
 }

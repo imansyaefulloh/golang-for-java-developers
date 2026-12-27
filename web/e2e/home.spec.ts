@@ -1,14 +1,14 @@
 import { expect, test } from "./test";
-import { lessonSlugs } from "./lessons";
+import { lessonSlugs, steps } from "./lessons";
 
-test("the home page leads to every lesson", async ({ page }) => {
+test("the home page leads to every lesson and step", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(lessonSlugs.length);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(lessonSlugs.length + steps.length);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("an unknown address leads back to the lessons", async ({ page }) => {
-  for (const address of ["/nope", "/lessons/nope"]) {
+  for (const address of ["/nope", "/lessons/nope", "/project/nope"]) {
     await page.goto(address);
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   }
@@ -16,11 +16,12 @@ test("an unknown address leads back to the lessons", async ({ page }) => {
   await expect(page).toHaveURL("/");
 });
 
-test("lessons follow each other", async ({ page }) => {
+test("lessons and steps follow each other", async ({ page }) => {
   await page.goto(`/lessons/${lessonSlugs[0]}`);
-  for (const slug of lessonSlugs.slice(1)) {
+  const next = [...lessonSlugs.slice(1).map((slug) => `/lessons/${slug}`), ...steps.map(({ slug }) => `/project/${slug}`)];
+  for (const path of next) {
     await page.getByRole("link", { name: /^Next/ }).click();
-    await expect(page).toHaveURL(`/lessons/${slug}`);
+    await expect(page).toHaveURL(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   }
   await expect(page.getByRole("link", { name: /^Next/ })).toHaveCount(0);
