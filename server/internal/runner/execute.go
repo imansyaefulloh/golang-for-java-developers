@@ -3,6 +3,7 @@ package runner
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -20,6 +21,9 @@ import (
 type Workspace struct {
 	Folder  string // must be empty, and belongs to one job
 	GoCache string // Go's build cache, which must be writable
+	// Separate keeps programs away from the supervisor and the network. It works
+	// only in the runner's container, and needs gVisor.
+	Separate bool
 }
 
 // goModule makes the visitor's files a module, so that main.go can import
@@ -88,9 +92,12 @@ func writeFiles(folder string, j job.Job) error {
 // command runs one command until it ends, and then ends what it left behind.
 func (w Workspace) command(ctx context.Context, folder string, args []string) (job.Result, error) {
 	var stdout, stderr bytes.Buffer
+	if w.Separate {
+		args = separated(args)
+	}
 	cmd := exec.CommandContext(ctx, args[0], args[1:]...)
 	cmd.Dir, cmd.Stdout, cmd.Stderr = folder, &stdout, &stderr
-	// Nothing else from the runner's own environment, which holds a secret.
+	// Nothing else from the runner's own environment.
 	cmd.Env = []string{
 		"PATH=" + os.Getenv("PATH"), "HOME=" + w.home(), "LANG=C.UTF-8",
 		"GOCACHE=" + w.GoCache, "CGO_ENABLED=0", "GOTOOLCHAIN=local", "GOPROXY=off", "GOSUMDB=off",
@@ -102,11 +109,22 @@ func (w Workspace) command(ctx context.Context, folder string, args []string) (j
 	cmd.Cancel = stopGroup
 	cmd.WaitDelay = time.Second // A leftover process may hold the output open.
 
-	if err := cmd.Start(); err != nil {
+	read, write, err := os.Pipe()
+	if err != nil {
 		return job.Result{}, err
 	}
-	err := cmd.Wait()
+	defer read.Close()
+	if w.Separate {
+		cmd.ExtraFiles = []*os.File{write} // becomes outcomeFile
+	}
+	err = cmd.Start()
+	write.Close()
+	if err != nil {
+		return job.Result{}, err
+	}
+	err = cmd.Wait()
 	_ = stopGroup()
+	killEverything()
 	if ctx.Err() != nil {
 		return job.Result{}, ctx.Err()
 	}
@@ -114,11 +132,20 @@ func (w Workspace) command(ctx context.Context, folder string, args []string) (j
 		return job.Result{}, err
 	}
 
+	code := cmd.ProcessState.ExitCode() // -1 means that a signal ended it.
+	if w.Separate {
+		// This is the code of the helper. It passes on the program's own.
+		var end outcome
+		if err := json.NewDecoder(read).Decode(&end); err != nil {
+			return job.Result{}, fmt.Errorf("the helper failed with code %d: %s", code, text(&stderr))
+		}
+		code = end.Code
+	}
 	result := job.Result{Status: job.Success, Stdout: text(&stdout), Stderr: text(&stderr)}
-	if code := cmd.ProcessState.ExitCode(); code >= 0 { // -1 means that a signal ended it.
+	if code >= 0 {
 		result.ExitCode = &code
 	}
-	if !cmd.ProcessState.Success() {
+	if code != 0 {
 		result.Status = job.RuntimeError
 	}
 	return result, nil

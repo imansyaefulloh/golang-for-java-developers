@@ -6,10 +6,10 @@ services:
     environment:
       RUNNER_SECRET: ${RUNNER_SECRET:?Set RUNNER_SECRET}
       # Only on the internal network, where the runners are.
-      API_RUNNERS_ADDRESS: 10.213.78.2:9000
+      API_RUNNERS_ADDRESS: ${RUNNERS_NET:-10.213.78}.2:9000
     networks:
       default:
-      runners: {ipv4_address: 10.213.78.2}
+      runners: {ipv4_address: "${RUNNERS_NET:-10.213.78}.2"}
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -31,12 +31,14 @@ services:
     environment:
       RUNNER_SECRET: ${RUNNER_SECRET}
       # An address, because Docker's name lookup doesn't work in gVisor.
-      RUNNER_API: http://10.213.78.2:9000
+      RUNNER_API: http://${RUNNERS_NET:-10.213.78}.2:9000
     networks: [runners]
     read_only: true
     tmpfs: ["/tmp:size=400m,mode=1777,exec,nosuid,nodev"]
     cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
+    # Docker's own list refuses the calls that separate programs from the
+    # supervisor. This one has them, and otherwise only what Go and Java need.
+    security_opt: ["no-new-privileges:true", "seccomp=./deploy/runner/seccomp.json"]
     cpus: 1.0
     mem_limit: 512m # includes the files in /tmp
     memswap_limit: 512m
@@ -50,4 +52,7 @@ networks:
       # The computer itself has no address on this network either.
       com.docker.network.bridge.gateway_mode_ipv4: isolated
     # Runners get addresses from 8 up, so they never take the api's.
-    ipam: {config: [{subnet: 10.213.78.0/28, ip_range: 10.213.78.8/29}]}
+    ipam:
+      config:
+        - subnet: ${RUNNERS_NET:-10.213.78}.0/28
+          ip_range: ${RUNNERS_NET:-10.213.78}.8/29

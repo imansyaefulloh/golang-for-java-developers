@@ -77,14 +77,14 @@ Run the api and four runners together for development.
 
 ## Phase 2: Safe runs
 
-### [ ] T8: Separate visitors' code from the supervisor
+### [x] T8: Separate visitors' code from the supervisor
 Start each program with its own network, process list and user inside the container.
-- [ ] The program can't see or stop the supervisor, reach the api, or find the runner secret.
-- [ ] It can still open a server on `127.0.0.1` and call it.
-- [ ] In production mode, the runner refuses to work without gVisor.
+- [x] The program can't see or stop the supervisor, reach the api, or find the runner secret.
+- [x] It can still open a server on `127.0.0.1` and call it.
+- [x] In production mode, the runner refuses to work without gVisor. Only the development setup allows it.
 
 **Verify:** `tests/smoke.sh`, and `cd server && go test -race ./internal/runner/`
-**Depends on:** T7 · **Size:** M · **Files:** `server/internal/runner/inside.go`, `loopback.go`, `inside_test.go`, `deploy/runner/seccomp.json`, `compose.yaml`
+**Depends on:** T7 · **Size:** M · **Files:** `server/internal/runner/inside.go`, `protect.go`, `loopback.go`, `inside_test.go`, `deploy/runner/seccomp.json`, `compose.yaml`, `tests/programs/`
 
 ### [ ] T9: Enforce the run limits
 Stop programs that use too much time, memory, output or too many processes.
