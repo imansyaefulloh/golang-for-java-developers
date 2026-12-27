@@ -417,7 +417,7 @@ The [criteria for every lesson](#criteria-for-every-lesson) apply to T40–T62. 
 | [x] | T56 | 22. Buffered channels, closing and `range` | Who closes a channel, compared with `BlockingQueue` |
 | [x] | T57 | 23. `select` and timeouts | Waiting for several channels at once |
 | [x] | T58 | 24. Mutexes and data races | `sync.Mutex` compared with `synchronized` |
-| [ ] | T59 | 25. `context` and cancellation | Passing cancellation on, compared with interruption |
+| [x] | T59 | 25. `context` and cancellation | Passing cancellation on, compared with interruption |
 
 - [ ] **Review:** the owner has approved this section.
 
