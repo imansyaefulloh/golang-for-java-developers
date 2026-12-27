@@ -294,11 +294,11 @@ Serve the built site with nginx, and pass `/api` to the api.
 **Verify:** build the image and run `deploy/test-stack.sh` against it.
 **Depends on:** Checkpoint C · **Size:** M · **Files:** `deploy/web/Dockerfile`, `nginx.conf`, `security-headers.conf`, `deploy/test-stack.sh`
 
-### [ ] T32: Add the production Compose setup
+### [x] T32: Add the production Compose setup
 Use prebuilt images, limits and one local port.
-- [ ] Only `127.0.0.1:3300` is open. The runners require gVisor.
-- [ ] Each service has a memory limit, a read-only system, no capabilities, health checks and log rotation.
-- [ ] It doesn't start without `IMAGE_TAG` and the runner secret.
+- [x] Only `127.0.0.1:3300` is open. The runners require gVisor.
+- [x] Each service has a memory limit, a read-only system, no capabilities, health checks and log rotation.
+- [x] It doesn't start without `IMAGE_TAG` and the runner secret.
 
 **Verify:** build and start it locally, then run `deploy/test-stack.sh http://127.0.0.1:3300`.
 **Depends on:** T31 · **Size:** S · **Files:** `compose.prod.yaml`, `.env.example`
