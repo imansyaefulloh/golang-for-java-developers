@@ -111,7 +111,7 @@ Do these in this order:
    | `DEPLOY_KNOWN_HOSTS` | Output of `ssh-keyscan -t ed25519 golang-for-java-developers.imans.dev` |
 
    Before you trust the last one, compare it with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the VPS. Then delete the two key files from your computer.
-3. **Settings > Rules:** protect `main`. Require a pull request, and these checks: `web`, `server`, `compose`, `sandbox`, `e2e`.
+3. **Settings > Rules:** protect `main`. Require a pull request, and these checks: `web`, `server`, `compose`, `sandbox`, `e2e (1)`, `e2e (2)`, `e2e (3)`.
 
 ### 7. Turn on the address
 
