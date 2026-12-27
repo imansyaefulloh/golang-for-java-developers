@@ -377,7 +377,7 @@ The [criteria for every lesson](#criteria-for-every-lesson) apply to T40–T62. 
 
 | Done | Task | Lesson | Must explain |
 |---|---|---|---|
-| [ ] | T40 | 2. Types, conversions and zero values | No implicit conversions, and every variable has a value |
+| [x] | T40 | 2. Types, conversions and zero values | No implicit conversions, and every variable has a value |
 | [ ] | T41 | 3. Constants and `iota` | Untyped constants, and `iota` compared with `enum` |
 | [ ] | T42 | 4. `if`, `switch` and `for` | One loop keyword, and no fall-through in `switch` |
 | [ ] | T43 | 5. Functions and multiple return values | Several results instead of a small result class |
