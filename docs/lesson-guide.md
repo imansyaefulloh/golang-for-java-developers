@@ -24,6 +24,7 @@ Names, prices and places may come from anywhere, and should make sense without k
 - Use only the standard library, no input, and nothing that depends on the date, the time or luck. If the order of the lines can change, set `output: varies`.
 - Stay under 60 lines, and under 62 columns with tabs as four. Longer lines don't fit next to each other.
 - Comment only what a Java developer would stop at, such as `// _ ignores the index`.
+- Use headings, paragraphs, lists, code and links. Tables are not supported.
 - If Java has no equivalent, show the closest realistic solution, and say so in the text.
 
 The sandbox has one CPU, 400 MB, 15 seconds and no network. Never promise that goroutines make calculations faster.

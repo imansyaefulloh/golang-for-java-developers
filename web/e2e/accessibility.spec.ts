@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { lessonSlugs } from "./lessons";
 import { expect, test, type Page } from "./test";
 
 /** What breaks WCAG 2.2 AA on the page as it is now. */
@@ -45,4 +46,16 @@ for (const colorScheme of ["light", "dark"] as const) {
       });
     });
   }
+}
+
+for (const slug of lessonSlugs) {
+  test(`${slug} is accessible in both themes`, async ({ page }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto(`/lessons/${slug}`);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+      await expect(page.getByRole("region", { name: "Go", exact: true }).getByRole("textbox")).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+    }
+  });
 }

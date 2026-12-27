@@ -37,8 +37,14 @@ function describeResult({ status, exitCode, truncated, stdout, stderr }: RunResu
   }
 }
 
+type Props = {
+  /** For screen readers, because two programs can finish at once. */
+  language: string;
+  state: RunState;
+};
+
 /** The output of one program. It is always shown as plain text. */
-export function OutputPanel({ state }: { state: RunState }) {
+export function OutputPanel({ language, state }: Props) {
   const result = state.phase === "finished" ? state.result : undefined;
   const good = result?.status === "success";
   const bad = state.phase === "failed" || (result && !good);
@@ -50,7 +56,10 @@ export function OutputPanel({ state }: { state: RunState }) {
           {isActive(state) && <LoaderCircle aria-hidden className="mt-0.5 size-4 shrink-0 motion-safe:animate-spin" />}
           {good && <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0" />}
           {bad && <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />}
-          <span>{describe(state)}</span>
+          <span>
+            <span className="sr-only">{language}: </span>
+            {describe(state)}
+          </span>
         </p>
         {result && (
           <p className="shrink-0 text-muted-foreground tabular-nums">

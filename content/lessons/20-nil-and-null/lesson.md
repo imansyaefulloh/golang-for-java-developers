@@ -15,12 +15,10 @@ Look up phone numbers in an address book. One contact has a number, one has none
 
 What you can do with `nil` depends on the type:
 
-| `nil` as a | works | stops the program |
-|---|---|---|
-| slice | `len`, `range`, `append` | reading an element |
-| map | `len`, `range`, reading | writing |
-| pointer | comparing | using what it points to |
-| function | comparing | calling it |
+- **Slice:** `len`, `range` and `append` work. Reading an element stops the program.
+- **Map:** `len`, `range` and reading work. Writing stops the program.
+- **Pointer:** you can compare it. Using what it points to stops the program.
+- **Function:** you can compare it with `nil`. Calling it stops the program.
 
 A `nil` slice behaves like an empty one. `Contact` therefore needs no constructor that creates a list, and functions return `nil` when they have found nothing. Ask for `len(phones) == 0` and not for `phones == nil`, because both an empty and a `nil` slice have the length 0.
 

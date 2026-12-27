@@ -63,7 +63,7 @@ export function CodePanel({ language, code, run, onRun, className }: Props) {
         )}
       </Tabs.Root>
       <div className="shrink-0 max-lg:min-h-32 lg:h-1/3 lg:min-h-0">
-        <OutputPanel state={run} />
+        <OutputPanel language={name} state={run} />
       </div>
       <p id={help} className="sr-only">
         Control and Enter, or Command and Enter on a Mac, run the program. The Tab key indents. To leave the editor, press Escape and then Tab.
