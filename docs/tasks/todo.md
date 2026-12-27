@@ -208,11 +208,11 @@ Add **Run both** and the keyboard shortcut.
 **Verify:** `cd web && npm test -- --run`
 **Depends on:** T20 · **Size:** M · **Files:** `web/src/features/runner/RunBothButton.tsx`, `RunBothButton.test.tsx`, `useRun.ts`, `web/src/pages/LessonPage.tsx`
 
-### [ ] T22: Save edits and add Reset
+### [x] T22: Save edits and add Reset
 Keep edited code in the browser, and let the learner go back to the original.
-- [ ] Edits are still there after a reload. Unedited lessons store nothing.
-- [ ] Reset asks for confirmation only when there are edits, and affects one language.
-- [ ] Everything else works when `localStorage` is blocked, full or damaged.
+- [x] Edits are still there after a reload. Unedited lessons store nothing.
+- [x] Reset asks for confirmation only when there are edits, and affects one language.
+- [x] Everything else works when `localStorage` is blocked, full or damaged.
 
 **Verify:** `cd web && npm test -- --run`
 **Depends on:** T18 · **Size:** M · **Files:** `web/src/lib/storage.ts`, `storage.test.ts`, `web/src/features/editor/useSavedCode.ts`, `ResetButton.tsx`, `CodePanel.tsx`
