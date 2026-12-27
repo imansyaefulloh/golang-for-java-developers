@@ -235,10 +235,10 @@ Make the lesson page work below 1,024 px.
 **Verify:** `cd web && npm test -- --run`, and use the page at 375, 768 and 1,440 px.
 **Depends on:** T21, T22 · **Size:** S · **Files:** `web/src/pages/LessonPage.tsx`, `web/src/features/lesson/LessonLayout.tsx`
 
-### [ ] T25: Add light and dark themes
+### [x] T25: Add light and dark themes
 Follow the system until the visitor chooses.
-- [ ] The choice is remembered, and the page doesn't flash in the wrong theme while loading.
-- [ ] Text, editors and output meet WCAG AA contrast in both themes.
+- [x] The choice is remembered, and the page doesn't flash in the wrong theme while loading.
+- [x] Text, editors and output meet WCAG AA contrast in both themes.
 
 **Verify:** `cd web && npm test -- --run`, and check both themes in the browser.
 **Depends on:** T20 · **Size:** M · **Files:** `web/src/features/theme/useTheme.ts`, `ThemeButton.tsx`, `ThemeButton.test.tsx`, `web/src/index.css`, `web/index.html`

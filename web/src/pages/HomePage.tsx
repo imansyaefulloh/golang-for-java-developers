@@ -5,6 +5,7 @@ import { PageHeading } from "@/components/PageHeading";
 import { Button } from "@/components/ui/button";
 import { allLessons, findLesson } from "@/features/lesson/lessons";
 import { LessonList, lessonsBySection } from "@/features/progress/LessonList";
+import { ThemeButton } from "@/features/theme/ThemeButton";
 import { useProgress } from "@/features/progress/useProgress";
 
 export function HomePage() {
@@ -17,6 +18,7 @@ export function HomePage() {
       <header className="flex items-center gap-2 py-4 text-sm font-medium">
         <Logo />
         <span className="flex-1">Golang for Java Developers</span>
+        <ThemeButton />
       </header>
       <main>
         <div className="grid items-center gap-x-12 gap-y-8 py-10 lg:grid-cols-[5fr_6fr] lg:py-16">
