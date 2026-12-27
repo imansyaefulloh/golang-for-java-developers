@@ -33,7 +33,7 @@ export function CodePanel({ language, files, onEdit, run, onRun }: Props) {
         <h2 className="flex-1 font-semibold text-(--language)">{name}</h2>
         {onRun && (
           // Not "disabled", because that would take the keyboard focus away.
-          <Button size="sm" aria-disabled={isActive(run)} onClick={onRun} className="bg-(--language) hover:bg-(--language)/85 aria-disabled:opacity-60">
+          <Button size="sm" aria-disabled={isActive(run)} onClick={onRun} title="Ctrl+Enter in the editor, or Cmd+Enter on a Mac" className="bg-(--language) hover:bg-(--language)/85 aria-disabled:opacity-60">
             <Play aria-hidden />
             Run <span className="sr-only">{name}</span>
           </Button>
@@ -52,6 +52,7 @@ export function CodePanel({ language, files, onEdit, run, onRun }: Props) {
               label={`${name} code, ${path}`}
               describedBy={help}
               onChange={(content) => onEdit(path, content)}
+              onRun={() => onRun?.()}
             />
           </Tabs.Content>
         )}
@@ -60,7 +61,7 @@ export function CodePanel({ language, files, onEdit, run, onRun }: Props) {
         <OutputPanel state={run} />
       </div>
       <p id={help} className="sr-only">
-        The Tab key indents. To leave the editor, press Escape and then Tab.
+        Control and Enter, or Command and Enter on a Mac, run the program. The Tab key indents. To leave the editor, press Escape and then Tab.
       </p>
     </section>
   );
