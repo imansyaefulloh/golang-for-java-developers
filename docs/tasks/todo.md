@@ -35,11 +35,11 @@ Create one image with Go 1.27, JDK 21 and a filled Go build cache.
 **Verify:** `docker build -t gfj-runner:local -f deploy/runner/Dockerfile . && deploy/runner/test.sh`
 **Depends on:** T1 · **Size:** M · **Files:** `deploy/runner/Dockerfile`, `deploy/runner/test.sh`, `deploy/runner/testdata/`, `.dockerignore`
 
-### [ ] T4: Add the queue
+### [x] T4: Add the queue
 Hold waiting jobs in the api, and hand each one to a runner that asks for work.
-- [ ] One job runs at a time and 10 can wait. The next is refused, and a job that waits longer than 20 seconds ends as `unavailable`.
-- [ ] A visitor who leaves removes a waiting job. A runner that goes silent for 5 seconds ends its job.
-- [ ] Runner requests without the right secret are refused.
+- [x] One job runs at a time and 10 can wait. The next is refused, and a job that waits longer than 20 seconds ends as `unavailable`.
+- [x] A visitor who leaves removes a waiting job. A runner that goes silent for 5 seconds ends its job.
+- [x] Runner requests without the right secret are refused.
 
 **Verify:** `cd server && go test -race ./internal/queue/`
 **Depends on:** T2 · **Size:** M · **Files:** `server/internal/queue/queue.go`, `runners.go`, `client.go`, `queue_test.go`
