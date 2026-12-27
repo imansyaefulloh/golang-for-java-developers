@@ -154,11 +154,11 @@ Load lessons from `content/lessons/` at build time, and write "Hello, Go: progra
 **Verify:** `cd web && npm test -- --run lessons && npm run build`
 **Depends on:** T13 · **Size:** M · **Files:** `web/src/features/lesson/lessons.ts`, `lessons.test.ts`, `content/lessons/01-hello-go/`
 
-### [ ] T16: Check every lesson automatically
+### [x] T16: Check every lesson automatically
 Write the command that compiles and runs each lesson and compares its output.
-- [ ] It names the lesson and shows the difference when output doesn't match.
-- [ ] For `output: varies`, the same lines in another order pass, and a missing line fails.
-- [ ] Go code that isn't formatted with `gofmt` fails. CI runs the check.
+- [x] It names the lesson and shows the difference when output doesn't match.
+- [x] For `output: varies`, the same lines in another order pass, and a missing line fails.
+- [x] Go code that isn't formatted with `gofmt` fails. CI runs the check.
 
 **Verify:** `cd server && go test ./cmd/lessoncheck/ && go run ./cmd/lessoncheck ../content/lessons`
 **Depends on:** T14, T15 · **Size:** M · **Files:** `server/cmd/lessoncheck/main.go`, `check.go`, `check_test.go`, `.github/workflows/ci.yml`
