@@ -269,11 +269,11 @@ Task: read an age from text and refuse impossible values. Watch out for: ignored
 Task: ask three slow weather stations at once and collect the answers. Java uses virtual threads. Watch out for: `main` ending early, and blocked channels.
 **Depends on:** T16
 
-### [ ] T30: Test the site end to end
+### [x] T30: Test the site end to end
 Cover the main journeys in a real browser, against the running development setup.
-- [ ] Open, edit, run, reset and finish a lesson, on desktop and phone sizes.
-- [ ] Automatic accessibility checks find no WCAG 2.2 AA violations on both pages in both themes.
-- [ ] One journey uses only the keyboard.
+- [x] Open, edit, run, reset and finish a lesson, on desktop and phone sizes.
+- [x] Automatic accessibility checks find no WCAG 2.2 AA violations on both pages in both themes.
+- [x] One journey uses only the keyboard.
 
 **Verify:** `cd web && npm run e2e`
 **Depends on:** T21, T23, T24, T25 · **Size:** M · **Files:** `web/playwright.config.ts`, `web/e2e/lesson.spec.ts`, `home.spec.ts`, `accessibility.spec.ts`

@@ -18,5 +18,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts",
     include: ["src/**/*.test.{ts,tsx}"],
+    // Longer than a query may wait (see setup.ts), so that the query explains what is missing.
+    testTimeout: 15_000,
   },
 });
