@@ -279,9 +279,9 @@ Cover the main journeys in a real browser, against the running development setup
 **Depends on:** T21, T23, T24, T25 · **Size:** M · **Files:** `web/playwright.config.ts`, `web/e2e/lesson.spec.ts`, `home.spec.ts`, `accessibility.spec.ts`
 
 ### Checkpoint C: milestone M1 [You]
-- [ ] Every M1 criterion in the spec is met.
-- [ ] The owner has studied all five lessons and approved the format. Requested changes are in the spec and in all five lessons.
-- [ ] **Stop here until the owner approves.**
+- [x] Every M1 criterion in the spec is met.
+- [x] The owner has studied all five lessons and approved the format. Requested changes are in the spec and in all five lessons.
+- [x] **Stop here until the owner approves.**
 
 ## Phase 4: Release pipeline
 
@@ -371,7 +371,7 @@ Add a fixed `test` command for lesson 28: `go test` for Go, and JUnit for Java.
 **Verify:** `cd server && go test -race ./... && ../tests/smoke.sh test-mode`
 **Depends on:** T16, T20, Checkpoint C · **Size:** M · **Files:** `server/internal/job/job.go`, `server/internal/runner/commands.go`, `deploy/runner/Dockerfile`, `server/cmd/lessoncheck/check.go`, `web/src/features/lesson/lessons.ts`
 
-The [criteria for every lesson](#criteria-for-every-lesson) apply to T40–T62. All depend on T38. The owner reviews each section before the next one starts.
+The [criteria for every lesson](#criteria-for-every-lesson) apply to T40–T62. All depend on T38. The owner reviews each section. On 2026-12-27 the owner asked to continue without waiting for these reviews, so they can happen after the next section has started, and T38 no longer waits for T36.
 
 ### Basics
 

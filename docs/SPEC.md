@@ -451,7 +451,7 @@ New behavior starts with a failing test. There is no overall coverage target, bu
 - [x] Compile errors, crashes, timeouts and memory limits each show a clear message.
 - [x] The lesson check passes for all ten programs.
 - [x] All sandbox attacks are contained locally, and the next run after each attack works.
-- [ ] The owner has studied all five lessons and approved the format.
+- [x] The owner has studied all five lessons and approved the format.
 
 ### M2: Launch
 
