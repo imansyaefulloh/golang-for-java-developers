@@ -327,7 +327,7 @@ Add the workflow that builds, uploads and releases after CI passes on `main`.
 - [x] Only commits that passed CI on `main` are released. An earlier one can be released by hand.
 - [x] Only the release job, limited to `main`, can read the deployment secrets.
 
-**Verify:** merging into `main` with the variable unset starts no release job. This is still to be seen, at the owner's next merge into `main`.
+**Verify:** merging into `main` with the variable unset starts no release job. This was never seen, because the variable was already `true` at the first merge on 2026-12-27. That merge released the site.
 **Depends on:** T33, T34 · **Size:** S · **Files:** `.github/workflows/deploy.yml`
 
 ### [x] T36: Measure the sandbox on the VPS [You]
@@ -445,10 +445,10 @@ Check the finished site as a whole.
 **Verify:** `cd web && npm run e2e`, plus a keyboard walkthrough.
 **Depends on:** Checkpoint E · **Size:** M · **Files:** `web/e2e/accessibility.spec.ts`, `web/src/App.tsx`, and components with findings
 
-### [ ] T64: Make the first release [You]
+### [x] T64: Make the first release [You]
 Merge `dev` into `main`. `deploy/setup-github.sh` has switched releases on before (T37).
-- [ ] The site works over HTTPS at `golang-for-java-developers.imans.dev`, without manual steps on the VPS.
-- [ ] Visitors get separate limits, so the address arrives correctly through both nginx servers.
+- [x] The site works over HTTPS at `golang-for-java-developers.imans.dev`, without manual steps on the VPS.
+- [x] Visitors get separate limits, so the address arrives correctly through both nginx servers.
 
 **Verify:** `deploy/test-stack.sh https://golang-for-java-developers.imans.dev`
 **Depends on:** T37, T63 · **Size:** S · **Files:** none
