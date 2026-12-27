@@ -1,0 +1,5 @@
+small: 2.50 euros
+medium: 3.00 euros
+large: 3.50 euros
+Stamps on the card: 11
+Ten small: 25.00 euros
