@@ -354,10 +354,10 @@ Write the deployment guide, and set up everything a first release needs.
 
 ## Phase 5: Remaining lessons
 
-### [ ] T38: Write the lesson guide
+### [x] T38: Write the lesson guide
 Record what the first five lessons taught us, so the others stay consistent.
-- [ ] It explains the format, the tone, how to choose a task, and how to compare fairly with Java.
-- [ ] It includes a checklist and an empty template.
+- [x] It explains the format, the tone, how to choose a task, and how to compare fairly with Java.
+- [x] It includes a checklist and an empty template.
 
 **Verify:** write T40 by following only the guide, and fix what was unclear.
 **Depends on:** Checkpoint C, T36 · **Size:** S · **Files:** `docs/lesson-guide.md`

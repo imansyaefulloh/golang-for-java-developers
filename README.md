@@ -2,7 +2,7 @@
 
 A website that teaches Go to people who already know Java. Each lesson explains one topic and solves the same task in both languages, side by side. You can edit and run both versions in the browser and compare their output.
 
-**Status:** in development. The site runs on your own computer, with the first five lessons.
+**Status:** in development. The site runs on your own computer, with the first lessons.
 
 ## Run it on your computer
 
@@ -23,7 +23,7 @@ docker compose -f compose.yaml -f compose.dev.yaml down
 
 ### Lessons
 
-Each folder in `content/lessons` is one lesson, with its text, both programs and their expected output. This compiles and runs all of them:
+Each folder in `content/lessons` is one lesson, with its text, both programs and their expected output. The [lesson guide](docs/lesson-guide.md) explains how to write one. This compiles and runs all of them:
 
 ```bash
 cd server && go run ./cmd/lessoncheck ../content/lessons
