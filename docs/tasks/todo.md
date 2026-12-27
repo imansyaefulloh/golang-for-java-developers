@@ -339,18 +339,18 @@ Run the attacks and time real runs before more is built on top. This can be done
 **Verify:** the results are in `docs/decisions/001-sandbox.md`.
 **Depends on:** T10, Checkpoint B · **Size:** S · **Files:** `tests/sandbox/check.sh`, `docs/decisions/001-sandbox.md`
 
-### [ ] T37: Prepare the VPS [You]
+### [x] T37: Prepare the VPS [You]
 Write the deployment guide, and set up everything a first release needs.
-- [ ] The restricted deployment key answers anything but a commit SHA with an error, and opens no shell.
-- [ ] The VPS's nginx has the new site with HTTPS, and the other sites still work.
-- [ ] The GitHub environment `production` is limited to `main` and has its secrets. `main` requires CI.
+- [x] The restricted deployment key answers anything but a commit SHA with an error, and opens no shell.
+- [x] The VPS's nginx has the new site with HTTPS, and the other sites still work.
+- [x] The GitHub environment `production` is limited to `main` and has its secrets. `main` requires CI.
 
 **Verify:** follow `docs/deployment.md` from start to end. The domain then answers over HTTPS with an nginx error, because nothing is released yet.
 **Depends on:** T34, T35, T36 · **Size:** S · **Files:** `docs/deployment.md`, `deploy/nginx/host-site.conf`
 
 ### Checkpoint D: ready to release
 - [x] The sandbox is safe and fast enough on the VPS. If not, agree on a response before T38.
-- [ ] CI is green, and the release workflow is in place but off.
+- [x] CI is green, and the release workflow is in place. The owner switched it on during T37, on 2026-12-27.
 
 ## Phase 5: Remaining lessons
 
