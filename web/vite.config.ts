@@ -11,6 +11,9 @@ export default defineConfig({
   resolve: {
     alias: { "@": path("./src") },
   },
+  server: {
+    proxy: { "/api": process.env.API_URL ?? "http://127.0.0.1:3301" },
+  },
   test: {
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts",

@@ -2,7 +2,7 @@
 
 A website that teaches Go to people who already know Java. Each lesson explains one topic and solves the same task in both languages, side by side. You can edit and run both versions in the browser and compare their output.
 
-**Status:** in development. Java and Go programs run through the api. There are no lessons or pages yet.
+**Status:** in development. The site runs on your own computer, with the first lessons.
 
 ## Run it on your computer
 
@@ -11,16 +11,31 @@ You need Docker with Compose, and [gVisor](https://gvisor.dev/docs/user_guide/in
 ```bash
 cp .env.example .env
 docker compose -f compose.yaml -f compose.dev.yaml up --build --wait
-tests/smoke.sh
 ```
 
-The api answers on `http://127.0.0.1:3301`. To stop everything:
+Then open <http://127.0.0.1:3300>. Changes in `web/src` and `content/lessons` appear at once. After changing the server, packages or settings, repeat the second command. The first build takes a few minutes.
+
+If a port is taken, set `WEB_PORT` or `API_PORT` in `.env`. To stop everything:
 
 ```bash
 docker compose -f compose.yaml -f compose.dev.yaml down
 ```
 
+### Lessons
+
+Each folder in `content/lessons` is one lesson, with its text, both programs and their expected output. This compiles and runs all of them:
+
+```bash
+cd server && go run ./cmd/lessoncheck ../content/lessons
+```
+
 ## Tests
+
+The web app's tests need Node.js 24 or newer:
+
+```bash
+cd web && npm ci && npm run lint && npm run typecheck && npm test -- --run
+```
 
 The server's tests need Go 1.27 and a JDK 21:
 
@@ -28,7 +43,7 @@ The server's tests need Go 1.27 and a JDK 21:
 cd server && go test -race ./...
 ```
 
-`tests/smoke.sh` sends real programs to the running api, and needs `jq`. This attacks the sandbox in containers of its own, in about two minutes. [Decision 001](docs/decisions/001-sandbox.md) explains the protection and the risks that remain:
+`tests/smoke.sh` sends real programs to the running api on port 3301, and needs `jq`. This attacks the sandbox in containers of its own, in about two minutes. [Decision 001](docs/decisions/001-sandbox.md) explains the protection and the risks that remain:
 
 ```bash
 tests/sandbox/check.sh
