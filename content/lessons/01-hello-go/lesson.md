@@ -18,11 +18,11 @@ A Go program needs no class. It starts in the function `main` of the package `ma
 There are two common ways to declare a variable:
 
 ```go
-tickets := 3  // name and value, the compiler finds the type
-var paid bool // name and type, without a value
+tickets := 3  // name and value
+var paid bool // name and type
 ```
 
-The first is the usual one inside functions, and works much like `var tickets = 3` in Java. In the second, the type comes *after* the name. The variable is ready to use, because Go gives every variable without a value the **zero value** of its type: `false` for `bool`, `0` for numbers and `""` for strings. Java does this for fields, but refuses to read a local variable that has no value yet.
+The first is the usual one inside functions. The compiler works out the type, as with `var tickets = 3` in Java. In the second, the type comes *after* the name. The variable is ready to use, because Go gives every variable without a value the **zero value** of its type: `false` for `bool`, `0` for numbers and `""` for strings. Java does this for fields, but refuses to read a local variable that has no value yet.
 
 Constants use `const`, and several can share one pair of parentheses. By convention, their names look like any other name, so it's `ticketPrice` and not `TICKET_PRICE`.
 

@@ -163,11 +163,11 @@ Write the command that compiles and runs each lesson and compares its output.
 **Verify:** `cd server && go test ./cmd/lessoncheck/ && go run ./cmd/lessoncheck ../content/lessons`
 **Depends on:** T14, T15 · **Size:** M · **Files:** `server/cmd/lessoncheck/main.go`, `check.go`, `check_test.go`, `.github/workflows/ci.yml`
 
-### [ ] T17: Show a lesson
+### [x] T17: Show a lesson
 Build the page layout with the explanation, the title, and links to the previous and next lesson.
-- [ ] At 1,440 px, the explanation, Java and Go are next to each other, as in the spec's drawing.
-- [ ] Code in the explanation is highlighted, and raw HTML in lesson text isn't rendered.
-- [ ] The page title and headings match the lesson, and an unknown slug shows "not found".
+- [x] At 1,440 px, the explanation, Java and Go are next to each other, as in the spec's drawing.
+- [x] Code in the explanation is highlighted, and raw HTML in lesson text isn't rendered.
+- [x] The page title and headings match the lesson, and an unknown slug shows "not found".
 
 **Verify:** `cd web && npm test -- --run`, and look at `/lessons/hello-go` in the browser.
 **Depends on:** T15 · **Size:** M · **Files:** `web/src/pages/LessonPage.tsx`, `LessonPage.test.tsx`, `web/src/features/lesson/Explanation.tsx`, `LessonNavigation.tsx`
