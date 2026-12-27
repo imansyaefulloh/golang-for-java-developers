@@ -33,6 +33,16 @@ func TestNewCode(t *testing.T) {
 	}
 }
 
+func TestIsCode(t *testing.T) {
+	for text, want := range map[string]bool{
+		"k3X9aQz": true, "": false, "k3X9aQ": false, "k3X9aQz1": false, "k3X-aQz": false, "k3X9a\x00z": false, "k3X9aé": false,
+	} {
+		if got := IsCode(text); got != want {
+			t.Errorf("IsCode(%q) = %v, want %v", text, got, want)
+		}
+	}
+}
+
 func TestCheckURL(t *testing.T) {
 	long := "https://go.dev/" + strings.Repeat("é", maxURLLength-15)
 	tests := []struct {

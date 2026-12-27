@@ -497,10 +497,10 @@ The owner approved `docs/SPEC-url-shortener.md` on 2026-12-27.
 **Verify:** `cd projects/url-shortener && go test -race ./...`
 **Depends on:** T67 · **Size:** M · **Files:** `projects/url-shortener/internal/link/`, `internal/memory/`
 
-### [ ] T69: Routes, JSON and errors
-- [ ] All four routes answer as in the spec's table, including each error.
-- [ ] Errors are `application/problem+json`, and never contain internal details.
-- [ ] A code that is already taken is replaced, at most 5 times.
+### [x] T69: Routes, JSON and errors
+- [x] All four routes answer as in the spec's table, including each error.
+- [x] Errors are `application/problem+json`, and never contain internal details.
+- [x] A code that is already taken is replaced, at most 5 times.
 
 **Verify:** `go test -race ./...`
 **Depends on:** T68 · **Size:** M · **Files:** `projects/url-shortener/internal/web/`

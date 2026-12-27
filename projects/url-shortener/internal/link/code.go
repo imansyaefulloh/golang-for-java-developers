@@ -3,6 +3,7 @@ package link
 import (
 	"crypto/rand"
 	"math/big"
+	"strings"
 )
 
 const (
@@ -19,4 +20,9 @@ func NewCode() string {
 		code[i] = letters[n.Int64()]
 	}
 	return string(code)
+}
+
+// IsCode reports whether a text could be a code. The app needn't search for others.
+func IsCode(text string) bool {
+	return len(text) == codeLength && strings.Trim(text, letters) == ""
 }
