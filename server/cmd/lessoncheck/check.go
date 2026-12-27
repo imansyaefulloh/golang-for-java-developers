@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"go/format"
 	"io/fs"
@@ -29,6 +30,9 @@ var duration = regexp.MustCompile(`\b\d+ ms$|\(\d+\.\d\ds\)$`)
 // with them. An error means that the lesson couldn't be checked.
 func check(ctx context.Context, folder, cache string) ([]string, error) {
 	text, err := os.ReadFile(filepath.Join(folder, "lesson.md"))
+	if errors.Is(err, fs.ErrNotExist) { // A step of the guided project
+		text, err = os.ReadFile(filepath.Join(folder, "step.md"))
+	}
 	if err != nil {
 		return nil, err
 	}

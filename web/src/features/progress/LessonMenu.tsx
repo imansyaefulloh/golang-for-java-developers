@@ -1,9 +1,10 @@
 import { ChevronDown } from "lucide-react";
 import { Popover } from "radix-ui";
 import { Button } from "@/components/ui/button";
-import { LessonList, lessonsBySection } from "./LessonList";
+import { lessonChapters, projectChapter } from "@/features/lesson/course";
+import { LessonList } from "./LessonList";
 
-/** Opens a list of all lessons. */
+/** Opens a list of all lessons and steps. */
 export function LessonMenu({ current }: { current: string }) {
   return (
     <Popover.Root>
@@ -22,10 +23,10 @@ export function LessonMenu({ current }: { current: string }) {
           className="z-50 max-h-(--radix-popover-content-available-height) w-96 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-lg border bg-popover p-2 text-sm text-popover-foreground shadow-lg"
         >
           <nav aria-label="All lessons">
-            {lessonsBySection.map((section) => (
-              <section key={section.id} className="not-first:mt-3">
-                <h2 className="px-2 py-1 font-semibold">{section.name}</h2>
-                <LessonList section={section} current={current} />
+            {[...lessonChapters, projectChapter].map((chapter) => (
+              <section key={chapter.id} className="not-first:mt-3">
+                <h2 className="px-2 py-1 font-semibold">{chapter.name}</h2>
+                <LessonList pages={chapter.pages} current={current} />
               </section>
             ))}
           </nav>

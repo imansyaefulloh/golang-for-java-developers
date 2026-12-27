@@ -13,10 +13,12 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 @RestControllerAdvice
 class ErrorAnswers extends ResponseEntityExceptionHandler {
+    // region notfound
     @ExceptionHandler
     ProblemDetail notFound(LinkNotFoundException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "there is no such link");
     }
+    // endregion
 
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(

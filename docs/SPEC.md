@@ -475,8 +475,8 @@ New behavior starts with a failing test. There is no overall coverage target, bu
 
 ### M3: URL shortener
 
-- [ ] `docker compose up` in `projects/url-shortener/` starts the app and its database.
-- [ ] A shortened URL redirects, and still does after a restart.
+- [x] `docker compose up` in `projects/url-shortener/` starts the app and its database.
+- [x] A shortened URL redirects, and still does after a restart.
 - [ ] The owner has built the app by following the steps.
 
 ## Out of Scope (Deferred)

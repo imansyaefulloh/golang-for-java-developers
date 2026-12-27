@@ -1,4 +1,6 @@
 import Markdown, { type Components } from "react-markdown";
+import { blockInfo } from "@/features/project/projectFiles";
+import { FileBlock, SpringBlock } from "./FileBlock";
 import { HighlightedCode } from "./HighlightedCode";
 
 const components: Components = {
@@ -9,14 +11,23 @@ const components: Components = {
     return <HighlightedCode language={language} code={String(children).replace(/\n$/, "")} />;
   },
   // Long lines scroll, so the keyboard must reach them.
-  pre: ({ children }) => (
-    <pre tabIndex={0} role="group" aria-label="Example">
-      {children}
-    </pre>
-  ),
+  pre({ node, children }) {
+    const code = node?.children[0];
+    const { file, spring } = blockInfo(code?.type === "element" ? String(code.data?.meta ?? "") : "");
+    if (spring) return <SpringBlock name={spring}>{children}</SpringBlock>;
+    if (file && code?.type === "element") {
+      const text = code.children[0];
+      return <FileBlock name={file} code={text?.type === "text" ? text.value : ""}>{children}</FileBlock>;
+    }
+    return (
+      <pre tabIndex={0} role="group" aria-label="Example">
+        {children}
+      </pre>
+    );
+  },
 };
 
-/** A lesson's text. HTML in it is shown as text, not rendered. */
+/** The text of a lesson or a step. HTML in it is shown as text, not rendered. */
 export function Explanation({ text }: { text: string }) {
   return (
     <div className="lesson-text">

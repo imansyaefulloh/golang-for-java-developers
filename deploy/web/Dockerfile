@@ -6,6 +6,7 @@ COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-fund --no-audit
 COPY web .
 COPY content ../content
+COPY projects ../projects
 RUN npm run build
 
 FROM nginx:1.30.9-alpine

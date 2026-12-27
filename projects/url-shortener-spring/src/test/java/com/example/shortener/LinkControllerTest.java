@@ -35,6 +35,7 @@ class LinkControllerTest {
             .andExpect(jsonPath("$.code").value("k3X9aQz"));
     }
 
+    // region follows
     @Test
     void follows() throws Exception {
         when(store.visit("k3X9aQz")).thenReturn(Optional.of(link));
@@ -42,6 +43,7 @@ class LinkControllerTest {
             .andExpect(status().isFound())
             .andExpect(header().string("Location", "https://go.dev/doc"));
     }
+    // endregion
 
     @Test
     void refusesOtherUrls() throws Exception {

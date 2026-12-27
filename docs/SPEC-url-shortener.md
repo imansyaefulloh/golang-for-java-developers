@@ -78,16 +78,18 @@ After each step, the program compiles and does something new that the reader can
 - The project has its own section after the lessons, at `/project/<step>`. Steps have previous and next links and a "done" mark, like lessons.
 - Without a Run button, a step uses one wide column: text and code blocks with a file name and a Copy button. Java stands in a block that can be opened, because Spring code can't run here and shouldn't take the space.
 - With a Run button, a step uses the lesson page as it is.
-- Texts are in `content/project/NN-name/step.md`. Code blocks name a file and a region of the real project instead of repeating the code:
+- Texts are in `content/project/NN-name/step.md`. Code blocks name a file instead of repeating the code. Go files are always shown whole, so that readers can copy them. Spring code can be a part, between the comments `// region create` and `// endregion`:
 
   ````
-  ```go file=internal/link/code.go region=newcode
+  ```go file=internal/link/code.go
+  ```
+  ```java spring=LinkController.java region=create
   ```
   ````
 
   A missing file or region fails the build, so the text can't drift away from the code.
 
-The project folder shows the finished app. Each step also gives the complete files as they are at that point, if they change later, in `content/project/NN-name/files/`. CI compiles these for each step.
+The project folder shows the finished app. If a file changes in a later step, its earlier version is in `content/project/NN-name/files/`. `projects/check-steps.sh` follows all steps like a reader, compiles after each one, and compares the result with the finished app.
 
 ## Testing
 
@@ -106,15 +108,15 @@ The project folder shows the finished app. Each step also gives the complete fil
 
 From the main spec:
 
-- [ ] `docker compose up` in `projects/url-shortener/` starts the app and its database.
-- [ ] A shortened URL redirects, and still does after a restart.
+- [x] `docker compose up` in `projects/url-shortener/` starts the app and its database.
+- [x] A shortened URL redirects, and still does after a restart.
 - [ ] The owner has built the app by following the steps.
 
 In addition:
 
-- [ ] All eight steps are on the site, and each one's code compiles.
-- [ ] `docker compose stop` ends the app within 10 seconds, and running requests are finished.
-- [ ] The accessibility checks cover the project's pages.
+- [x] All eight steps are on the site, and each one's code compiles.
+- [x] `docker compose stop` ends the app within 10 seconds, and running requests are finished.
+- [x] The accessibility checks cover the project's pages.
 
 ## Not included
 
