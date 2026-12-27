@@ -96,6 +96,8 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
+  --animate-appear: appear 180ms ease-out;
+  @keyframes appear { from { opacity: 0; } }
 }
 
 @layer base {
