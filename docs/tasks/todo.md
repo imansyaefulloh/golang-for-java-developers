@@ -425,7 +425,7 @@ The [criteria for every lesson](#criteria-for-every-lesson) apply to T40–T62. 
 
 | Done | Task | Lesson | Must explain |
 |---|---|---|---|
-| [ ] | T60 | 26. JSON | Struct tags. Java has no JSON support in its standard library, and the lesson says so |
+| [x] | T60 | 26. JSON | Struct tags. Java has no JSON support in its standard library, and the lesson says so |
 | [ ] | T61 | 27. HTTP handlers | `net/http` compared with the JDK's `HttpServer`, called from the same program |
 | [ ] | T62 | 28. Testing | Table tests compared with parameterized JUnit tests. Also depends on T39 |
 
