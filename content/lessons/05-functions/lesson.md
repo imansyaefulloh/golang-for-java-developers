@@ -39,7 +39,7 @@ Arguments are copied, as in Java. If `split` changes `total`, the caller doesn't
 
 ## Watch out for
 
-- **You can't ignore a result by accident.** `share := split(total, 4)` doesn't compile, because two results need two names.
+- **Take all results or none.** `share := split(total, 4)` doesn't compile, because two results need two names. But `split(total, 4)` alone on a line compiles, and drops both.
 - **More than two or three results are hard to read.** The caller sees only their order. Two results of the same type are easy to swap, and the compiler can't help. A struct with named fields is then better, as in Java.
 - **`:=` needs at least one new name on its left.** That's why the last call of `split` uses `=`: `share` exists already, and `_` is not a new name.
 

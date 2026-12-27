@@ -35,6 +35,8 @@ A function is often all you need where Java would use a small class with one fie
 
 You can also use a method as a value. `cart.Add` without parentheses is a function that remembers its cart, like `cart::add` in Java.
 
+`slices.DeleteFunc` changes the slice that you give it. Like `append`, it returns the new one, so the result goes back into `names`.
+
 ## Watch out for
 
 - **A closure sees later changes.** If a function uses `price` and you change `price` before calling it, it uses the new value. Java's rule rules this out.

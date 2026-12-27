@@ -34,8 +34,10 @@ For several examples, Go developers write a **table test**: a slice of structs w
 `t.Run` makes each line a test of its own with a name. All cases run, even if one of them fails, and you can run a single one:
 
 ```bash
-go test -run TestCost/medium
+go test -run 'TestCost$/medium'
 ```
+
+The `$` marks the end of the name. Without it, `TestCostWithoutWeight` would run too.
 
 `go test ./...` tests all packages of a module. A test can also measure speed, or try random input. The documentation calls these benchmarks and fuzz tests.
 

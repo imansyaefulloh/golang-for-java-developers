@@ -42,7 +42,7 @@ On your own computer, `go run -race .` finds data races while the program runs. 
 ## Try this
 
 1. Remove the two lines with `mu` from `Add`. How many visitors are left?
-2. Leave them out, and also remove the line with `runtime.Gosched()`. The result may be right now, although the race is still there. That's what makes races hard to find.
+2. Leave them out, and also remove the line with `runtime.Gosched()` and the import of `runtime`. The result may be right now, although the race is still there. That's what makes races hard to find.
 3. Undo both, and call `c.Total()` at the end of `Add`.
 
 Read more: [the `sync` package](https://pkg.go.dev/sync) and [the data race detector](https://go.dev/doc/articles/race_detector).
