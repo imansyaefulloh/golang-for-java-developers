@@ -253,7 +253,7 @@ These apply to T15, T26–T29 and T40–T62. Each lesson is one folder in `conte
 
 **Verify:** `cd server && go run ./cmd/lessoncheck ../content/lessons`, then read and run the lesson in the browser.
 
-### [ ] T26: Lesson 7, slices compared with `ArrayList`
+### [x] T26: Lesson 7, slices compared with `ArrayList`
 Task: keep a list of daily step counts, add days, and take the last week. Watch out for: slices that share memory, and forgetting to use what `append` returns.
 **Depends on:** T16
 
