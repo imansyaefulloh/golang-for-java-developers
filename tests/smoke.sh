@@ -1,6 +1,6 @@
 #!/bin/bash
 # Sends real programs to a running api and checks the answers.
-# Usage: tests/smoke.sh [basics|separation]...   (all groups without arguments)
+# Usage: tests/smoke.sh [basics|separation|limits]...   (all groups without arguments)
 # API=http://127.0.0.1:3301 is the address to test.
 set -u
 
@@ -33,6 +33,9 @@ expect "four runners are ready" '"readyRunners":4' "$health"
 # go_job <file>: a job with one Go program.
 go_job() { jq -n --rawfile code "$1" '{language: "go", files: [{path: "main.go", content: $code}]}'; }
 
+# java_job <file>: a job with one Java program.
+java_job() { jq -n --rawfile code "$1" '{language: "java", files: [{path: "Main.java", content: $code}]}'; }
+
 basics() {
   for round in $(seq "$ROUNDS"); do
     expect "Java, round $round" '"status":"success","stdout":"Java 42\n"' "$(send "$JAVA")"
@@ -48,7 +51,18 @@ separation() {
     "$(send "$(go_job "$HERE/programs/surroundings.go")")"
 }
 
-for group in "${@:-basics separation}"; do
+limits() {
+  expect "endless loop" '"status":"timeout","stdout":"started\n"' "$(send "$(go_job "$HERE/programs/endless-loop.go")")"
+  expect "Go fills the memory" '"status":"memory_limit"' "$(send "$(go_job "$HERE/programs/fill-memory.go")")"
+  expect "Java fills the memory" '"status":"memory_limit"' "$(send "$(java_job "$HERE/programs/fill-memory/Main.java")")"
+  expect "files fill the memory" '"status":"memory_limit"' "$(send "$(go_job "$HERE/programs/fill-files.go")")"
+  expect "Java may use 200 MB" '"status":"success","stdout":"kept 200 MB\n"' "$(send "$(java_job "$HERE/programs/large-but-fine/Main.java")")"
+  expect "endless output" '"truncated":true' "$(send "$(go_job "$HERE/programs/endless-output.go")" | tail -c 100)"
+  expect "leftover process" '"status":"success","stdout":"left something behind: true\n"' "$(send "$(go_job "$HERE/programs/leftover.go")")"
+  expect "the next run works" '"stdout":"Go 42\n"' "$(send "$GO")"
+}
+
+for group in "${@:-basics separation limits}"; do
   for name in $group; do "$name"; done
 done
 exit $failed

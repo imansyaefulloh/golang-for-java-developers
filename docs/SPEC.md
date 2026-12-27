@@ -200,7 +200,7 @@ The answer is a stream with one JSON object per line (`application/x-ndjson`), s
 
 The last line is always `result`, or `unavailable` when no runner took the job in time or the runner was lost. A finished run is a `result` even when the visitor's program fails. The program's output comes all at once, at the end.
 
-`status` is `success`, `compile_error`, `runtime_error`, `timeout` or `memory_limit`. `exitCode` is `null` when the program was stopped.
+`status` is `success`, `compile_error`, `runtime_error`, `timeout` or `memory_limit`. `exitCode` is `null` when the program was stopped. A program that prints too much ends as `runtime_error` with `truncated: true`.
 
 Requests that never get in line are refused with a normal HTTP error:
 
@@ -226,7 +226,7 @@ Starting values, all configurable. They must be confirmed on the VPS before laun
 | Runs at the same time | 1 |
 | Line | 10 waiting, 20 seconds at most |
 | Time per run, including compilation | 15 seconds |
-| Memory per run | 512 MB, no swap, including temporary files |
+| Memory per run | 400 MB for the program and its files. The container has 512 MB and no swap |
 | CPU per run | 1 vCPU |
 | Processes and threads | 128 |
 | Output | 64 KB, then the program is stopped |
