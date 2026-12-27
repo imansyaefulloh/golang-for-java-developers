@@ -136,11 +136,11 @@ Set up React, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router, ESLint an
 **Verify:** `cd web && npm ci && npm run lint && npm run typecheck && npm test -- --run && npm run build`
 **Depends on:** T1 · **Size:** M · **Files:** `web/package.json`, `vite.config.ts`, `eslint.config.js`, `src/App.tsx`, `src/App.test.tsx`
 
-### [ ] T14: Add CI [You: push]
+### [x] T14: Add CI [You: push]
 Check every pull request and every push to `dev` and `main` on GitHub.
-- [ ] The web and server jobs run their linters, type checks, tests and builds.
-- [ ] Actions are pinned to full commit SHAs, and the workflow can only read the repository.
-- [ ] A deliberately broken test on a trial branch makes CI fail.
+- [x] The web and server jobs run their linters, type checks, tests and builds.
+- [x] Actions are pinned to full commit SHAs, and the workflow can only read the repository.
+- [x] A deliberately broken test on a trial branch makes CI fail.
 
 **Verify:** CI is green for `dev` on GitHub.
 **Depends on:** T2, T13 · **Size:** S · **Files:** `.github/workflows/ci.yml`
