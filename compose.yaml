@@ -11,7 +11,11 @@ services:
       API_RUNNERS_ADDRESS: ${RUNNERS_NET:-10.213.78}.2:9000
     networks:
       default:
-      runners: {ipv4_address: "${RUNNERS_NET:-10.213.78}.2"}
+      runners:
+        ipv4_address: "${RUNNERS_NET:-10.213.78}.2"
+        # Docker would give a new api a new one. The runners remember the old one,
+        # and wouldn't find the api for about 40 seconds.
+        mac_address: "02:00:00:00:00:02"
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

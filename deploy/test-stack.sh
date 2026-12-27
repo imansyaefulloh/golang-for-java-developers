@@ -85,6 +85,8 @@ if [ -n "${STACK:-}" ]; then
   docker start "$api" >/dev/null
   for _ in $(seq 20); do sleep 1; get "$BASE/api/health"; [ "$STATUS" = 200 ] && break; done
   check "the api is found again" '[ "$STATUS" = 200 ]'
+  for _ in $(seq 10); do get "$BASE/api/health"; body | grep -q '"readyRunners":4' && break; sleep 1; done
+  check "all runners come back within 10 seconds" 'body | grep -q "\"readyRunners\":4"'
   docker logs "$web" >"$WORK/log" 2>&1
   check "logs have shortened addresses only" 'grep -q "^[0-9.]*\.0 \[" "$WORK/log" && ! grep -E "^([0-9]{1,3}\.){3}[1-9][0-9]* \[|client: " "$WORK/log"'
 fi
