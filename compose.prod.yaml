@@ -1,0 +1,47 @@
+# Production: prebuilt images, one local port, and gVisor required.
+# Used by deploy/deploy.sh, which sets IMAGE_TAG to the commit being released.
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: 10m, max-file: "3"}
+
+services:
+  web:
+    image: ${IMAGE_REPO:-ghcr.io/imansyaefulloh/golang-for-java-developers}/web:${IMAGE_TAG:?Set IMAGE_TAG}
+    build: {context: ., dockerfile: deploy/web/Dockerfile}
+    restart: unless-stopped
+    # The server's own nginx handles HTTPS and forwards to this port.
+    ports: ["127.0.0.1:${WEB_PORT:-3300}:8080"]
+    # Lessons stay readable without the api, so web doesn't wait for it.
+    depends_on: [api]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 4s
+      start_period: 10s
+      start_interval: 1s
+
+  api:
+    image: ${IMAGE_REPO:-ghcr.io/imansyaefulloh/golang-for-java-developers}/api:${IMAGE_TAG}
+    build: {context: ., dockerfile: deploy/api/Dockerfile}
+    restart: unless-stopped
+    environment:
+      # Visitors' addresses come from nginx.
+      API_BEHIND_PROXY: "yes"
+      # In five minutes. Only tests set another number.
+      API_RUNS_PER_VISITOR: ${API_RUNS_PER_VISITOR:-20}
+    logging: *logging
+
+  runner:
+    image: ${IMAGE_REPO:-ghcr.io/imansyaefulloh/golang-for-java-developers}/runner:${IMAGE_TAG}
+    build: {context: ., dockerfile: deploy/runner/Dockerfile}
+    # Always gVisor here, whatever .env says.
+    # Its health is part of the api's: /api/health counts the runners that are ready.
+    runtime: runsc
+    logging: *logging
