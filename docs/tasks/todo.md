@@ -303,11 +303,11 @@ Use prebuilt images, limits and one local port.
 **Verify:** build and start it locally, then run `deploy/test-stack.sh http://127.0.0.1:3300`.
 **Depends on:** T31 · **Size:** S · **Files:** `compose.prod.yaml`, `.env.example`
 
-### [ ] T33: Test the production setup in CI
+### [x] T33: Test the production setup in CI
 Run the end-to-end tests and the sandbox attacks on GitHub.
-- [ ] CI installs gVisor, builds the production images and runs the end-to-end tests against them.
-- [ ] The sandbox attacks run in their own job.
-- [ ] A failure keeps the container logs and the Playwright report.
+- [x] CI installs gVisor, builds the production images and runs the end-to-end tests against them.
+- [x] The sandbox attacks run in their own job.
+- [x] A failure keeps the container logs and the Playwright report.
 
 **Verify:** CI is green for `dev`.
 **Depends on:** T10, T30, T32 · **Size:** S · **Files:** `.github/workflows/ci.yml`, `.github/actions/setup-gvisor/action.yml`
