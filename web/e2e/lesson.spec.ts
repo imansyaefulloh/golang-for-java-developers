@@ -38,12 +38,23 @@ test("open, edit, run, reset and finish a lesson", async ({ page }) => {
   await expect(page.getByRole("link", { name: /1 Hello, Go.*Done/ })).toBeVisible();
 });
 
+const edited = [
+  ["Go", 'package main\n\nfunc main() { print("edited") }\n'],
+  ["Java", 'class Main { public static void main(String[] a) { System.out.print("edited"); } }\n'],
+] as const;
+
+// The testing lesson has no main program. Its tests call this function.
+const editedForTests = [
+  ["Go", 'package shipping\n\nfunc Cost(grams int) (int, error) {\n\tprint("edited")\n\treturn 0, nil\n}\n'],
+  ["Java", 'class Shipping { static int cost(int grams) { System.out.print("edited"); return 0; } }\n'],
+] as const;
+
 for (const slug of lessonSlugs) {
   test(`both programs of ${slug} can be run, edited and reset`, async ({ page }, { project }) => {
     await page.goto(`/lessons/${slug}`);
     await page.getByRole("button", { name: "Run both" }).click();
     for (const language of ["Go", "Java"] as const) {
-      await expect((await panel(page, language)).getByRole("status")).toHaveText("Finished");
+      await expect((await panel(page, language)).getByRole("status")).toHaveText(`${language}: Finished`);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "nothing scrolls sideways").toBe(true);
     if (project.name === "desktop") {
@@ -56,10 +67,7 @@ for (const slug of lessonSlugs) {
       }
     }
 
-    for (const [language, code] of [
-      ["Go", 'package main\n\nfunc main() { print("edited") }\n'],
-      ["Java", 'class Main { public static void main(String[] a) { System.out.print("edited"); } }\n'],
-    ] as const) {
+    for (const [language, code] of slug === "testing" ? editedForTests : edited) {
       const region = await panel(page, language);
       const editor = region.getByRole("textbox");
       // The editor draws only the lines near the visible ones, so the beginning is compared.
@@ -79,8 +87,8 @@ for (const slug of lessonSlugs) {
 }
 
 const attempts = [
-  { name: "a compile error", code: "x := 1", says: "The program doesn't compile.", errors: "declared and not used: x" },
-  { name: "a crash", code: 'panic("oh no")', says: "The program failed with exit code 2.", errors: "panic: oh no" },
+  { name: "a compile error", code: "x := 1", says: "Go: The program doesn't compile.", errors: "declared and not used: x" },
+  { name: "a crash", code: 'panic("oh no")', says: "Go: The program failed with exit code 2.", errors: "panic: oh no" },
   { name: "a timeout", code: "for {}", says: /longer than 15 seconds/ },
   { name: "too much memory", code: "var all [][]byte; for { b := make([]byte, 50_000_000); for i := range b { b[i] = 1 }; all = append(all, b) }", says: /more memory than the 400 MB/ },
   { name: "too much output", code: 'for { println("again") }', says: /printed more than 64 KB/ },

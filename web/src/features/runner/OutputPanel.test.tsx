@@ -27,12 +27,12 @@ describe("OutputPanel", () => {
     [finished({ status: "timeout", exitCode: null }), /longer than 15 seconds/],
     [finished({ status: "memory_limit", exitCode: null }), /more memory than the 400 MB/],
   ])("describes %j", (state, message) => {
-    render(<OutputPanel state={state} />);
+    render(<OutputPanel language="Go" state={state} />);
     expect(screen.getByRole("status")).toHaveTextContent(message);
   });
 
   it("separates output from errors, and shows the time", () => {
-    render(<OutputPanel state={finished({ status: "runtime_error", exitCode: 1, stdout: "before\n", stderr: "panic: oh no\n" })} />);
+    render(<OutputPanel language="Go" state={finished({ status: "runtime_error", exitCode: 1, stdout: "before\n", stderr: "panic: oh no\n" })} />);
     expect(screen.getByText("before")).toBeVisible();
     expect(screen.getByText("Errors").nextSibling).toHaveTextContent("panic: oh no");
     expect(screen.getByText("1.9 s")).toBeVisible();
@@ -40,8 +40,13 @@ describe("OutputPanel", () => {
 
   it("shows HTML as plain text", () => {
     const html = '<img src=x onerror="alert(1)"><script>alert(1)</script>';
-    const { container } = render(<OutputPanel state={finished({ stdout: html, stderr: html })} />);
+    const { container } = render(<OutputPanel language="Go" state={finished({ stdout: html, stderr: html })} />);
     expect(screen.getAllByText(html)).toHaveLength(2);
     expect(container.querySelector("img, script")).toBeNull();
+  });
+
+  it("says which language it is about, because both can finish at once", () => {
+    render(<OutputPanel language="Go" state={finished({ stdout: "hi" })} />);
+    expect(screen.getByRole("status").textContent).toBe("Go: Finished");
   });
 });

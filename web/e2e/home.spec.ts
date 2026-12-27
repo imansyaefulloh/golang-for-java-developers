@@ -35,3 +35,20 @@ test("the theme follows the system until the visitor chooses", async ({ page }) 
   await page.reload();
   expect(await theme()).toBe("light");
 });
+
+test("the home page loads neither the editor nor any lesson", async ({ page }) => {
+  const scripts: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "script") scripts.push(new URL(request.url()).pathname);
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const atStart = scripts.length;
+  expect(atStart).toBeGreaterThan(0);
+  for (const script of scripts) {
+    expect(await (await page.request.get(script)).text(), script).not.toMatch(/cm-editor|Moonlight Cinema/);
+  }
+
+  await page.getByRole("link", { name: "Start with lesson 1" }).click();
+  await expect(page.getByRole("region", { name: "Go", exact: true }).getByRole("textbox")).toBeVisible();
+  expect(scripts.length, "the lesson page and its lesson follow later").toBeGreaterThan(atStart);
+});

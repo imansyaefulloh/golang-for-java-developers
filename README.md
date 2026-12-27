@@ -2,7 +2,7 @@
 
 A website that teaches Go to people who already know Java. Each lesson explains one topic and solves the same task in both languages, side by side. You can edit and run both versions in the browser and compare their output.
 
-**Status:** in development. The site runs on your own computer, with the first lessons.
+**Status:** all 28 lessons are written, and the site runs on your own computer. The public site has not been released yet.
 
 ## Run it on your computer
 

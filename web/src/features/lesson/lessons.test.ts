@@ -14,6 +14,7 @@ describe("the lessons of the site", () => {
     const changes = /## Try this\n([\s\S]*)$/.exec(explanation)?.[1]?.match(/^\d\. /gm)?.length;
     expect(changes).toBeGreaterThanOrEqual(1);
     expect(changes).toBeLessThanOrEqual(3);
+    expect(explanation, "tables are not supported").not.toMatch(/^\s*\|/m);
     for (const files of Object.values(code)) {
       expect(files.map(({ content }) => content).join("").split("\n").length).toBeLessThanOrEqual(65);
       // Longer lines don't fit next to each other on a laptop. A tab is four wide.
