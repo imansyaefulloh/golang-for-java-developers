@@ -181,11 +181,11 @@ Show each language in a CodeMirror editor.
 **Verify:** `cd web && npm test -- --run`, and edit both programs in the browser.
 **Depends on:** T17 · **Size:** M · **Files:** `web/src/features/editor/CodeEditor.tsx`, `FileTabs.tsx`, `CodePanel.tsx`, `CodePanel.test.tsx`
 
-### [ ] T19: Start the whole site with one command
+### [x] T19: Start the whole site with one command
 Add the web app to the development Compose setup.
-- [ ] `docker compose -f compose.yaml -f compose.dev.yaml up --build` serves the site on `127.0.0.1`.
-- [ ] Changes to the web app and lessons appear without a restart.
-- [ ] `/api` reaches the api from the page, and streamed lines arrive one by one.
+- [x] `docker compose -f compose.yaml -f compose.dev.yaml up --build` serves the site on `127.0.0.1`.
+- [x] Changes to the web app and lessons appear without a restart.
+- [x] `/api` reaches the api from the page, and streamed lines arrive one by one.
 
 **Verify:** start from a clean checkout, following only `README.md`.
 **Depends on:** T7, T13 · **Size:** M · **Files:** `compose.dev.yaml`, `deploy/web/Dockerfile.dev`, `web/vite.config.ts`, `README.md`
