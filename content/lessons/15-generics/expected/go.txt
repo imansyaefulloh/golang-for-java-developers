@@ -1,0 +1,4 @@
+Largest number: 42
+Last one: plum
+Washing red
+Washing blue
