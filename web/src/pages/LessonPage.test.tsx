@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { App } from "@/App";
@@ -16,7 +16,7 @@ describe("LessonPage", () => {
   it("shows the explanation and both programs", async () => {
     open("/lessons/hello-go");
     expect(await screen.findByRole("heading", { level: 1, name: /1\. Hello, Go/ })).toBeVisible();
-    expect(document.title).toBe("Hello, Go: program structure and variables · Golang for Java Developers");
+    await waitFor(() => expect(document.title).toBe("Hello, Go: program structure and variables · Golang for Java Developers"));
     const explanation = within(screen.getByRole("region", { name: "Explanation" }));
     expect(explanation.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["The task", "How Go does it", "Watch out for", "Try this"]);
     expect(screen.getByRole("region", { name: "Java" })).toHaveTextContent("public class Main");

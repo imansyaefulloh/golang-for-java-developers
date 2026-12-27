@@ -18,7 +18,7 @@ describe("the lessons of the site", () => {
       expect(files.map(({ content }) => content).join("").split("\n").length).toBeLessThanOrEqual(65);
       // Longer lines don't fit next to each other on a laptop. A tab is four wide.
       for (const line of files.flatMap(({ content }) => content.split("\n"))) {
-        expect(line.replaceAll("\t", "    ").length, line).toBeLessThanOrEqual(68);
+        expect(line.replaceAll("\t", "    ").length, line).toBeLessThanOrEqual(62);
       }
     }
   });

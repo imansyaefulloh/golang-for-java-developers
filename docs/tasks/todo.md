@@ -172,11 +172,11 @@ Build the page layout with the explanation, the title, and links to the previous
 **Verify:** `cd web && npm test -- --run`, and look at `/lessons/hello-go` in the browser.
 **Depends on:** T15 · **Size:** M · **Files:** `web/src/pages/LessonPage.tsx`, `LessonPage.test.tsx`, `web/src/features/lesson/Explanation.tsx`, `LessonNavigation.tsx`
 
-### [ ] T18: Add the code editors
+### [x] T18: Add the code editors
 Show each language in a CodeMirror editor.
-- [ ] Java and Go code is highlighted and can be edited, and lines are numbered.
-- [ ] Lessons with several files show file tabs, and switching between them keeps edits.
-- [ ] Tab indents, and Escape followed by Tab leaves the editor.
+- [x] Java and Go code is highlighted and can be edited, and lines are numbered.
+- [x] Lessons with several files show file tabs, and switching between them keeps edits.
+- [x] Tab indents, and Escape followed by Tab leaves the editor.
 
 **Verify:** `cd web && npm test -- --run`, and edit both programs in the browser.
 **Depends on:** T17 · **Size:** M · **Files:** `web/src/features/editor/CodeEditor.tsx`, `FileTabs.tsx`, `CodePanel.tsx`, `CodePanel.test.tsx`
