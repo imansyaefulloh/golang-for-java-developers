@@ -312,11 +312,11 @@ Run the end-to-end tests and the sandbox attacks on GitHub.
 **Verify:** CI is green for `dev`.
 **Depends on:** T10, T30, T32 · **Size:** S · **Files:** `.github/workflows/ci.yml`, `.github/actions/setup-gvisor/action.yml`
 
-### [ ] T34: Write the release script
+### [x] T34: Write the release script
 Release one commit on the VPS, and return to the previous one if it isn't healthy.
-- [ ] It accepts only a full commit SHA that is on `main`.
-- [ ] If the new version doesn't become healthy, the previous one runs again and the script fails.
-- [ ] Two releases can't run at the same time.
+- [x] It accepts only a full commit SHA that is on `main`.
+- [x] If the new version doesn't become healthy, the previous one runs again and the script fails.
+- [x] Two releases can't run at the same time.
 
 **Verify:** `deploy/test-deploy.sh` covers all three.
 **Depends on:** T32 · **Size:** S · **Files:** `deploy/deploy.sh`, `deploy/test-deploy.sh`
