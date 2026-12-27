@@ -1,7 +1,7 @@
 # Decision 001: How visitors' code runs
 
 Date: 2026-12-27
-Status: passed on the development computer. Waiting for the owner's review (Checkpoint B) and the test on the VPS (T36).
+Status: passed on the development computer, and the owner accepted the remaining risks (Checkpoint B). The test on the VPS (T36) is still open.
 
 ## The decision
 
