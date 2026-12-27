@@ -26,14 +26,14 @@ Create the Go module, and the types for a job and its result with every input ru
 **Verify:** `cd server && go vet ./... && go test -race ./internal/job/`
 **Depends on:** T1 · **Size:** S · **Files:** `server/go.mod`, `server/internal/job/job.go`, `job_test.go`
 
-### [ ] T3: Build the runner image
+### [x] T3: Build the runner image
 Create one image with Go 1.27, JDK 21 and a filled Go build cache.
-- [ ] A small Java and a small Go program compile and run in it without a network, as an ordinary user, with a read-only system.
-- [ ] Both also work with `--runtime=runsc`, 512 MB of memory and 128 processes.
-- [ ] A Go program that uses `fmt`, `sync`, `net/http` and `encoding/json` compiles within 5 seconds on the development computer.
+- [x] A small Java and a small Go program compile and run in it without a network, as an ordinary user, with a read-only system.
+- [x] Both also work with `--runtime=runsc`, 512 MB of memory and 128 processes.
+- [x] A Go program that uses `fmt`, `sync`, `net/http` and `encoding/json` compiles within 5 seconds on the development computer.
 
 **Verify:** `docker build -t gfj-runner:local -f deploy/runner/Dockerfile . && deploy/runner/test.sh`
-**Depends on:** T1 · **Size:** M · **Files:** `deploy/runner/Dockerfile`, `deploy/runner/warm/main.go`, `deploy/runner/test.sh`
+**Depends on:** T1 · **Size:** M · **Files:** `deploy/runner/Dockerfile`, `deploy/runner/test.sh`, `deploy/runner/testdata/`, `.dockerignore`
 
 ### [ ] T4: Add the queue
 Hold waiting jobs in the api, and hand each one to a runner that asks for work.
