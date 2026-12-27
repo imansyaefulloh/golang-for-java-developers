@@ -1,0 +1,13 @@
+=== RUN   TestCost
+=== RUN   TestCost/light
+=== RUN   TestCost/just_light
+=== RUN   TestCost/medium
+=== RUN   TestCost/heavy
+--- PASS: TestCost (0.00s)
+    --- PASS: TestCost/light (0.00s)
+    --- PASS: TestCost/just_light (0.00s)
+    --- PASS: TestCost/medium (0.00s)
+    --- PASS: TestCost/heavy (0.00s)
+=== RUN   TestCostWithoutWeight
+--- PASS: TestCostWithoutWeight (0.00s)
+PASS
