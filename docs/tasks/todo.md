@@ -381,7 +381,7 @@ The [criteria for every lesson](#criteria-for-every-lesson) apply to T40–T62. 
 | [x] | T41 | 3. Constants and `iota` | Untyped constants, and `iota` compared with `enum` |
 | [x] | T42 | 4. `if`, `switch` and `for` | One loop keyword, and no fall-through in `switch` |
 | [x] | T43 | 5. Functions and multiple return values | Several results instead of a small result class |
-| [ ] | T44 | 6. Strings, bytes and runes | `len` counts bytes, and `range` gives runes |
+| [x] | T44 | 6. Strings, bytes and runes | `len` counts bytes, and `range` gives runes |
 | [ ] | T45 | 8. Maps compared with `HashMap` | The "comma ok" form, and random order |
 
 - [ ] **Review:** the owner has approved the Basics section.
