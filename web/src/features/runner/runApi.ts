@@ -112,7 +112,7 @@ async function refusal(response: Response): Promise<RunError> {
     case 413:
       return new RunError("The program is too large. All files together may have 64 KB.");
     case 429:
-      return new RunError(`You have run many programs in a short time. Try again in ${waitingTime(response.headers.get("Retry-After"))}.`);
+      return new RunError(`You have too many programs in line, or ran many in a short time. Try again in ${waitingTime(response.headers.get("Retry-After"))}.`);
     case 503:
       if (typeof title === "string" && title.includes("switched off")) return new RunError("Running programs is switched off at the moment.", true);
       return new RunError("Many people are running programs right now. Try again in a few seconds.");

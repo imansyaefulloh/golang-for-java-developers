@@ -2,7 +2,7 @@
 
 A website that teaches Go to people who already know Java. Each lesson explains one topic and solves the same task in both languages, side by side. You can edit and run both versions in the browser and compare their output.
 
-**Status:** in development. The site runs on your own computer, with the first lessons.
+**Status:** in development. The site runs on your own computer, with the first five lessons.
 
 ## Run it on your computer
 
@@ -35,6 +35,12 @@ The web app's tests need Node.js 24 or newer:
 
 ```bash
 cd web && npm ci && npm run lint && npm run typecheck && npm test -- --run
+```
+
+The end-to-end tests use the running site in a real browser, and check its accessibility. `E2E_BASE_URL` points them at another address than <http://127.0.0.1:3300>:
+
+```bash
+cd web && npx playwright install chromium && npm run e2e
 ```
 
 The server's tests need Go 1.27 and a JDK 21:
