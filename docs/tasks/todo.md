@@ -145,11 +145,11 @@ Check every pull request and every push to `dev` and `main` on GitHub.
 **Verify:** CI is green for `dev` on GitHub.
 **Depends on:** T2, T13 · **Size:** S · **Files:** `.github/workflows/ci.yml`
 
-### [ ] T15: Define the lesson format with lesson 1
+### [x] T15: Define the lesson format with lesson 1
 Load lessons from `content/lessons/` at build time, and write "Hello, Go: program structure and variables".
-- [ ] Lesson 1 meets the [lesson criteria](#criteria-for-every-lesson).
-- [ ] A missing file, an unknown section, a duplicate slug or an incomplete header stops the build with a message that names the lesson.
-- [ ] Lessons are sorted by folder number.
+- [x] Lesson 1 meets the [lesson criteria](#criteria-for-every-lesson).
+- [x] A missing file, an unknown section, a duplicate slug or an incomplete header stops the build with a message that names the lesson.
+- [x] Lessons are sorted by folder number.
 
 **Verify:** `cd web && npm test -- --run lessons && npm run build`
 **Depends on:** T13 · **Size:** M · **Files:** `web/src/features/lesson/lessons.ts`, `lessons.test.ts`, `content/lessons/01-hello-go/`
