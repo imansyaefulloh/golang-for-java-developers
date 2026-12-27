@@ -392,7 +392,7 @@ The [criteria for every lesson](#criteria-for-every-lesson) apply to T40–T62. 
 |---|---|---|---|
 | [x] | T46 | 10. Pointers | Java references compared with explicit pointers |
 | [x] | T47 | 11. Value and pointer receivers | Which one to choose, and changes that get lost |
-| [ ] | T48 | 12. Interfaces without `implements` | Implicit implementation, and small interfaces |
+| [x] | T48 | 12. Interfaces without `implements` | Implicit implementation, and small interfaces |
 | [ ] | T49 | 13. Embedding instead of inheritance | Embedding isn't a subtype relationship |
 | [ ] | T50 | 14. Packages and visibility | Capital letters instead of `public`. Uses several files |
 | [ ] | T51 | 15. Generics | Constraints, and no type erasure as in Java |
