@@ -64,7 +64,7 @@ The api and the runners share a secret. It never leaves the server:
 
 If the server already has a user `deploy` for another project, choose another name here, such as `deploy-golang`, and use it in all later steps. That keeps the keys of both projects apart.
 
-Membership of the `docker` group is as powerful as root. That's why the key in the next step may do one thing only.
+The first command prints nothing when it works. Membership of the `docker` group is as powerful as root. That's why the key in the next step may do one thing only.
 
 ```bash
 sudo useradd --create-home --shell /bin/sh --groups docker deploy-golang
@@ -76,24 +76,38 @@ sudo chown -R deploy-golang:deploy-golang /opt/golang-for-java-developers
 
 ### 5. Create the deploy key
 
-On your own computer, create a key without a passphrase, only for this purpose:
+**On your own computer, not on the VPS,** create a key without a passphrase, only for this purpose. It goes into your home folder, so it can't end up in the repository:
 
 ```bash
-ssh-keygen -t ed25519 -N "" -C "github-deploy-golang" -f ./deploy_key
+ssh-keygen -t ed25519 -N "" -C "github-deploy-golang" -f ~/deploy_key
 ```
 
-On the VPS, add one line to `/home/deploy-golang/.ssh/authorized_keys`. The folder needs mode 700 and the file 600, both owned by `deploy-golang`. Put the contents of `deploy_key.pub` at the end:
+Still on your own computer, print the line that the VPS needs:
 
+```bash
+echo "restrict,command=\"/opt/golang-for-java-developers/deploy/deploy.sh\" $(cat ~/deploy_key.pub)"
 ```
-restrict,command="/opt/golang-for-java-developers/deploy/deploy.sh" ssh-ed25519 AAAA... github-deploy-golang
+
+**On the VPS,** create the folder for it, then open the file and paste that line:
+
+```bash
+sudo install -d -m 700 -o deploy-golang -g deploy-golang /home/deploy-golang/.ssh
+```
+
+```bash
+sudo nano /home/deploy-golang/.ssh/authorized_keys
+```
+
+```bash
+sudo chown deploy-golang:deploy-golang /home/deploy-golang/.ssh/authorized_keys && sudo chmod 600 /home/deploy-golang/.ssh/authorized_keys
 ```
 
 `restrict` turns off terminals and forwarding. `command` means that this key always runs the release script, whatever is asked for. The script accepts nothing but the SHA of a commit on `main`.
 
-Check it. This must answer `Expected a full 40-character commit SHA`, and not open a shell:
+Check it from your own computer. This must answer `Expected a full 40-character commit SHA`, and not open a shell:
 
 ```bash
-ssh -i ./deploy_key deploy-golang@golang-for-java-developers.imans.dev
+ssh -o IdentitiesOnly=yes -i ~/deploy_key deploy-golang@golang-for-java-developers.imans.dev
 ```
 
 ### 6. Configure GitHub
@@ -105,7 +119,7 @@ Do these in this order:
 
    | Secret | Value |
    |---|---|
-   | `DEPLOY_SSH_KEY` | Contents of `deploy_key` |
+   | `DEPLOY_SSH_KEY` | Contents of `~/deploy_key` |
    | `DEPLOY_HOST` | `golang-for-java-developers.imans.dev` |
    | `DEPLOY_USER` | `deploy-golang` |
    | `DEPLOY_KNOWN_HOSTS` | Output of `ssh-keyscan -t ed25519 golang-for-java-developers.imans.dev` |
