@@ -44,6 +44,8 @@ What Spring does with annotations is ordinary code here:
 
 The redirect uses status `302`, `http.StatusFound`. Browsers remember a `301`, and then later visits wouldn't reach the app or be counted.
 
+A `GET` pattern also matches `HEAD` requests, which ask only for the headers. So `curl -I` with a short URL counts as a visit too.
+
 Finally, connect the parts:
 
 ```go file=main.go

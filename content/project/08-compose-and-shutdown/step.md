@@ -40,6 +40,8 @@ The first part compiles the app. The second one starts from `scratch`, an empty 
 
 `go.mod` and `go.sum` are copied first, so Docker downloads the dependencies again only when they change.
 
+The Go version in the first line must not be older than the one in your `go.mod`. If `go.mod` says `go 1.28.0`, for example, write `golang:1.28-alpine`. Otherwise the build stops with `go.mod requires go >= 1.28.0`.
+
 ### Compose
 
 ```yaml file=compose.yaml
@@ -59,7 +61,9 @@ docker rm --force links-db
 docker compose up --build
 ```
 
-If port 8080 is in use, start it with `PORT=8090 docker compose up --build`.
+If port 8080 is in use, start it with `PORT=8095 docker compose up --build`.
+
+If the build says that `go.mod` requires a newer Go, although the first two numbers are the same, your copy of the image is old. `docker compose build --pull` gets the current one.
 
 Shorten a URL and follow it. Then press Ctrl+C and look at the last lines: the app says `stopping` and ends with code 0. Start it again, and your links are still there.
 

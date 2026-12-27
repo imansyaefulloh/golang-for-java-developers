@@ -46,13 +46,13 @@ New are also:
 - **`MaxBytesReader`** stops reading after 8 KB. Without it, one request could fill the memory.
 - **`errors.AsType`** finds that error among others, so the app can answer `413` instead of `400`.
 - **`IsCode`** avoids a query for texts that can't be a code.
-- **The pattern `/`** catches all other requests, so they also get an answer in the same format.
+- **The pattern `/`** catches all other requests, so they also get an answer in the same format. This has a price: `DELETE /api/links` now gets `404`. Without this pattern, Go would answer `405`, because the path exists and only the method is wrong.
 
 The statuses differ on purpose. `400` means that the app can't read the request, and `422` that it can, but refuses the URL.
 
 ## Try it
 
-1. Run both programs here. Then add a URL with a space in the host, such as `https://go .dev`, to both lists.
+1. Run both programs here. Then add a URL with a space in the host, such as `https://go .dev`, to both lists. Both programs refuse it. With a space in the path, such as `https://go.dev/a b`, they differ: `url.Parse` accepts it, and Java's `URI` doesn't.
 2. In your project, start the app as in step 5 and send a bad URL:
 
    ```bash
