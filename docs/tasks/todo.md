@@ -513,10 +513,10 @@ The owner approved `docs/SPEC-url-shortener.md` on 2026-12-27.
 **Verify:** `TEST_DATABASE_URL=… go test -race ./internal/postgres`
 **Depends on:** T68 · **Size:** S · **Files:** `projects/url-shortener/internal/postgres/`, `go.mod`
 
-### [ ] T71: Start, clean shutdown, Docker Compose and CI
-- [ ] `docker compose up` starts the app and its database, and a link still redirects after a restart of both.
-- [ ] `docker compose stop` ends the app within 10 seconds, and a running request is finished.
-- [ ] CI runs all tests with a database, and tries the whole app.
+### [x] T71: Start, clean shutdown, Docker Compose and CI
+- [x] `docker compose up` starts the app and its database, and a link still redirects after a restart of both.
+- [x] `docker compose stop` ends the app within 10 seconds, and a running request is finished.
+- [x] CI runs all tests with a database, and tries the whole app.
 
 **Verify:** `projects/url-shortener/check.sh`
 **Depends on:** T69, T70 · **Size:** M · **Files:** `projects/url-shortener/main.go`, `Dockerfile`, `compose.yaml`, `README.md`, `check.sh`, `.github/workflows/ci.yml`
