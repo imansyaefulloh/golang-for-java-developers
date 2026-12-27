@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { languageNames, type Language } from "@/features/lesson/lessonTypes";
 import { OutputPanel } from "@/features/runner/OutputPanel";
 import { isActive, type RunState } from "@/features/runner/useRun";
+import { cn } from "@/lib/utils";
 import { CodeEditor } from "./CodeEditor";
 import { FileTabs } from "./FileTabs";
 import { ResetButton } from "./ResetButton";
@@ -13,13 +14,14 @@ import type { SavedCode } from "./useSavedCode";
 type Props = {
   language: Language;
   code: SavedCode;
+  className?: string;
   run: RunState;
   /** Missing while runs are switched off. */
   onRun: (() => void) | undefined;
 };
 
 /** One language of a lesson: its files and their editor. */
-export function CodePanel({ language, code, run, onRun }: Props) {
+export function CodePanel({ language, code, run, onRun, className }: Props) {
   const { files, isEdited, edit, reset } = code;
   const [path, setPath] = useState(files[0]?.path ?? "");
   const help = useId();
@@ -29,7 +31,7 @@ export function CodePanel({ language, code, run, onRun }: Props) {
     <section
       aria-label={name}
       style={{ "--language": `var(--${language})` }}
-      className="flex min-h-0 min-w-0 flex-col border-t-3 border-t-(--language) bg-card lg:not-last:border-r"
+      className={cn("flex min-h-0 min-w-0 flex-col border-t-3 border-t-(--language) bg-card lg:not-last:border-r", className)}
     >
       <div className="flex min-h-11 items-center gap-2 px-3 py-1.5">
         <h2 className="flex-1 font-semibold text-(--language)">{name}</h2>
@@ -47,7 +49,7 @@ export function CodePanel({ language, code, run, onRun }: Props) {
           <FileTabs paths={files.map((f) => f.path)} />
         </div>
         {file && (
-          <Tabs.Content value={path} tabIndex={-1} className="min-h-0 flex-1 outline-none">
+          <Tabs.Content value={path} tabIndex={-1} className="min-h-0 flex-1 outline-none max-lg:min-h-48">
             <CodeEditor
               key={path}
               language={language}
@@ -60,7 +62,7 @@ export function CodePanel({ language, code, run, onRun }: Props) {
           </Tabs.Content>
         )}
       </Tabs.Root>
-      <div className="h-1/3 min-h-0 shrink-0">
+      <div className="shrink-0 max-lg:min-h-32 lg:h-1/3 lg:min-h-0">
         <OutputPanel state={run} />
       </div>
       <p id={help} className="sr-only">
