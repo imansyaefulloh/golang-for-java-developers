@@ -1,0 +1,6 @@
+Distance: 12.5 km
+Time: 2.75 h
+Speed: 4.5 km/h
+Full kilometers: 12
+Breaks: 0
+Note: ""

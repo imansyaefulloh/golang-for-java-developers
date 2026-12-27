@@ -1,0 +1,56 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+import type { Plugin } from "vite";
+import { parseLessons } from "./src/features/lesson/lessonFiles.ts";
+
+const LIST = "virtual:lessons";
+const LESSON = "virtual:lesson/";
+
+/** Reads all files of all lessons. Hidden files, such as an editor's, are left out. */
+function readFiles(folder: string): Map<string, string> {
+  const files = readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && !entry.name.startsWith("."));
+  return new Map(
+    files.map((entry) => {
+      const path = join(entry.parentPath, entry.name);
+      return [relative(folder, path).split(sep).join("/"), readFileSync(path, "utf8")];
+    }),
+  );
+}
+
+/**
+ * Puts the lessons into the site. "virtual:lessons" lists them, and each has a
+ * part of its own with its text and code, which loads when the lesson is opened.
+ */
+export function lessonsPlugin(folder: string): Plugin {
+  return {
+    name: "lessons",
+    buildStart() {
+      parseLessons(readFiles(folder)); // A mistake stops the build, even if nothing uses the lesson.
+    },
+    resolveId: (id) => (id === LIST || id.startsWith(LESSON) ? `\0${id}` : undefined),
+    load(id) {
+      if (id !== `\0${LIST}` && !id.startsWith(`\0${LESSON}`)) return;
+      const lessons = parseLessons(readFiles(folder));
+      if (id === `\0${LIST}`) {
+        const entries = lessons.map(({ number, slug, title, section, summary }) => {
+          const info = JSON.stringify({ number, slug, title, section, summary });
+          return `{ ...${info}, load: () => import(${JSON.stringify(LESSON + slug)}) }`;
+        });
+        return `export const lessons = [${entries.join(",\n")}];`;
+      }
+      const lesson = lessons.find(({ slug }) => id === `\0${LESSON}${slug}`);
+      if (!lesson) return;
+      return `export const mode = ${JSON.stringify(lesson.mode)};\nexport const explanation = ${JSON.stringify(lesson.explanation)};\nexport const code = ${JSON.stringify(lesson.code)};`;
+    },
+    configureServer(server) {
+      server.watcher.add(folder);
+      server.watcher.on("all", (_, path) => {
+        if (relative(folder, path).startsWith("..")) return;
+        for (const module of server.moduleGraph.idToModuleMap.values()) {
+          if (module.id?.startsWith("\0virtual:lesson")) server.moduleGraph.invalidateModule(module);
+        }
+        server.ws.send({ type: "full-reload" });
+      });
+    },
+  };
+}

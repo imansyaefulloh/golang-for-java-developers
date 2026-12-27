@@ -1,0 +1,11 @@
+# The web app for development. Compose mounts the source code and the lessons, so
+# changes appear at once. Changed packages or settings need a new build.
+FROM node:26-alpine
+WORKDIR /app/web
+RUN chown node:node /app/web
+USER node
+COPY --chown=node:node web/package.json web/package-lock.json ./
+RUN npm ci --no-fund --no-audit
+COPY --chown=node:node web .
+EXPOSE 5173
+CMD ["npx", "vite", "--host", "0.0.0.0", "--port", "5173", "--strictPort"]

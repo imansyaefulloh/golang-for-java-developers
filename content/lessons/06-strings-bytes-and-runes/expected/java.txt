@@ -1,0 +1,7 @@
+Bytes: 10
+Characters: 6
+Capitals: CAFÉ 🍰
+é needs 2 bytes
+🍰 needs 4 bytes
+First word: Café
+A café? true

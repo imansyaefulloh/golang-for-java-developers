@@ -1,0 +1,77 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { describe, expect, it, vi } from "vitest";
+import { App } from "@/App";
+import { allLessons } from "@/features/lesson/lessons";
+import { reloadProgress } from "@/features/progress/useProgress";
+
+function open(path: string) {
+  reloadProgress();
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+const save = (progress: unknown) => localStorage.setItem("gfj:progress", JSON.stringify(progress));
+
+describe("the home page", () => {
+  it("lists all lessons by section", () => {
+    open("/");
+    const basics = within(screen.getByRole("region", { name: "Basics" }));
+    expect(basics.getByRole("link", { name: /Hello, Go/ })).toHaveAttribute("href", "/lessons/hello-go");
+    expect(screen.getAllByRole("listitem")).toHaveLength(allLessons.length);
+    expect(screen.queryByText("Done")).not.toBeInTheDocument();
+  });
+
+  it("offers to start, and later to continue", async () => {
+    const { unmount } = open("/");
+    await userEvent.click(screen.getByRole("link", { name: "Start with lesson 1" }));
+    expect(await screen.findByRole("heading", { level: 1, name: /Hello, Go/ })).toHaveFocus();
+    unmount();
+    open("/");
+    expect(screen.getByRole("link", { name: "Continue with lesson 1" })).toHaveAttribute("href", "/lessons/hello-go");
+  });
+
+  it.each([{ last: "gone", done: ["gone", 5] }, { last: 3, done: "x" }, null, [1], "text"])("ignores damaged progress: %j", (progress) => {
+    save(progress);
+    open("/");
+    expect(screen.getByRole("link", { name: "Start with lesson 1" })).toBeVisible();
+    expect(screen.getByText(`0 of ${allLessons.length} done`)).toBeVisible();
+  });
+
+  it("follows progress in other tabs", () => {
+    open("/");
+    save({ done: ["hello-go"], last: "hello-go" });
+    act(() => void window.dispatchEvent(new StorageEvent("storage", { key: "gfj:progress" })));
+    expect(screen.getByText(`1 of ${allLessons.length} done`)).toBeVisible();
+  });
+});
+
+describe("marking a lesson as done", () => {
+  it("can be undone, and shows in the lesson menu", async () => {
+    open("/lessons/hello-go");
+    await userEvent.click(await screen.findByRole("button", { name: "Mark as done" }));
+    await userEvent.click(screen.getByRole("button", { name: "Lessons" }));
+    const current = within(screen.getByRole("navigation", { name: "All lessons" })).getByRole("link", { name: /Hello, Go/ });
+    expect(current).toHaveTextContent("Done");
+    expect(current).toHaveAttribute("aria-current", "page");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.getByRole("button", { name: "Mark as done" })).toBeVisible();
+  });
+
+  it("works while localStorage is blocked", async () => {
+    const refuse = () => {
+      throw new DOMException("no", "SecurityError");
+    };
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(refuse);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(refuse);
+    open("/lessons/hello-go");
+    await userEvent.click(await screen.findByRole("button", { name: "Mark as done" }));
+    expect(screen.getByRole("button", { name: "Done" })).toBeVisible();
+    vi.restoreAllMocks();
+  });
+});

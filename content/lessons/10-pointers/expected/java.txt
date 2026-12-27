@@ -1,0 +1,5 @@
+After raising: 90
+Second name: 95
+Both: 95 20
+In stock: 4
+No gift yet: true

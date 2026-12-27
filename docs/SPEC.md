@@ -108,6 +108,7 @@ slug: goroutines-and-channels
 section: concurrency
 summary: Start concurrent tasks and collect their results.
 output: varies        # fixed (default) or varies, when the order can change
+mode: run             # run (default) or test, which runs tests instead of a program
 ---
 ```
 
@@ -178,6 +179,10 @@ The commands are fixed, and visitors can't influence them:
 |---|---|---|
 | Java | `javac -d <out> <files>` | `java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xmx256m -cp <out> Main` |
 | Go | `go build -o <out> .` | `<out>` |
+| Java tests | `javac -cp <junit> -d <out> <files>` | `java <the same options> -jar <junit> execute --class-path <out> --scan-class-path` |
+| Go tests | `go test -c -vet=off -o <out> .` | `<out> -test.v` |
+
+JUnit is in the image, because nothing can be downloaded during a run.
 
 ### Run API
 
@@ -190,6 +195,8 @@ The commands are fixed, and visitors can't influence them:
 }
 ```
 
+With `"mode": "test"`, the server runs the tests in the files instead of a program. It then needs a test file, `*_test.go` or `*Test.java`, instead of the main file. A failing test ends as `runtime_error`, and the test report is the output.
+
 The answer is a stream with one JSON object per line (`application/x-ndjson`), so the page can show whether the run is in line or running:
 
 ```json
@@ -200,7 +207,7 @@ The answer is a stream with one JSON object per line (`application/x-ndjson`), s
 
 The last line is always `result`, or `unavailable` when no runner took the job in time or the runner was lost. A finished run is a `result` even when the visitor's program fails. The program's output comes all at once, at the end.
 
-`status` is `success`, `compile_error`, `runtime_error`, `timeout` or `memory_limit`. `exitCode` is `null` when the program was stopped.
+`status` is `success`, `compile_error`, `runtime_error`, `timeout` or `memory_limit`. `exitCode` is `null` when the program was stopped. A program that prints too much ends as `runtime_error` with `truncated: true`.
 
 Requests that never get in line are refused with a normal HTTP error:
 
@@ -211,11 +218,11 @@ Requests that never get in line are refused with a normal HTTP error:
 | `429` | Visitor limit reached. `Retry-After` says when to try again |
 | `503` | Line full, or runs are switched off |
 
-Errors use `application/problem+json`. `GET /api/health` reports the state of the api and the number of ready runners.
+Errors use `application/problem+json`. `GET /api/health` reports whether runs are on or off, and the number of ready runners.
 
 **Input rules:** 1 to 8 files and 64 KB in total. Paths are unique and at most one folder deep. Folder names use lowercase letters and digits. Files end in `.java` or `.go`, matching the language. The runner creates `go.mod` itself.
 
-If the visitor closes the page, a waiting job is dropped.
+If the visitor closes the page, a waiting job is dropped and a running one is stopped.
 
 ### Limits
 
@@ -226,7 +233,7 @@ Starting values, all configurable. They must be confirmed on the VPS before laun
 | Runs at the same time | 1 |
 | Line | 10 waiting, 20 seconds at most |
 | Time per run, including compilation | 15 seconds |
-| Memory per run | 512 MB, no swap, including temporary files |
+| Memory per run | 400 MB for the program and its files. The container has 512 MB and no swap |
 | CPU per run | 1 vCPU |
 | Processes and threads | 128 |
 | Output | 64 KB, then the program is stopped |
@@ -243,7 +250,7 @@ One visitor means one IPv4 address or one IPv6 /64 network.
 - Ordinary user, read-only system, no capabilities, `no-new-privileges`, and a restricted system call list.
 - Files exist only in memory. Each job gets a new container.
 - No host folders, Docker socket or secrets are reachable from visitors' code.
-- An off switch stops all runs. The site then shows lessons without Run buttons and explains why.
+- An off switch (`API_RUNS=off`) stops all runs. The site then shows lessons without Run buttons and explains why.
 
 ### Speed
 
@@ -265,7 +272,7 @@ No accounts, cookies or trackers. Submitted code is never logged or stored after
 | | Development | Production |
 |---|---|---|
 | Frontend | Vite dev server with live reload | Static build in the web container |
-| Runner | gVisor if installed, otherwise Docker's default | gVisor required |
+| Runner | gVisor, or Docker's default if `RUNNER_RUNTIME=runc` is set | gVisor required |
 | Images | Built locally | Built by GitHub Actions, tagged with the commit SHA, and pulled from GitHub Container Registry |
 | Open ports | `127.0.0.1` only | web only, on `127.0.0.1:3300` |
 
@@ -308,7 +315,7 @@ Exact versions are pinned in lockfiles and image tags. If two tools conflict, us
 
 ## Commands
 
-These are the commands the project will provide. None exist yet.
+Run them from the folder named in each comment.
 
 ```bash
 # Everything, development (from the project root)
@@ -445,23 +452,23 @@ New behavior starts with a failing test. There is no overall coverage target, bu
 
 ### M1: First five lessons
 
-- [ ] One command starts the whole site locally.
-- [ ] All five lessons show the explanation, both programs and both outputs on one page at 1,440 px.
-- [ ] Both programs can be edited, run and reset in all five lessons.
-- [ ] Compile errors, crashes, timeouts and memory limits each show a clear message.
-- [ ] The lesson check passes for all ten programs.
-- [ ] All sandbox attacks are contained locally, and the next run after each attack works.
-- [ ] The owner has studied all five lessons and approved the format.
+- [x] One command starts the whole site locally.
+- [x] All five lessons show the explanation, both programs and both outputs on one page at 1,440 px.
+- [x] Both programs can be edited, run and reset in all five lessons.
+- [x] Compile errors, crashes, timeouts and memory limits each show a clear message.
+- [x] The lesson check passes for all ten programs.
+- [x] All sandbox attacks are contained locally, and the next run after each attack works.
+- [x] The owner has studied all five lessons and approved the format.
 
 ### M2: Launch
 
 - [ ] All 28 lessons are published and pass the lesson check.
-- [ ] All sandbox attacks are contained on the VPS, and no other container there restarts.
+- [x] All sandbox attacks are contained on the VPS, and no other container there restarts.
 - [ ] With an empty line, 95% of runs of unedited lesson code finish within 6 seconds on the VPS.
 - [ ] With 10 visitors running code at once, every request gets a result or a clear "busy" message, and the VPS's other sites keep responding.
 - [ ] The 21st run within 5 minutes from one address gets `429`.
 - [ ] Explanations and code stay readable while the api is stopped.
-- [ ] Automatic accessibility checks find no WCAG 2.2 AA violations, and every feature works with the keyboard.
+- [x] Automatic accessibility checks find no WCAG 2.2 AA violations, and every feature works with the keyboard.
 - [ ] The site is available over HTTPS at `golang-for-java-developers.imans.dev`.
 - [ ] Merging `dev` into `main` releases the new version without manual steps on the VPS.
 - [ ] Going back to the previous version has been tried once.

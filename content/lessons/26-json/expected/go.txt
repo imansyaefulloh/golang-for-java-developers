@@ -1,0 +1,3 @@
+tea costs 4
+rice costs 7
+{"customer":"Rani","total":11}

@@ -1,0 +1,10 @@
+Unlock the kitchen
+Clean the north window
+Lock the kitchen
+Unlock the cellar
+Nothing to clean
+Lock the cellar
+Unlock the attic
+Lock the attic
+Error: the job crashed: a bat
+Done for today

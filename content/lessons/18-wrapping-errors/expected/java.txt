@@ -1,0 +1,5 @@
+soup is ready
+Error: cook bread: bad amount of flour: lots
+  Fix flour
+Error: cook pizza: unknown recipe
+  Try another book

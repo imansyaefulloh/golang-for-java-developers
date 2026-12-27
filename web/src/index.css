@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+/* public/theme.js and features/theme/useTheme.ts set the attribute. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --background: #f3f6f8;
+  --foreground: #16222c;
+  --card: #ffffff;
+  --card-foreground: #16222c;
+  --popover: #ffffff;
+  --popover-foreground: #16222c;
+  --primary: #046680;
+  --primary-foreground: #ffffff;
+  --secondary: #e3eaef;
+  --secondary-foreground: #16222c;
+  --muted: #e9eef2;
+  --muted-foreground: #4c5d6b;
+  --accent: #e3eaef;
+  --accent-foreground: #16222c;
+  --destructive: #b3261e;
+  --border: #d2dce4;
+  --input: #b4c2cd;
+  --ring: #0a7ea0;
+  --radius: 0.5rem;
+  /* Each language has a color, wherever it appears. */
+  --java: #a34a0a;
+  --go: #046680;
+  --editor: #fbfcfd;
+  --editor-active: #eef3f6;
+  --editor-selection: #c5e1ea;
+  --code-keyword: #8a2f8f;
+  --code-string: #1c6b34;
+  --code-number: #9b3d0b;
+  --code-comment: #586875;
+  --code-type: #0b5d9c;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0e161c;
+  --foreground: #dde6ec;
+  --card: #141f27;
+  --card-foreground: #dde6ec;
+  --popover: #1a2731;
+  --popover-foreground: #dde6ec;
+  --primary: #62cbe4;
+  --primary-foreground: #0b181f;
+  --secondary: #22313c;
+  --secondary-foreground: #dde6ec;
+  --muted: #22313c;
+  --muted-foreground: #a3b4c0;
+  --accent: #22313c;
+  --accent-foreground: #dde6ec;
+  --destructive: #ff9d92;
+  --border: #293a46;
+  --input: #46596a;
+  --ring: #62cbe4;
+  --java: #f2a765;
+  --go: #62cbe4;
+  --editor: #111b22;
+  --editor-active: #1a2832;
+  --editor-selection: #264c5c;
+  --code-keyword: #d8a1e0;
+  --code-string: #95d3a2;
+  --code-number: #f0b283;
+  --code-comment: #93a5b2;
+  --code-type: #8cc4f2;
+}
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-editor: var(--editor);
+  --color-java: var(--java);
+  --color-go: var(--go);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  * { scrollbar-width: thin; scrollbar-color: var(--input) transparent; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+}
+
+@layer components {
+  .lesson-text { font-size: 0.9375rem; line-height: 1.6; }
+  .lesson-text h2 { margin: 1.75rem 0 0.5rem; font-size: 1.125rem; font-weight: 650; line-height: 1.3; }
+  .lesson-text > h2:first-child { margin-top: 1.25rem; }
+  .lesson-text > * { max-width: 68ch; }
+  .lesson-text p { margin: 0.7rem 0; }
+  .lesson-text ul, .lesson-text ol { margin: 0.7rem 0; padding-left: 1.25rem; }
+  .lesson-text ul { list-style: disc; }
+  .lesson-text ol { list-style: decimal; }
+  .lesson-text li { margin: 0.45rem 0; }
+  .lesson-text li::marker { color: var(--muted-foreground); }
+  .lesson-text a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+  .lesson-text code { font-family: var(--font-mono); font-size: 0.86em; }
+  .lesson-text :not(pre) > code { border-radius: 4px; background: var(--muted); padding: 0.1em 0.3em; overflow-wrap: anywhere; }
+  pre { tab-size: 4; }
+  .lesson-text pre { margin: 0.8rem 0; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--background); padding: 0.7rem 0.9rem; line-height: 1.5; }
+
+  /* Code, in the editors and in the text. */
+  .tok-keyword { color: var(--code-keyword); }
+  .tok-string, .tok-string2 { color: var(--code-string); }
+  .tok-number, .tok-bool, .tok-atom { color: var(--code-number); }
+  .tok-comment { color: var(--code-comment); font-style: italic; }
+  .tok-typeName, .tok-className, .tok-meta { color: var(--code-type); }
+}

@@ -2,12 +2,64 @@
 
 A website that teaches Go to people who already know Java. Each lesson explains one topic and solves the same task in both languages, side by side. You can edit and run both versions in the browser and compare their output.
 
-**Status:** in development. Nothing runs yet.
+**Status:** all 28 lessons are written. The site is at <https://golang-for-java-developers.imans.dev>, and it also runs on your own computer.
+
+## Run it on your computer
+
+You need Docker with Compose, and [gVisor](https://gvisor.dev/docs/user_guide/install/) added to Docker as `runsc`. Without gVisor, set `RUNNER_RUNTIME=runc` in `.env`. Do that only on your own computer, for code that you trust.
+
+```bash
+cp .env.example .env
+docker compose -f compose.yaml -f compose.dev.yaml up --build --wait
+```
+
+Then open <http://127.0.0.1:3300>. Changes in `web/src` and `content/lessons` appear at once. After changing the server, packages or settings, repeat the second command. The first build takes a few minutes.
+
+If a port is taken, set `WEB_PORT` or `API_PORT` in `.env`. To stop everything:
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml down
+```
+
+### Lessons
+
+Each folder in `content/lessons` is one lesson, with its text, both programs and their expected output. The [lesson guide](docs/lesson-guide.md) explains how to write one. This compiles and runs all of them:
+
+```bash
+cd server && go run ./cmd/lessoncheck ../content/lessons
+```
+
+## Tests
+
+The web app's tests need Node.js 24 or newer:
+
+```bash
+cd web && npm ci && npm run lint && npm run typecheck && npm test -- --run
+```
+
+The end-to-end tests use the running site in a real browser, and check its accessibility. `E2E_BASE_URL` points them at another address than <http://127.0.0.1:3300>:
+
+```bash
+cd web && npx playwright install chromium && npm run e2e
+```
+
+The server's tests need Go 1.27 and a JDK 21:
+
+```bash
+cd server && go test -race ./...
+```
+
+`tests/smoke.sh` sends real programs to the running api on port 3301, and needs `jq`. This attacks the sandbox in containers of its own, in about two minutes. [Decision 001](docs/decisions/001-sandbox.md) explains the protection and the risks that remain:
+
+```bash
+tests/sandbox/check.sh
+```
 
 ## Documentation
 
 - [Intent](docs/intent/golang-for-java-developers.md): why this project exists
 - [Spec](docs/SPEC.md): what is being built, and the rules it follows
+- [Deployment](docs/deployment.md): how the site gets onto the server, and what to do there
 - [Plan](docs/tasks/plan.md) and [tasks](docs/tasks/todo.md): the order of the work, and what is done
 
 ## Branches
