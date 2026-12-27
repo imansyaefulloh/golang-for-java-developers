@@ -1,0 +1,14 @@
+# The attacks run against a second copy of the api and the runners, with a network
+# and port of their own, next to whatever else runs on this computer. The settings
+# are those of production: without gVisor, nothing runs.
+name: gfj-attack
+
+services:
+  api:
+    image: gfj-api:attack
+    build: {context: ., dockerfile: deploy/api/Dockerfile}
+    ports: ["127.0.0.1:3399:8080"]
+
+  runner:
+    image: gfj-runner:attack
+    build: {context: ., dockerfile: deploy/runner/Dockerfile}

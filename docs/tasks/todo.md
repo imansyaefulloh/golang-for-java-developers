@@ -95,14 +95,14 @@ Stop programs that use too much time, memory, output or too many processes.
 **Verify:** `cd server && go test -race ./internal/runner/ && ../tests/smoke.sh limits`
 **Depends on:** T8 · **Size:** M · **Files:** `server/internal/runner/limits.go`, `limits_test.go`, `execute.go`, `tests/smoke.sh`, `tests/programs/`
 
-### [ ] T10: Attack the sandbox
+### [x] T10: Attack the sandbox
 Write the attack tests, and make them easy to run on the VPS as well.
-- [ ] Attacks on the internet, the host, other containers, the api, host files, the supervisor and the Docker socket all fail.
-- [ ] Floods of memory, processes, files and output are stopped by their limits, and the next run works.
-- [ ] With the separation from T8 removed on purpose, the test reports a failure.
+- [x] Attacks on the internet, the host, other containers, the api, host files, the supervisor and the Docker socket all fail.
+- [x] Floods of memory, processes, files and output are stopped by their limits, and the next run works.
+- [x] With the separation from T8 removed on purpose, the test reports a failure.
 
 **Verify:** `./tests/sandbox/check.sh` passes locally with gVisor.
-**Depends on:** T9 · **Size:** M · **Files:** `tests/sandbox/sandbox_test.go`, `check.sh`, `compose.yaml`, `docs/decisions/001-sandbox.md`
+**Depends on:** T9 · **Size:** M · **Files:** `tests/sandbox/sandbox_test.go`, `attacks/probe.go`, `check.sh`, `compose.yaml`, `docs/decisions/001-sandbox.md`
 
 ### [ ] T11: Limit each visitor
 Count runs per IPv4 address or IPv6 /64 network.

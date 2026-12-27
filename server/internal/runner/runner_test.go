@@ -2,6 +2,7 @@ package runner
 
 import (
 	"context"
+	"errors"
 	"net/http/httptest"
 	"os"
 	"os/exec"
@@ -184,11 +185,17 @@ func TestRunDoesOneJobAndStays(t *testing.T) {
 	server := httptest.NewServer(jobs.Runners())
 	t.Cleanup(server.Close)
 
+	memory := t.TempDir()
+	locked := filepath.Join(memory, "locked")
+	if err := errors.Join(os.Mkdir(locked, 0o755), os.WriteFile(filepath.Join(locked, "file"), nil, 0o644), os.Chmod(locked, 0)); err != nil {
+		t.Fatal(err)
+	}
+
 	const life = 3 * time.Second
 	start := time.Now()
 	done := make(chan error, 1)
 	go func() {
-		done <- Run(t.Context(), Config{API: server.URL, Secret: "secret", Workspace: space, ShortestLife: life})
+		done <- Run(t.Context(), Config{API: server.URL, Secret: "secret", Workspace: space, InMemory: []string{memory}, ShortestLife: life})
 	}()
 	result, err := jobs.Submit(t.Context(), golang("main.go", "package main\n\nfunc main() { println(\"hi\") }"), func(queue.Progress) {})
 	if err != nil || result.Status != job.Success || result.Stderr != "hi\n" {
@@ -200,8 +207,10 @@ func TestRunDoesOneJobAndStays(t *testing.T) {
 	if lived := time.Since(start); lived < life {
 		t.Errorf("the runner lived %s, want at least %s", lived, life)
 	}
-	if left, _ := os.ReadDir(space.Folder); len(left) != 0 {
-		t.Errorf("the runner left files behind: %v", left)
+	for _, folder := range []string{space.Folder, memory} {
+		if left, _ := os.ReadDir(folder); len(left) != 0 {
+			t.Errorf("the runner left files behind: %v", left)
+		}
 	}
 }
 

@@ -168,10 +168,14 @@ func (w Workspace) command(ctx context.Context, folder string, args []string) (j
 	if w.Separate {
 		// This is the code of the helper. It passes on the program's own.
 		var end outcome
-		if err := json.NewDecoder(read).Decode(&end); err != nil {
+		err := json.NewDecoder(read).Decode(&end)
+		switch {
+		case err == nil:
+			code = end.Code
+		case code >= 0:
 			return job.Result{}, fmt.Errorf("the helper failed with code %d: %s", code, result.Stderr)
+		default: // The program killed its helper, and so itself.
 		}
-		code = end.Code
 	}
 	result.Status = job.Success
 	if code >= 0 {
