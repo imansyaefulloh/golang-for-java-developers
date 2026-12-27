@@ -1,0 +1,12 @@
+package com.example.shortener;
+
+import java.util.Optional;
+
+interface LinkStore {
+    /** Returns nothing if the code is already taken. */
+    Optional<Link> add(String code, String url);
+
+    Optional<Link> get(String code);
+
+    Optional<Link> visit(String code);
+}

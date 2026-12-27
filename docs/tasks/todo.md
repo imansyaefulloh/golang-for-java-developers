@@ -521,9 +521,9 @@ The owner approved `docs/SPEC-url-shortener.md` on 2026-12-27.
 **Verify:** `projects/url-shortener/check.sh`
 **Depends on:** T69, T70 · **Size:** M · **Files:** `projects/url-shortener/main.go`, `Dockerfile`, `compose.yaml`, `README.md`, `check.sh`, `.github/workflows/ci.yml`
 
-### [ ] T72: Spring code for comparison
-- [ ] A small Spring Boot project with Java 21 contains every piece that the steps show.
-- [ ] CI compiles it and runs its tests.
+### [x] T72: Spring code for comparison
+- [x] A small Spring Boot project with Java 21 contains every piece that the steps show.
+- [x] CI compiles it and runs its tests.
 
 **Verify:** its Maven build
 **Depends on:** T69 · **Size:** M · **Files:** `projects/url-shortener-spring/`, `.github/workflows/ci.yml`
