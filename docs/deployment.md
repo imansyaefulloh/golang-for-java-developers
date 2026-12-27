@@ -112,20 +112,20 @@ ssh -o IdentitiesOnly=yes -i ~/deploy_key deploy-golang@golang-for-java-develope
 
 ### 6. Configure GitHub
 
-Do these in this order:
+Run this on your own computer, in the project folder. It needs the `gh` command, logged in as the repository's owner:
 
-1. **Settings > Environments:** create `production`, and allow deployments only from `main`.
-2. In that environment, add four secrets:
+```bash
+deploy/setup-github.sh
+```
 
-   | Secret | Value |
-   |---|---|
-   | `DEPLOY_SSH_KEY` | Contents of `~/deploy_key` |
-   | `DEPLOY_HOST` | `golang-for-java-developers.imans.dev` |
-   | `DEPLOY_USER` | `deploy-golang` |
-   | `DEPLOY_KNOWN_HOSTS` | Output of `ssh-keyscan -t ed25519 golang-for-java-developers.imans.dev` |
+It checks the server and the key first, and then:
 
-   Before you trust the last one, compare it with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the VPS. Then delete the two key files from your computer.
-3. **Settings > Rules:** protect `main`. Require a pull request, and these checks: `web`, `server`, `compose`, `sandbox`, `e2e (1)`, `e2e (2)`, `e2e (3)`.
+1. creates the environment `production`, which only `main` may use
+2. saves the server's access in it: the key, address, user and identity
+3. protects `main`, so it needs a pull request and green checks
+4. sets the variable `DEPLOY_ENABLED` to `true`, so merging into `main` releases the site. To switch releases off, set it to `false`
+
+If the server is ever reinstalled, its identity changes. Then put the new fingerprint into the script and run it again. Afterwards, delete the two key files from your computer.
 
 ### 7. Turn on the address
 
@@ -149,8 +149,7 @@ The address now answers over HTTPS with an nginx error, because nothing is relea
 
 ### 8. First release
 
-1. **Settings > Secrets and variables > Actions > Variables:** set `DEPLOY_ENABLED` to `true`. Until then, the Deploy workflow does nothing. Setting it before step 6 would let other branches use the environment.
-2. Merge `dev` into `main`.
+Open a pull request from `dev` to `main`, wait for the checks, and merge it.
 
 The first upload of an image can fail with "denied", right after GitHub has created its package. Run the failed job again until all three are uploaded.
 

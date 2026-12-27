@@ -446,7 +446,7 @@ Check the finished site as a whole.
 **Depends on:** Checkpoint E · **Size:** M · **Files:** `web/e2e/accessibility.spec.ts`, `web/src/App.tsx`, and components with findings
 
 ### [ ] T64: Make the first release [You]
-Set `DEPLOY_ENABLED` to `true`, then merge `dev` into `main`.
+Merge `dev` into `main`. `deploy/setup-github.sh` has switched releases on before (T37).
 - [ ] The site works over HTTPS at `golang-for-java-developers.imans.dev`, without manual steps on the VPS.
 - [ ] Visitors get separate limits, so the address arrives correctly through both nginx servers.
 
