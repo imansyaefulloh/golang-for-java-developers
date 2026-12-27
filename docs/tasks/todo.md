@@ -481,6 +481,8 @@ Turn the spec's 8-step outline into a short spec of its own.
 - [ ] It covers the M3 criteria of the main spec.
 - [ ] The owner has approved it.
 
+A draft for the owner is in `docs/SPEC-url-shortener.md` since 2026-12-27. It ends with three questions.
+
 **Verify:** the owner's approval.
 **Depends on:** Checkpoint F · **Size:** S · **Files:** `docs/SPEC-url-shortener.md`
 
