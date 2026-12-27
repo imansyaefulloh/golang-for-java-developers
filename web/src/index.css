@@ -24,6 +24,9 @@
   /* Each language has a color, wherever it appears. */
   --java: #a34a0a;
   --go: #046680;
+  --editor: #fbfcfd;
+  --editor-active: #eef3f6;
+  --editor-selection: #c5e1ea;
   --code-keyword: #8a2f8f;
   --code-string: #1c6b34;
   --code-number: #9b3d0b;
@@ -52,6 +55,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-editor: var(--editor);
   --color-java: var(--java);
   --color-go: var(--go);
   --radius-sm: calc(var(--radius) - 4px);
