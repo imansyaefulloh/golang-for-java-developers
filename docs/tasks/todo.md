@@ -8,11 +8,11 @@ Order, decisions and risks: [plan.md](plan.md). Requirements: [SPEC.md](../SPEC.
 
 ## Phase 1: First run
 
-### [ ] T1: Set up the repository [You: GitHub]
+### [x] T1: Set up the repository [You: GitHub]
 Initialize Git with the branches `main` and `dev`, and connect it to a public GitHub repository.
 - [x] The first commit on `main` contains the docs, `README.md` and `.gitignore`. `dev` starts from it.
 - [x] `.env`, build output and dependency folders are ignored.
-- [ ] Both branches are on GitHub, in a public repository.
+- [x] Both branches are on GitHub, in a public repository.
 
 **Verify:** `git status --short` prints nothing, `git check-ignore .env web/node_modules web/dist` lists all three, and `git ls-remote --heads origin` shows both branches.
 **Depends on:** none · **Size:** S · **Files:** `.gitignore`, `README.md`
