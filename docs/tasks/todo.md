@@ -44,11 +44,11 @@ Hold waiting jobs in the api, and hand each one to a runner that asks for work.
 **Verify:** `cd server && go test -race ./internal/queue/`
 **Depends on:** T2 · **Size:** M · **Files:** `server/internal/queue/queue.go`, `runners.go`, `client.go`, `queue_test.go`
 
-### [ ] T5: Run one job in the supervisor
+### [x] T5: Run one job in the supervisor
 Write the program that takes one job, compiles and runs it, reports the result and exits.
-- [ ] Working code, a compile error and a crash end as `success`, `compile_error` and `runtime_error` for both languages, with the right output and exit code.
-- [ ] The supervisor creates `go.mod` for Go jobs.
-- [ ] It exits after one job, and stays at least 10 seconds in total.
+- [x] Working code, a compile error and a crash end as `success`, `compile_error` and `runtime_error` for both languages, with the right output and exit code.
+- [x] The supervisor creates `go.mod` for Go jobs.
+- [x] It exits after one job, and stays at least 10 seconds in total.
 
 **Verify:** `cd server && go test -race ./internal/runner/` (uses the local Go and Java)
 **Depends on:** T3, T4 · **Size:** M · **Files:** `server/cmd/runner/main.go`, `server/internal/runner/runner.go`, `commands.go`, `runner_test.go`

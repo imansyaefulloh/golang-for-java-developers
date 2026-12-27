@@ -93,9 +93,14 @@ func (r *Report) Alive() error { return r.send(message{}) }
 // Finish sends the result and waits until it has arrived.
 func (r *Report) Finish(result job.Result) error {
 	err := r.send(message{Result: &result})
+	r.Close()
+	return err
+}
+
+// Close ends the report. Without a result, the queue counts the job as lost.
+func (r *Report) Close() {
 	r.body.Close()
 	<-r.gone
-	return err
 }
 
 // Gone is closed when nobody listens anymore, so the job should stop.
