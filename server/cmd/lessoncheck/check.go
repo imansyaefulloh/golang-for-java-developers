@@ -16,21 +16,34 @@ import (
 	"github.com/imansyaefulloh/golang-for-java-developers/server/internal/runner"
 )
 
-// variesLine is the line in a lesson's header that allows any order.
-var variesLine = regexp.MustCompile(`(?m)\A---\n(?:.+\n)*?output:\s*varies\b`)
+// These lines in a lesson's header allow any order, or run tests.
+var (
+	variesLine = regexp.MustCompile(`(?m)\A---\n(?:.+\n)*?output:\s*varies\b`)
+	testLine   = regexp.MustCompile(`(?m)\A---\n(?:.+\n)*?mode:\s*test\b`)
+)
+
+// duration is how long tests took, in the reports of both languages.
+var duration = regexp.MustCompile(`\b\d+ ms$|\(\d+\.\d\ds\)$`)
 
 // check compiles and runs both programs of a lesson, and returns what is wrong
 // with them. An error means that the lesson couldn't be checked.
-func check(ctx context.Context, folder, goCache string) ([]string, error) {
+func check(ctx context.Context, folder, cache string) ([]string, error) {
 	text, err := os.ReadFile(filepath.Join(folder, "lesson.md"))
 	if err != nil {
 		return nil, err
 	}
 	varies := variesLine.Match(text)
+	mode, space := job.Program, runner.Workspace{GoCache: filepath.Join(cache, "go")}
+	if testLine.Match(text) {
+		mode = job.Tests
+		if space.JUnit, err = junit(ctx, cache); err != nil {
+			return nil, err
+		}
+	}
 
 	var problems []string
 	for _, language := range []job.Language{job.Java, job.Go} {
-		found, err := checkProgram(ctx, folder, language, varies, goCache)
+		found, err := checkProgram(ctx, folder, job.Job{Language: language, Mode: mode}, varies, space)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", language, err)
 		}
@@ -39,7 +52,8 @@ func check(ctx context.Context, folder, goCache string) ([]string, error) {
 	return problems, nil
 }
 
-func checkProgram(ctx context.Context, folder string, language job.Language, varies bool, goCache string) ([]string, error) {
+func checkProgram(ctx context.Context, folder string, program job.Job, varies bool, space runner.Workspace) ([]string, error) {
+	language := program.Language
 	expected, err := os.ReadFile(filepath.Join(folder, "expected", string(language)+".txt"))
 	if err != nil {
 		return nil, err
@@ -48,7 +62,7 @@ func checkProgram(ctx context.Context, folder string, language job.Language, var
 	if err != nil {
 		return nil, err
 	}
-	program := job.Job{Language: language, Files: files}
+	program.Files = files
 	if err := program.Check(); err != nil {
 		return []string{fmt.Sprintf("%s: %v", language, err)}, nil
 	}
@@ -68,7 +82,8 @@ func checkProgram(ctx context.Context, folder string, language job.Language, var
 		return nil, err
 	}
 	defer os.RemoveAll(work)
-	result, err := runner.Workspace{Folder: work, GoCache: goCache}.Execute(ctx, program)
+	space.Folder = work
+	result, err := space.Execute(ctx, program)
 	switch {
 	case err != nil:
 		return nil, err
@@ -77,7 +92,11 @@ func checkProgram(ctx context.Context, folder string, language job.Language, var
 	case result.Stderr != "":
 		problems = append(problems, fmt.Sprintf("%s: printed errors\n%s", language, result.Stderr))
 	}
-	for _, difference := range compare(string(expected), result.Stdout, varies) {
+	want, got := string(expected), result.Stdout
+	if program.Mode == job.Tests {
+		want, got = withoutTimes(want), withoutTimes(got)
+	}
+	for _, difference := range compare(want, got, varies) {
 		problems = append(problems, fmt.Sprintf("%s: %s", language, difference))
 	}
 	return problems, nil
@@ -99,6 +118,15 @@ func readFiles(folder string) ([]job.File, error) {
 		return err
 	})
 	return files, err
+}
+
+// withoutTimes replaces how long tests took, which is different each time.
+func withoutTimes(report string) string {
+	lines := strings.Split(report, "\n")
+	for i, line := range lines {
+		lines[i] = duration.ReplaceAllString(line, "(time)")
+	}
+	return strings.Join(lines, "\n")
 }
 
 // compare describes how the output differs from the expected one.

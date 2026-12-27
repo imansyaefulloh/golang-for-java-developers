@@ -24,6 +24,13 @@ describe("runProgram", () => {
     expect(progress).toEqual([{ phase: "waiting", ahead: 2 }, { phase: "waiting", ahead: 0 }, { phase: "running" }]);
   });
 
+  it("asks for tests", async () => {
+    const [request, running] = [fakeServer(), runProgram("go", files, { mode: "test", signal: new AbortController().signal, onProgress: () => {} })];
+    expect(request[0]).toMatchObject({ language: "go", mode: "test", files });
+    request[0]?.reply({ lines: [result({})] });
+    await running;
+  });
+
   it("puts lines together that arrive in pieces", async () => {
     const bytes = new TextEncoder().encode(`{"event":"running"}\n${JSON.stringify(result({ stdout: "é" }))}\n`);
     const body = new ReadableStream({

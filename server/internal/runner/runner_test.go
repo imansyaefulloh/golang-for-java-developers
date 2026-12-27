@@ -36,6 +36,12 @@ func workspace(t *testing.T) Workspace {
 func java(files ...string) job.Job   { return newJob(job.Java, files) }
 func golang(files ...string) job.Job { return newJob(job.Go, files) }
 
+// tests makes a job run its tests.
+func tests(j job.Job) job.Job {
+	j.Mode = job.Tests
+	return j
+}
+
 // newJob takes paths and contents in turn.
 func newJob(language job.Language, files []string) job.Job {
 	j := job.Job{Language: language}
@@ -53,6 +59,18 @@ func TestExecute(t *testing.T) {
 		exit           *int
 		stdout, stderr string // stdout must be equal, stderr must contain this
 	}{
+		"Go tests pass": {
+			tests(golang("sum.go", "package sum\nfunc Sum(a, b int) int { return a + b }", "sum_test.go", "package sum\nimport \"testing\"\nfunc TestSum(t *testing.T) { t.Log(Sum(1, 2)) }")),
+			job.Success, exit(0), "=== RUN   TestSum\n    sum_test.go:3: 3\n--- PASS: TestSum (0.00s)\nPASS\n", "",
+		},
+		"Go tests fail": {
+			tests(golang("sum_test.go", "package sum\nimport \"testing\"\nfunc TestSum(t *testing.T) { t.Fatal(\"wrong\") }")),
+			job.RuntimeError, exit(1), "=== RUN   TestSum\n    sum_test.go:3: wrong\n--- FAIL: TestSum (0.00s)\nFAIL\n", "",
+		},
+		"Go tests don't compile": {
+			tests(golang("sum_test.go", "package sum\nimport \"testing\"\nfunc TestSum(t *testing.T) { x }")),
+			job.CompileError, exit(1), "", "undefined: x",
+		},
 		"Java works": {
 			java("Main.java", `public class Main { public static void main(String[] a) { System.out.println("héllo →"); System.err.print("warning"); } }`),
 			job.Success, exit(0), "héllo →\n", "warning",

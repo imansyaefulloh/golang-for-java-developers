@@ -1,4 +1,4 @@
-import type { Language, SourceFile } from "@/features/lesson/lessonTypes";
+import type { Language, Mode, SourceFile } from "@/features/lesson/lessonTypes";
 
 const statuses = ["success", "compile_error", "runtime_error", "timeout", "memory_limit"] as const;
 
@@ -32,13 +32,13 @@ const unavailable = "The program couldn't be finished. Either all runners were b
 export async function runProgram(
   language: Language,
   files: SourceFile[],
-  { signal, onProgress }: { signal: AbortSignal; onProgress: (progress: Progress) => void },
+  { mode = "run", signal, onProgress }: { mode?: Mode; signal: AbortSignal; onProgress: (progress: Progress) => void },
 ): Promise<RunResult> {
   try {
     const response = await fetch("/api/runs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ language, files }),
+      body: JSON.stringify(mode === "test" ? { language, mode, files } : { language, files }),
       signal,
     });
     if (!response.ok) throw await refusal(response);

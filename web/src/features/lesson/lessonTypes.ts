@@ -26,9 +26,13 @@ export type LessonInfo = {
   summary: string;
 };
 
+/** "test" runs the tests in the files, and "run" the program in the main file. */
+export type Mode = "run" | "test";
+
 /** What only the lesson's own page needs. The main file comes first. */
 export type LessonContent = {
   explanation: string;
+  mode: Mode;
   code: Record<Language, SourceFile[]>;
 };
 

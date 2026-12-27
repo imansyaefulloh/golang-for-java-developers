@@ -23,11 +23,11 @@ export default function LessonPage() {
 }
 
 function Lesson({ lesson }: { lesson: LessonInfo }) {
-  const { explanation, code } = use(loadLesson(lesson.slug));
+  const { explanation, code, mode } = use(loadLesson(lesson.slug));
   const [runsOff, setRunsOff] = useRunsOff();
   const programs = {
-    java: { code: useSavedCode(lesson.slug, "java", code.java), run: useRun("java", setRunsOff) },
-    go: { code: useSavedCode(lesson.slug, "go", code.go), run: useRun("go", setRunsOff) },
+    java: { code: useSavedCode(lesson.slug, "java", code.java), run: useRun("java", mode, setRunsOff) },
+    go: { code: useSavedCode(lesson.slug, "go", code.go), run: useRun("go", mode, setRunsOff) },
   };
   const start = (language: Language) => void programs[language].run.run(programs[language].code.files);
 

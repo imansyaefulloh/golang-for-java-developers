@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Language, SourceFile } from "@/features/lesson/lessonTypes";
+import type { Language, Mode, SourceFile } from "@/features/lesson/lessonTypes";
 import { RunError, runProgram, runsAreOff, type Progress, type RunResult } from "./runApi";
 
 export type RunState =
@@ -12,7 +12,7 @@ export type RunState =
 export const isActive = ({ phase }: RunState) => phase === "starting" || phase === "waiting" || phase === "running";
 
 /** Runs programs of one language, one at a time. Leaving the page cancels a run. */
-export function useRun(language: Language, onSwitchedOff: () => void) {
+export function useRun(language: Language, mode: Mode, onSwitchedOff: () => void) {
   const [state, setState] = useState<RunState>({ phase: "idle" });
   const active = useRef<AbortController>(null);
 
@@ -30,7 +30,7 @@ export function useRun(language: Language, onSwitchedOff: () => void) {
     active.current = controller;
     setState({ phase: "starting" });
     try {
-      const result = await runProgram(language, files, { signal: controller.signal, onProgress: setState });
+      const result = await runProgram(language, files, { mode, signal: controller.signal, onProgress: setState });
       setState({ phase: "finished", result });
     } catch (error) {
       if (controller.signal.aborted) return;

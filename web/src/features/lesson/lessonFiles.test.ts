@@ -42,7 +42,28 @@ describe("parseLessons", () => {
     expect(lesson?.slug).toBe("a");
   });
 
+  it("runs tests if the header says so", () => {
+    const [run] = parse(folder("01-a", "a"));
+    expect(run?.mode).toBe("run");
+    const [lesson] = parse(
+      folder("28-t", "t", {
+        "lesson.md": text(`${header("t")}\nmode: test`),
+        "java/Main.java": undefined,
+        "java/PriceTest.java": "3",
+        "java/Price.java": "2",
+        "go/main.go": undefined,
+        "go/price_test.go": "2",
+        "go/price.go": "1",
+      }),
+    );
+    expect(lesson?.mode).toBe("test");
+    expect(lesson?.code.go.map(({ path }) => path)).toEqual(["price.go", "price_test.go"]);
+    expect(lesson?.code.java.map(({ path }) => path)).toEqual(["Price.java", "PriceTest.java"]);
+  });
+
   it.each([
+    ["an unknown mode", { "lesson.md": text(`${header("a")}\nmode: fast`) }, 'mode is "fast"'],
+    ["tests without a test file", { "lesson.md": text(`${header("a")}\nmode: test`) }, "java has no file with tests"],
     ["a missing program", { "go/main.go": undefined }, "go/main.go is missing"],
     ["a missing expected output", { "expected/java.txt": undefined }, "expected/java.txt is missing"],
     ["a missing text", { "lesson.md": undefined }, "lesson.md is missing"],
