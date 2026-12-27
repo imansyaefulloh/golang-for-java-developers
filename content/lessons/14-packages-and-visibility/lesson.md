@@ -32,7 +32,7 @@ import "program/shop"
 
 `program` is the name of the **module**, which stands in the file `go.mod`. This site creates that file for you. Real modules are named after the place of their code, such as `github.com/rani/teashop`.
 
-In the code, you use the last part: `shop.Cart`. The package name is always there, so good names don't repeat it. It's `shop.Cart` and not `shop.ShopCart`.
+In the code, you use the name from the `package` line, which is usually the last part of the path: `shop.Cart`. It is always there, so good names don't repeat it. It's `shop.Cart` and not `shop.ShopCart`.
 
 ## Watch out for
 

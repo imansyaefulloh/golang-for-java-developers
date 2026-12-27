@@ -28,7 +28,7 @@ What if the JSON doesn't match the struct?
 - Missing names leave the field as it is, which usually means the zero value.
 - A value of the wrong type is an error.
 
-The program imports `encoding/json/v2`, which is new in Go 1.27. Most existing code imports `encoding/json`. For everyday use, both have the same functions and tags. The new version is stricter: for example, it distinguishes `"Name"` from `"name"`, and refuses an object that has the same name twice.
+The program imports `encoding/json/v2`, which is new in Go 1.27. Most existing code imports `encoding/json`. Both have `Marshal` and `Unmarshal`, but `MarshalIndent`, `NewEncoder` and `NewDecoder` exist only in the old one. The new version is stricter: for example, it distinguishes `"Name"` from `"name"`, and refuses an object that has the same name twice.
 
 ## Watch out for
 
@@ -36,6 +36,7 @@ The program imports `encoding/json/v2`, which is new in Go 1.27. Most existing c
 - **A missing number looks like 0.** If you must know the difference, use a pointer such as `*int`. It stays `nil` if the name is missing.
 - **Tags are only text.** The compiler doesn't notice a mistake in them. The tool `go vet` finds many of them.
 - **The old version writes a `nil` slice as `null`,** and the new one writes `[]`.
+- **`omitempty` has changed.** You will see it in many older structs. The new version no longer leaves out `0` and `false` with it, so use `omitzero` for them.
 
 ## Try this
 

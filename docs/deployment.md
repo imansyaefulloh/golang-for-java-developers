@@ -169,6 +169,21 @@ On the VPS, at a quiet time. This shows how 10 visitors at once fare, and whethe
 /opt/golang-for-java-developers/deploy/load-test.py --visitors 10 --watch https://design-patterns.imans.dev
 ```
 
+#### Results from 2026-12-27
+
+Measured on the live site, with the owner's other projects running. No limits were changed.
+
+| | Result |
+|---|---|
+| One visitor, Java, all 28 lessons | Middle 3.0 s, 95% within 3.7 s, slowest 5.2 s |
+| One visitor, Go, all 28 lessons | Middle 1.9 s, 95% within 4.2 s, slowest 5.7 s |
+| 10 visitors who press "Run both" three times | 26 of 60 runs finished, and 34 were told that the site is busy. None failed in another way |
+| Waiting time of the finished runs | Middle 18.1 s, 95% within 22.6 s |
+| `design-patterns`, `exchange` and `imans.dev` meanwhile | 86 requests each, none failed, slowest 0.1 s |
+| Highest load, least available memory | 7.5 on 2 CPUs, 4.9 GB |
+
+One program runs at a time, so the site finishes about 18 programs a minute. That protects the other sites, but a busy moment means waiting.
+
 ## Release
 
 Merge `dev` into `main`. When CI has passed, the Deploy workflow builds the images and releases them. There is no approval step, so check `dev` before you merge. If the new version doesn't become healthy, the VPS returns to the previous one and the workflow fails.

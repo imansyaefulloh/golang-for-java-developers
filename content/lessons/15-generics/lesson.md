@@ -45,7 +45,7 @@ Go has no wildcards such as `? extends Number`, and a `[]Bike` is never a `[]Del
 
 - **You don't need generics as often as in Java.** Slices and maps are generic already, and `slices` and `maps` have the usual functions. For different behavior, an interface is the better tool.
 - **Older texts say that methods can't have type parameters of their own.** They can since Go 1.27. Methods in interfaces still can't.
-- **`largest` needs at least one value.** That's why its first parameter is separate. With only `others ...T`, an empty call would compile and then crash.
+- **`largest` needs at least one value.** That's why its first parameter is separate. With only `others ...T`, passing an empty slice, as in `largest(empty...)`, would compile and then crash.
 
 ## Try this
 

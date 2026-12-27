@@ -41,6 +41,6 @@ This looks like `try` and `catch`, but it's used far less. A typical place is a 
 
 1. Remove the word `defer` before `lock(room)`. The program still compiles. When are the rooms locked now?
 2. Undo that. Before `clean("kitchen", …)`, add a loop: `for i := range 3 { defer fmt.Println("later", i) }`. When and in which order do the lines appear?
-3. Call `clean("roof", nil)`, but remove the `if` block from `clean`. The program crashes at `windows[0]`, and the room is still locked.
+3. Undo that, and remove the `if` block from `clean`. Now `clean("cellar", nil)` crashes at `windows[0]`, and the cellar is still locked.
 
 Read more: [defer, panic, and recover](https://go.dev/blog/defer-panic-and-recover) and [defer in "Effective Go"](https://go.dev/doc/effective_go#defer).

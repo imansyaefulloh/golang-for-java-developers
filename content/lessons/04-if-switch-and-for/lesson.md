@@ -37,6 +37,7 @@ Unlike Java's, Go's `switch` is a statement and has no result. The program there
 - **`tables++` is a statement, not a value.** `x := tables++` doesn't compile, and `++tables` doesn't exist.
 - **`break` inside a `switch` leaves the `switch`,** not the loop around it. To leave the loop, give it a label, as in Java.
 - **A variable from an `if` is gone after it.** Declare it before the `if` when you need it later.
+- **`:=` in an inner block can hide a variable.** If `menu` exists outside, `menu := "tea"` inside an `if` creates a second `menu`, and the outer one keeps its value. Java refuses this for local variables, but Go compiles it if the second one is used. Use `=` to change the outer one.
 
 ## Try this
 
