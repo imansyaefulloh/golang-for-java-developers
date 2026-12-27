@@ -1,0 +1,10 @@
+# Development: images are built here, and the api is open on this computer only.
+services:
+  api:
+    image: gfj-api:local
+    build: {context: ., dockerfile: deploy/api/Dockerfile}
+    ports: ["127.0.0.1:${API_PORT:-3301}:8080"]
+
+  runner:
+    image: gfj-runner:local
+    build: {context: ., dockerfile: deploy/runner/Dockerfile}
