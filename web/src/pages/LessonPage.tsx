@@ -14,6 +14,7 @@ import { LessonMenu } from "@/features/progress/LessonMenu";
 import { setLastOpened } from "@/features/progress/useProgress";
 import { RunBothButton } from "@/features/runner/RunBothButton";
 import { isActive, useRun, useRunsOff } from "@/features/runner/useRun";
+import { ThemeButton } from "@/features/theme/ThemeButton";
 import { NotFoundPage } from "./NotFoundPage";
 
 export default function LessonPage() {
@@ -42,6 +43,7 @@ function Lesson({ lesson }: { lesson: LessonInfo }) {
         <PageHeading title={lesson.title} className="min-w-0 flex-1 text-lg leading-tight font-semibold max-sm:order-last max-sm:basis-full max-sm:px-1 lg:truncate">
           {lesson.number}. {lesson.title}
         </PageHeading>
+        <ThemeButton />
         {!runsOff && (
           <RunBothButton
             active={isActive(programs.java.run.state) || isActive(programs.go.run.state)}
