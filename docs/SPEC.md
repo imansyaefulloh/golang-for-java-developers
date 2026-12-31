@@ -65,11 +65,13 @@ A short introduction, a button to start or continue, and a comparison of Java an
 
 ### Saved progress
 
-Finished lessons, the last lesson opened, edited code, the theme and the sizes of the panes are kept in `localStorage`. The site must keep working when `localStorage` is blocked or full.
+Finished lessons, the last lesson opened, edited code, the theme, the color scheme and the sizes of the panes are kept in `localStorage`. The site must keep working when `localStorage` is blocked or full.
 
 ### Theme
 
 Light and dark. It follows the system until the visitor chooses one.
+
+Visitors can also choose a color scheme: the default, Gruvbox, Monokai Pro, Material Theme or Dracula. Each has a light and a dark version, and readable colors (WCAG AA). The browser remembers the choice.
 
 ## Lessons
 

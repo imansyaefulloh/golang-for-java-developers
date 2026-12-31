@@ -937,3 +937,12 @@ For T121 to T127:
 **Depends on:** T128
 **Verify:** `npm test`, `npx playwright test e2e/panes.spec.ts e2e/lesson.spec.ts`
 **Size:** M · **Files:** `web/src/features/lesson/`, `web/src/features/editor/CodePanel.tsx`, `web/e2e/`
+
+### [x] T130: Color schemes
+- [x] A menu offers Gruvbox, Monokai Pro, Material Theme and Dracula next to the default colors, each in light and dark.
+- [x] The choice is there before the page is drawn, on all pages and in other tabs. It also works while `localStorage` is blocked.
+- [x] All text and code has a contrast of at least 4.5 to 1, also on marked lines. A test calculates it for each scheme.
+
+**Depends on:** T129
+**Verify:** `npm test`, `npx playwright test e2e/accessibility.spec.ts -g "the scheme"`
+**Size:** M · **Files:** `web/src/palettes.css`, `web/src/features/theme/`, `web/public/theme.js`, `web/e2e/`
