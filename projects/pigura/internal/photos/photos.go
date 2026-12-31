@@ -73,9 +73,14 @@ func (s Store) List(galleryID int64) ([]Photo, error) {
 	return photos, nil
 }
 
+// possible says whether a photo can have this name. Most systems allow at most 255 bytes, and never a zero byte.
+func possible(name string) bool {
+	return Type(name) != "" && len(name) <= 255 && !strings.ContainsRune(name, 0)
+}
+
 // Open opens a photo. If there is none with this name, the error is fs.ErrNotExist.
 func (s Store) Open(galleryID int64, name string) (*os.File, error) {
-	if Type(name) == "" {
+	if !possible(name) {
 		return nil, fs.ErrNotExist
 	}
 	if filepath.Base(name) != name {
@@ -156,7 +161,7 @@ func write(folder *os.Root, name string, content io.Reader) error {
 
 // Delete removes a photo. If there is none with this name, the error is fs.ErrNotExist.
 func (s Store) Delete(galleryID int64, name string) error {
-	if Type(name) == "" || filepath.Base(name) != name {
+	if !possible(name) || filepath.Base(name) != name {
 		return fs.ErrNotExist
 	}
 	folder, err := os.OpenRoot(s.folder(galleryID))

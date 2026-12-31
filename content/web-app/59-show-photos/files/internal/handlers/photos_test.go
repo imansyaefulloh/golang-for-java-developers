@@ -56,6 +56,7 @@ func TestShowPhoto(t *testing.T) {
 		{nobody, "/galleries/1/photos/notes.txt", http.StatusNotFound, "", ""},
 		{nobody, "/galleries/1/photos/nope.jpg", http.StatusNotFound, "", ""},
 		{nobody, "/galleries/9/photos/nope.jpg", http.StatusNotFound, "", ""},
+		{nobody, "/galleries/1/photos/a%00.jpg", http.StatusNotFound, "", ""},
 	}
 	for _, tt := range tests {
 		w := open(app, tt.path, tt.who)

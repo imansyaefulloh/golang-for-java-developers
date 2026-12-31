@@ -56,6 +56,7 @@ func TestShowPhoto(t *testing.T) {
 		{nobody, "/galleries/1/photos/notes.txt", http.StatusNotFound, "", ""},
 		{nobody, "/galleries/1/photos/nope.jpg", http.StatusNotFound, "", ""},
 		{nobody, "/galleries/9/photos/nope.jpg", http.StatusNotFound, "", ""},
+		{nobody, "/galleries/1/photos/a%00.jpg", http.StatusNotFound, "", ""},
 	}
 	for _, tt := range tests {
 		w := open(app, tt.path, tt.who)
@@ -92,6 +93,7 @@ func TestDeleteAPhoto(t *testing.T) {
 	}{
 		{other, "/galleries/1/photos/boat.jpg/delete", http.StatusNotFound},
 		{owner, "/galleries/1/photos/..%2F2%2Fcake.jpg/delete", http.StatusNotFound},
+		{owner, "/galleries/1/photos/a%00.jpg/delete", http.StatusNotFound},
 		{owner, "/galleries/1/photos/boat.jpg/delete", http.StatusSeeOther},
 		{owner, "/galleries/1/photos/boat.jpg/delete", http.StatusNotFound},
 	}
