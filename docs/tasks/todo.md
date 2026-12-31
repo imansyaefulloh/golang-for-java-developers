@@ -636,7 +636,31 @@ For T84 to T86:
 **Verify:** `cd web && npm run e2e`
 **Depends on:** T84, T85, T86, T87 · **Size:** S · **Files:** `web/e2e/`, `.github/workflows/ci.yml`
 
-### [ ] T89: Review stage 1 [You]
-- [ ] The owner has read the nine chapters and approved the format. No other chapter is written before that.
+### [x] T89: Review stage 1 [You]
+- [x] The owner has approved the format of the nine chapters. No other chapter is written before that.
 
 **Depends on:** T88 · **Size:** M · **Files:** corrections
+
+## Phase 9: Build a web app, stage 2 (M4)
+
+The format is the one of stage 1. Sections 5 to 8 get their tasks when their turn comes. No release without the owner's word.
+
+### [x] T90: Section 4, chapter 10, Data in a page
+- [x] A template shows a gallery with its photos, or says that there are none. Unknown galleries answer with `404`.
+- [x] Both languages build the same page on the site. Thymeleaf is next to it.
+
+### [x] T91: Section 4, chapter 11, Why templates escape text
+- [x] The page for unknown addresses shows the address, and a test proves that a script in it stays text.
+- [x] The programs on the site show what escaping by hand misses in a link.
+
+**Depends on:** T90
+
+### [x] T92: Section 4, chapter 12, All pages as templates
+- [x] Every page is a complete HTML document from `templates/`. A missing template answers with `500` and shows no details.
+
+**Depends on:** T91
+
+For T90 to T92:
+
+**Verify:** `projects/check-steps.sh`, `go run ./cmd/lessoncheck ../content/web-app` in `server/`, `mvn verify` in `projects/pigura-spring/`, the browser checks for the three chapters, and following the text by hand
+**Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`

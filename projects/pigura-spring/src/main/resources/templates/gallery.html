@@ -1,0 +1,8 @@
+<h1 th:text="${gallery.title}">Title</h1>
+<th:block th:if="${!gallery.photos.isEmpty()}">
+  <p>Photos: <span th:text="${gallery.photos.size()}">2</span></p>
+  <ol>
+    <li th:each="photo : ${gallery.photos}" th:text="${photo}">Photo</li>
+  </ol>
+</th:block>
+<p th:if="${gallery.photos.isEmpty()}">There are no photos yet.</p>

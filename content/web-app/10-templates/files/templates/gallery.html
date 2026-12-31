@@ -1,0 +1,11 @@
+<h1>{{.Title}}</h1>
+{{if .Photos}}
+<p>Photos: {{len .Photos}}</p>
+<ol>
+  {{range .Photos}}
+  <li>{{.}}</li>
+  {{end}}
+</ol>
+{{else}}
+<p>There are no photos yet.</p>
+{{end}}

@@ -25,10 +25,11 @@ func TestRoutes(t *testing.T) {
 		{"GET", "/contact", http.StatusOK, "mailto:hello@pigura.example"},
 		{"POST", "/contact", http.StatusMethodNotAllowed, ""},
 		{"GET", "/questions", http.StatusOK, "<h1>Questions</h1>"},
-		{"GET", "/galleries/7", http.StatusOK, "<h1>Gallery 7</h1>"},
-		{"GET", "/galleries/0", http.StatusNotFound, "Page not found"},
+		{"GET", "/galleries/1", http.StatusOK, "<li>Boats in the harbor</li>"},
+		{"GET", "/galleries/2", http.StatusOK, "There are no photos yet."},
+		{"GET", "/galleries/3", http.StatusNotFound, "Page not found"},
 		{"GET", "/galleries/cats", http.StatusNotFound, "Page not found"},
-		{"GET", "/nope", http.StatusNotFound, "Page not found"},
+		{"GET", "/nope", http.StatusNotFound, "There is no page at /nope."},
 	}
 	for _, tt := range tests {
 		t.Run(tt.method+" "+tt.path, func(t *testing.T) {
@@ -51,9 +52,36 @@ func TestPagesAreHTML(t *testing.T) {
 }
 
 func TestOnlyGalleriesAreNotStored(t *testing.T) {
-	for path, want := range map[string]string{"/galleries/7": "no-store", "/": ""} {
+	for path, want := range map[string]string{"/galleries/1": "no-store", "/": ""} {
 		if got := send("GET", path).Header().Get("Cache-Control"); got != want {
 			t.Errorf("Cache-Control of %s is %q, want %q", path, got, want)
 		}
+	}
+}
+
+func TestAddressStaysText(t *testing.T) {
+	body := send("GET", "/%3Cscript%3Ealert(1)%3C/script%3E").Body.String()
+	if want := "/&lt;script&gt;alert(1)&lt;/script&gt;"; !strings.Contains(body, want) {
+		t.Errorf("body %q doesn't contain %q", body, want)
+	}
+}
+
+func TestPagesAreComplete(t *testing.T) {
+	for _, path := range []string{"/", "/contact", "/questions", "/galleries/1", "/galleries/2", "/nope"} {
+		body := send("GET", path).Body.String()
+		if !strings.HasPrefix(body, "<!doctype html>") || !strings.HasSuffix(body, "</html>\n") {
+			t.Errorf("%s isn't a complete page: %q", path, body)
+		}
+	}
+}
+
+func TestMissingTemplate(t *testing.T) {
+	w := httptest.NewRecorder()
+	render(w, http.StatusOK, "missing.html", nil)
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("status %d, want 500", w.Code)
+	}
+	if strings.Contains(w.Body.String(), "missing.html") {
+		t.Errorf("visitors see the details: %q", w.Body)
 	}
 }

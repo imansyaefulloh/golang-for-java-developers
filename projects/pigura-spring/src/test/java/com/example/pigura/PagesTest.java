@@ -28,7 +28,8 @@ class PagesTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"/,200,<h1>Pigura</h1>", "/contact,200,Write to us", "/galleries/7,200,Gallery 7", "/galleries/0,404,''", "/galleries/cats,400,''", "/nope,404,''"})
+    @CsvSource({"/,200,<h1>Pigura</h1>", "/contact,200,Write to us", "/galleries/7,200,Gallery 7", "/galleries/0,404,''", "/galleries/cats,400,''", "/nope,404,''",
+            "/gallery-pages/1,200,<li>Boats in the harbor</li>", "/gallery-pages/1,200,<li>Fish &amp; chips</li>", "/gallery-pages/2,200,There are no photos yet.", "/gallery-pages/3,404,''"})
     void answers(String path, int status, String part) throws Exception {
         var response = get(path);
         assertThat(response.statusCode()).isEqualTo(status);
