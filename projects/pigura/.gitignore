@@ -1,3 +1,6 @@
 tmp/
 .env
 /uploads/
+/certs/
+/tailwindcss*
+/static/files/app.css

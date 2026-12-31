@@ -79,10 +79,12 @@ func (a App) listMine(w http.ResponseWriter, r *http.Request) error {
 
 // galleryForm is what the pages with the form of a gallery show.
 type galleryForm struct {
-	Gallery      models.Gallery
-	Problem      string // with the title
-	Photos       []photos.Photo
-	PhotoProblem string
+	Gallery       models.Gallery
+	Problem       string // with the title
+	Photos        []photos.Photo
+	PhotoProblem  string
+	Addresses     string // of photos on the web
+	ImportProblem string
 }
 
 func newGallery(w http.ResponseWriter, r *http.Request) {

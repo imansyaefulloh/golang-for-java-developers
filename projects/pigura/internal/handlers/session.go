@@ -20,8 +20,24 @@ func (a App) startSession(w http.ResponseWriter, r *http.Request, user models.Us
 	return nil
 }
 
-func showAccount(w http.ResponseWriter, r *http.Request) {
-	render(w, r, http.StatusOK, "account.html", currentUser(r))
+// accountPage is what the page about the account shows.
+type accountPage struct {
+	User      *models.User
+	Service   string // "" if there is none to connect with
+	Connected string // the name at the service
+}
+
+func (a App) showAccount(w http.ResponseWriter, r *http.Request) error {
+	page := accountPage{User: currentUser(r)}
+	if a.OAuth != nil {
+		name, err := a.Connections.Name(r.Context(), page.User.ID, a.OAuth.Name)
+		if err != nil {
+			return err
+		}
+		page.Service, page.Connected = a.OAuth.Name, name
+	}
+	render(w, r, http.StatusOK, "account.html", page)
+	return nil
 }
 
 // signOut ends the session in the database, and deletes the cookie.

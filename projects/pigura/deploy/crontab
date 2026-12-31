@@ -1,0 +1,2 @@
+17 3 * * * bash ~/app/deploy/backup.sh >> ~/backup.log 2>&1
+41 4 * * * bash ~/app/deploy/renew.sh >> ~/renew.log 2>&1

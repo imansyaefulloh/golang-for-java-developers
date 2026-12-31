@@ -6,11 +6,15 @@ import (
 	"html/template"
 	"io/fs"
 
+	"example.com/pigura/static"
 	"example.com/pigura/templates"
 )
 
 // pages has all templates by the names of their files.
 var pages = must(load(templates.Files))
+
+// functions can be used in every template.
+var functions = template.FuncMap{"static": static.Path}
 
 // layout has what all pages share.
 const layout = "layout.html"
@@ -29,7 +33,7 @@ func load(files fs.FS) (map[string]*template.Template, error) {
 		if name == layout {
 			continue
 		}
-		t, err := template.ParseFS(files, layout, name)
+		t, err := template.New(layout).Funcs(functions).ParseFS(files, layout, name)
 		if err != nil {
 			return nil, fmt.Errorf("read templates: %w", err)
 		}

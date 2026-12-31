@@ -1,0 +1,4 @@
+#!/bin/sh
+# Git runs this on the server after each push.
+unset GIT_DIR
+cd ~/app && git fetch -q && git reset -q --hard origin/main && exec bash deploy/deploy.sh
