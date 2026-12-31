@@ -10,6 +10,7 @@ import { WebApp } from "@/features/home/WebApp";
 import { coursePages, lessonChapters, projectChapter } from "@/features/lesson/course";
 import type { SectionId } from "@/features/lesson/lessonTypes";
 import { useProgress } from "@/features/progress/useProgress";
+import { SchemeMenu } from "@/features/theme/SchemeMenu";
 import { ThemeButton } from "@/features/theme/ThemeButton";
 
 const lessonPages = lessonChapters.flatMap(({ pages }) => pages);
@@ -39,6 +40,7 @@ export function HomePage() {
             <a href="#web-app">Web app</a>
           </Button>
         </nav>
+        <SchemeMenu />
         <ThemeButton />
       </header>
       <main>

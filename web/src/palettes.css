@@ -1,0 +1,341 @@
+/*
+ * The color schemes, each in light and dark. data-theme and data-scheme are set by public/theme.js and features/theme/.
+ * data-scheme also works on a part of a page, so the menu can show each scheme in its own colors.
+ */
+
+:root, [data-scheme="default"] {
+  color-scheme: light;
+  --background: #f3f6f8;
+  --foreground: #16222c;
+  --card: #ffffff;
+  --card-foreground: #16222c;
+  --popover: #ffffff;
+  --popover-foreground: #16222c;
+  --primary: #046680;
+  --primary-foreground: #ffffff;
+  --secondary: #e3eaef;
+  --secondary-foreground: #16222c;
+  --muted: #e9eef2;
+  --muted-foreground: #4c5d6b;
+  --accent: #e3eaef;
+  --accent-foreground: #16222c;
+  --destructive: #b3261e;
+  --border: #d2dce4;
+  --input: #b4c2cd;
+  --ring: #0a7ea0;
+  --radius: 0.5rem;
+  /* Each language has a color, wherever it appears. */
+  --java: #a34a0a;
+  --go: #046680;
+  --editor: #fbfcfd;
+  --editor-active: #eef3f6;
+  --editor-selection: #c5e1ea;
+  --code-keyword: #8a2f8f;
+  --code-string: #1c6b34;
+  --code-number: #9b3d0b;
+  --code-comment: #586875;
+  --code-type: #0b5d9c;
+  --code-function: var(--foreground);
+}
+
+[data-theme="dark"], [data-theme="dark"] [data-scheme="default"] {
+  color-scheme: dark;
+  --background: #0e161c;
+  --foreground: #dde6ec;
+  --card: #141f27;
+  --card-foreground: #dde6ec;
+  --popover: #1a2731;
+  --popover-foreground: #dde6ec;
+  --primary: #62cbe4;
+  --primary-foreground: #0b181f;
+  --secondary: #22313c;
+  --secondary-foreground: #dde6ec;
+  --muted: #22313c;
+  --muted-foreground: #a3b4c0;
+  --accent: #22313c;
+  --accent-foreground: #dde6ec;
+  --destructive: #ff9d92;
+  --border: #293a46;
+  --input: #46596a;
+  --ring: #62cbe4;
+  --java: #f2a765;
+  --go: #62cbe4;
+  --editor: #111b22;
+  --editor-active: #1a2832;
+  --editor-selection: #264c5c;
+  --code-keyword: #d8a1e0;
+  --code-string: #95d3a2;
+  --code-number: #f0b283;
+  --code-comment: #93a5b2;
+  --code-type: #8cc4f2;
+  --code-function: var(--foreground);
+}
+
+/*
+ * The editor schemes have their original colors: Gruvbox by Pavel Pertsev, Monokai Pro by Wimer Hazenberg,
+ * Material Theme by Mattia Astorino, and Dracula by Zeno Rocha, whose light version is called Alucard.
+ * Colors that were too hard to read are a little darker in light, and lighter in dark. palettes.test.ts checks the contrast.
+ */
+[data-scheme="gruvbox"] {
+  color-scheme: light;
+  --background: #f2e5bc;
+  --foreground: #3c3836;
+  --card: #fbf1c7;
+  --card-foreground: #3c3836;
+  --popover: #f9f5d7;
+  --popover-foreground: #3c3836;
+  --primary: #076678;
+  --primary-foreground: #ffffff;
+  --secondary: #ebdbb2;
+  --secondary-foreground: #3c3836;
+  --muted: #ebdbb2;
+  --muted-foreground: #665c54;
+  --accent: #ebdbb2;
+  --accent-foreground: #3c3836;
+  --destructive: #9d0006;
+  --border: #d5c4a1;
+  --input: #bdae93;
+  --ring: #076678;
+  --java: #af3a03;
+  --go: #076678;
+  --editor: #fbf1c7;
+  --editor-active: #f2e5bc;
+  --editor-selection: #ebdbb2;
+  --code-keyword: #9d0006;
+  --code-string: #635f0b;
+  --code-number: #8f3f71;
+  --code-comment: #655a50;
+  --code-type: #7f530e;
+  --code-function: #376649;
+}
+
+[data-theme="dark"][data-scheme="gruvbox"], [data-theme="dark"] [data-scheme="gruvbox"] {
+  color-scheme: dark;
+  --background: #1d2021;
+  --foreground: #ebdbb2;
+  --card: #282828;
+  --card-foreground: #ebdbb2;
+  --popover: #32302f;
+  --popover-foreground: #ebdbb2;
+  --primary: #83a598;
+  --primary-foreground: #1d2021;
+  --secondary: #3c3836;
+  --secondary-foreground: #ebdbb2;
+  --muted: #3c3836;
+  --muted-foreground: #afa18e;
+  --accent: #3c3836;
+  --accent-foreground: #ebdbb2;
+  --destructive: #fc6a59;
+  --border: #504945;
+  --input: #7c6f64;
+  --ring: #83a598;
+  --java: #fe8019;
+  --go: #83a598;
+  --editor: #282828;
+  --editor-active: #1d2021;
+  --editor-selection: #504945;
+  --code-keyword: #fc7161;
+  --code-string: #b8bb26;
+  --code-number: #d3869b;
+  --code-comment: #a79b8e;
+  --code-type: #fabd2f;
+  --code-function: #8ec07c;
+}
+
+[data-scheme="monokai-pro"] {
+  color-scheme: light;
+  --background: #ede7e5;
+  --foreground: #29242a;
+  --card: #faf4f2;
+  --card-foreground: #29242a;
+  --popover: #faf4f2;
+  --popover-foreground: #29242a;
+  --primary: #156a80;
+  --primary-foreground: #ffffff;
+  --secondary: #ede7e5;
+  --secondary-foreground: #29242a;
+  --muted: #ede7e5;
+  --muted-foreground: #6a6668;
+  --accent: #ede7e5;
+  --accent-foreground: #29242a;
+  --destructive: #b63a5f;
+  --border: #d3cdcc;
+  --input: #bfb9ba;
+  --ring: #156a80;
+  --java: #a44624;
+  --go: #156a80;
+  --editor: #faf4f2;
+  --editor-active: #ede7e5;
+  --editor-selection: #d3cdcc;
+  --code-keyword: #a63557;
+  --code-string: #895207;
+  --code-number: #654fab;
+  --code-comment: #615e5e;
+  --code-type: #14667b;
+  --code-function: #1a6b47;
+}
+
+[data-theme="dark"][data-scheme="monokai-pro"], [data-theme="dark"] [data-scheme="monokai-pro"] {
+  color-scheme: dark;
+  --background: #221f22;
+  --foreground: #fcfcfa;
+  --card: #2d2a2e;
+  --card-foreground: #fcfcfa;
+  --popover: #2d2a2e;
+  --popover-foreground: #fcfcfa;
+  --primary: #78dce8;
+  --primary-foreground: #221f22;
+  --secondary: #403e41;
+  --secondary-foreground: #fcfcfa;
+  --muted: #403e41;
+  --muted-foreground: #c1c0c0;
+  --accent: #403e41;
+  --accent-foreground: #fcfcfa;
+  --destructive: #ff6188;
+  --border: #5b595c;
+  --input: #727072;
+  --ring: #78dce8;
+  --java: #fc9867;
+  --go: #78dce8;
+  --editor: #2d2a2e;
+  --editor-active: #221f22;
+  --editor-selection: #5b595c;
+  --code-keyword: #ff7c9c;
+  --code-string: #ffd866;
+  --code-number: #ab9df2;
+  --code-comment: #a6a5a6;
+  --code-type: #78dce8;
+  --code-function: #a9dc76;
+}
+
+[data-scheme="material"] {
+  color-scheme: light;
+  --background: #eeeeee;
+  --foreground: #213b47;
+  --card: #fafafa;
+  --card-foreground: #213b47;
+  --popover: #ffffff;
+  --popover-foreground: #213b47;
+  --primary: #22686d;
+  --primary-foreground: #ffffff;
+  --secondary: #e7e7e8;
+  --secondary-foreground: #213b47;
+  --muted: #e7e7e8;
+  --muted-foreground: #516b76;
+  --accent: #e7e7e8;
+  --accent-foreground: #213b47;
+  --destructive: #c7322e;
+  --border: #d3e1e8;
+  --input: #b6bfc3;
+  --ring: #22686d;
+  --java: #9e462d;
+  --go: #22686d;
+  --editor: #fafafa;
+  --editor-active: #eeeeee;
+  --editor-selection: #cde8e5;
+  --code-keyword: #6b42db;
+  --code-string: #536933;
+  --code-number: #9e462d;
+  --code-comment: #586369;
+  --code-type: #85591c;
+  --code-function: #49628a;
+}
+
+[data-theme="dark"][data-scheme="material"], [data-theme="dark"] [data-scheme="material"] {
+  color-scheme: dark;
+  --background: #1e272c;
+  --foreground: #eeffff;
+  --card: #263238;
+  --card-foreground: #eeffff;
+  --popover: #263238;
+  --popover-foreground: #eeffff;
+  --primary: #89ddff;
+  --primary-foreground: #1e272c;
+  --secondary: #314549;
+  --secondary-foreground: #eeffff;
+  --muted: #314549;
+  --muted-foreground: #b0bec5;
+  --accent: #314549;
+  --accent-foreground: #eeffff;
+  --destructive: #ff627d;
+  --border: #425b67;
+  --input: #607d8b;
+  --ring: #89ddff;
+  --java: #f78c6c;
+  --go: #89ddff;
+  --editor: #263238;
+  --editor-active: #1e272c;
+  --editor-selection: #464b5d;
+  --code-keyword: #cb9aeb;
+  --code-string: #c3e88d;
+  --code-number: #f79273;
+  --code-comment: #a1afb6;
+  --code-type: #ffcb6b;
+  --code-function: #84acff;
+}
+
+[data-scheme="dracula"] {
+  color-scheme: light;
+  --background: #efeddc;
+  --foreground: #1f1f1f;
+  --card: #fffbeb;
+  --card-foreground: #1f1f1f;
+  --popover: #fffbeb;
+  --popover-foreground: #1f1f1f;
+  --primary: #036994;
+  --primary-foreground: #ffffff;
+  --secondary: #e2deca;
+  --secondary-foreground: #1f1f1f;
+  --muted: #e2deca;
+  --muted-foreground: #676147;
+  --accent: #e2deca;
+  --accent-foreground: #1f1f1f;
+  --destructive: #c13728;
+  --border: #ceccc0;
+  --input: #bcbab3;
+  --ring: #036994;
+  --java: #9c4a13;
+  --go: #036994;
+  --editor: #fffbeb;
+  --editor-active: #efeddc;
+  --editor-selection: #cfcfde;
+  --code-keyword: #a3144d;
+  --code-string: #725f12;
+  --code-number: #644ac9;
+  --code-comment: #676147;
+  --code-type: #036792;
+  --code-function: #14710a;
+}
+
+[data-theme="dark"][data-scheme="dracula"], [data-theme="dark"] [data-scheme="dracula"] {
+  color-scheme: dark;
+  --background: #21222c;
+  --foreground: #f8f8f2;
+  --card: #282a36;
+  --card-foreground: #f8f8f2;
+  --popover: #343746;
+  --popover-foreground: #f8f8f2;
+  --primary: #8be9fd;
+  --primary-foreground: #21222c;
+  --secondary: #44475a;
+  --secondary-foreground: #f8f8f2;
+  --muted: #44475a;
+  --muted-foreground: #bcc2d9;
+  --accent: #44475a;
+  --accent-foreground: #f8f8f2;
+  --destructive: #ff7777;
+  --border: #44475a;
+  --input: #6272a4;
+  --ring: #8be9fd;
+  --java: #ffb86c;
+  --go: #8be9fd;
+  --editor: #282a36;
+  --editor-active: #21222c;
+  --editor-selection: #44475a;
+  --code-keyword: #ff79c6;
+  --code-string: #f1fa8c;
+  --code-number: #bd93f9;
+  --code-comment: #9ca6c6;
+  --code-type: #8be9fd;
+  --code-function: #50fa7b;
+}
