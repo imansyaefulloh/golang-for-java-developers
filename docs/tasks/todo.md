@@ -643,7 +643,7 @@ For T84 to T86:
 
 ## Phase 9: Build a web app, stage 2 (M4)
 
-The format is the one of stage 1. Sections 5 to 8 get their tasks when their turn comes. No release without the owner's word.
+The format is the one of stage 1. No release without the owner's word.
 
 ### [x] T90: Section 4, chapter 10, Data in a page
 - [x] A template shows a gallery with its photos, or says that there are none. Unknown galleries answer with `404`.
@@ -684,6 +684,36 @@ For T90 to T92:
 **Depends on:** T94
 
 For T94 and T95:
+
+**Verify:** as for T90 to T92
+**Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`
+
+### [x] T96: Section 6, A package for views (chapters 15 and 16)
+- [x] Visitors get a whole page or an error, never half a page.
+- [x] The app reads all templates at the start, and doesn't start with a broken one.
+
+**Depends on:** T95
+
+### [x] T97: Section 7, Better views (chapters 17 to 19)
+- [x] The program contains its templates and runs from any folder.
+- [x] All pages share a layout with a navigation, and a design with Tailwind. The questions come from a list.
+- [x] Tailwind runs in the browser for now, with a fixed version and a checksum. Chapter 64 replaces it with the standalone program.
+
+**Depends on:** T96
+
+### [x] T98: Section 8, The sign-up page (chapters 20 to 22)
+- [x] A form reaches the app, and wrong input leads to messages next to the fields. The password never appears in an answer.
+- [x] Handlers get a store for users, and tests replace it. The store has no passwords until section 11.
+- [x] Spring has constructor injection and `@Valid` next to it.
+
+**Depends on:** T97
+
+### [x] T99: Check stage 2 as a whole
+- [x] The checks of T90 pass for all chapters, and the app was used in a browser, also at 320 px.
+
+**Depends on:** T98
+
+For T96 to T99:
 
 **Verify:** as for T90 to T92
 **Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`

@@ -20,8 +20,8 @@ func TestLogHasTheStatus(t *testing.T) {
 		handler http.Handler
 		want    string
 	}{
-		{"/galleries/1", Routes(), `GET "/galleries/1" 200 `},
-		{"/nope", Routes(), `GET "/nope" 404 `},
+		{"/galleries/1", newApp().Routes(), `GET "/galleries/1" 200 `},
+		{"/nope", newApp().Routes(), `GET "/nope" 404 `},
 		{"/silent", logRequests(silent), `GET "/silent" 200 `},
 		{"/broken", logRequests(middleware.Recoverer(broken)), `GET "/broken" 500 `},
 	}
