@@ -717,3 +717,60 @@ For T96 to T99:
 
 **Verify:** as for T90 to T92
 **Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`
+
+## Phase 10: Build a web app, stage 3 (M4)
+
+The format is the one of stage 1. No release without the owner's word.
+
+### [x] T100: Section 9, PostgreSQL (chapters 23 to 25)
+- [x] The database starts with one command, and is reachable only from the own computer.
+- [x] The table refuses missing, equal and capitalized email addresses. All SQL in the text was tried.
+
+**Depends on:** T99
+
+### [x] T101: Section 10, PostgreSQL from Go (chapters 26 to 28)
+- [x] The app doesn't start without its database, and `/health` says whether it can work.
+- [x] Each test with a database has a schema of its own. An attack with SQL injection fails, and the text shows it succeeding against unsafe code.
+- [x] `cmd/users` lists the users. `JdbcClient` and Spring Data JPA are next to it.
+
+**Depends on:** T100
+
+### [x] T102: Section 11, Passwords (chapters 29 and 30)
+- [x] The programs show why SHA-256 isn't enough, with the same output in both languages.
+- [x] Pigura has functions for bcrypt, and a tool to try them. Spring accepts a hash from Go.
+
+**Depends on:** T101
+
+### [x] T103: Section 12, Users (chapters 31 to 33)
+- [x] The table contains only hashes, and one test goes the whole way from the form to the table.
+- [x] Signing in gives the same answer in the same time for an unknown address and a wrong password.
+
+**Depends on:** T102
+
+### [x] T104: Section 13, Cookies (chapters 34 to 36)
+- [x] Cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` with a setting.
+- [x] A form on another site is refused. The attack in the text worked in a browser before, and not after.
+
+**Depends on:** T103
+
+### [x] T105: Section 14, Sessions (chapters 37 to 39)
+- [x] The database contains only hashes of tokens. Sessions end after 30 days, with their user, and when somebody signs out.
+- [x] The account page is only for signed-in users, and the browser doesn't keep it.
+
+**Depends on:** T104
+
+### [x] T106: Pigura in a browser
+- [x] A browser test covers signing up, in and out, two attacks from other sites, and the accessibility of all pages, on desktop and phone.
+- [x] CI runs it, and gives all chapters and the Spring code a database.
+
+**Depends on:** T105
+
+### [x] T107: Check stage 3 as a whole
+- [x] The checks of T90 pass for all chapters.
+
+**Depends on:** T106
+
+For T100 to T107:
+
+**Verify:** `projects/check-steps.sh` with `TEST_DATABASE_URL`, `npm run e2e:pigura`, and as for T90 to T92
+**Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`, `web/e2e-pigura/`
