@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{template "title" .}} · Pigura</title>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main">
+        <a href="/">Pigura</a>
+        <a href="/galleries/1">Example</a>
+        <a href="/questions">Questions</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+      {{template "content" .}}
+    </main>
+  </body>
+</html>
