@@ -18,7 +18,7 @@ Status: approved on 2026-12-27
 | 6. Launch | T63–T66 | The site is public | M2 |
 | 7. URL shortener | T67–T77 | An approved spec, then a task list of its own | M3 |
 | 8. Web app, stage 1 | T79–T89 | Chapters 1 to 9 of the second project, then a review by the owner | M4 |
-| 9. Web app, stage 2 | T90–T95, more to follow | Sections 4 and 5 of the second project | M4 |
+| 9. Web app, stage 2 | T90–T99 | Sections 4 to 8 of the second project: styled pages and a sign-up form | M4 |
 
 ## Dependencies
 
