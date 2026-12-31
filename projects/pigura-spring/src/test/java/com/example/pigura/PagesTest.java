@@ -8,12 +8,16 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 /** Uses a real server, because servlets and filters belong to it. */
+@ExtendWith(OutputCaptureExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class PagesTest {
     @LocalServerPort
@@ -35,6 +39,13 @@ class PagesTest {
         assertThat(response.statusCode()).isEqualTo(status);
         assertThat(response.body()).contains(part);
         assertThat(response.headers().firstValue("Content-Type").orElse("")).startsWith("text/html");
+    }
+
+    @Test
+    void logHasTheStatus(CapturedOutput output) throws Exception {
+        get("/galleries/7");
+        get("/galleries/0");
+        assertThat(output).contains("GET \"/galleries/7\" 200 ").contains("GET \"/galleries/0\" 404 ");
     }
 
     @Test
