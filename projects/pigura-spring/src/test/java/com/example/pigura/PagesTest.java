@@ -1,6 +1,8 @@
 package com.example.pigura;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.verify;
 
 import java.net.CookieManager;
 import java.net.URI;
@@ -14,12 +16,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /** Uses a real server, because servlets and filters belong to it. */
 @ExtendWith(OutputCaptureExtension.class)
@@ -36,6 +43,18 @@ class PagesTest {
 
     @Autowired
     JdbcClient db;
+
+    @Autowired
+    GalleryRepository galleries;
+
+    @Autowired
+    ResetMailer mailer;
+
+    @Autowired
+    ErrorPages errorPages;
+
+    @MockitoBean
+    JavaMailSender mail;
 
     @LocalServerPort
     int port;
@@ -114,6 +133,7 @@ class PagesTest {
         var client = browser();
         assertThat(submit(client, "/login", "username=" + email + "&password=wrong").headers().firstValue("Location").orElse("")).endsWith("/login?error");
         assertThat(submit(client, "/login", "username=" + email + "&password=correct+horse").headers().firstValue("Location").orElse("")).endsWith("/");
+        assertThat(client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/account")).build(), BodyHandlers.ofString()).body()).isEqualTo("You are signed in as " + email);
         assertThat(db.sql("SELECT count(*) FROM spring_session WHERE principal_name = ?").param(email).query(Integer.class).single()).isEqualTo(1);
     }
 
@@ -133,5 +153,37 @@ class PagesTest {
     void onlyGalleriesAreNotStored() throws Exception {
         assertThat(get("/galleries/7").headers().firstValue("Cache-Control")).contains("no-store");
         assertThat(get("/").headers().firstValue("Cache-Control")).isEmpty();
+    }
+
+    @Test
+    void sendsStrangersToTheForm() throws Exception {
+        assertThat(get("/account").headers().firstValue("Location").orElse("")).endsWith("/login");
+    }
+
+    @Test
+    void readsGalleriesWithTheirOwner() {
+        var email = UUID.randomUUID() + "@mail.example";
+        var owner = accounts.save(new UserEntity(email, "hash"));
+        galleries.save(new GalleryEntity(email, owner));
+        // The owner is loaded, although the transaction has ended.
+        assertThat(galleries.withOwner(email)).singleElement().extracting(g -> g.getOwner().getEmail()).isEqualTo(email);
+        accounts.delete(owner);
+        assertThat(galleries.withOwner(email)).isEmpty();
+    }
+
+    @Test
+    void sendsEmailsInTheBackground() {
+        mailer.send("dewi@mail.example", "https://pigura.example/reset-password?token=x");
+        var sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mail, timeout(5000)).send(sent.capture());
+        assertThat(sent.getValue().getTo()).containsExactly("dewi@mail.example");
+        assertThat(sent.getValue().getText()).contains("token=x");
+    }
+
+    @Test
+    void decidesWhatVisitorsRead(CapturedOutput output) {
+        assertThat(errorPages.forVisitors(new PublicException("This address is taken."))).isEqualTo("This address is taken.");
+        assertThat(errorPages.onlyForTheLog(new DataAccessResourceFailureException("no connection to 10.0.0.7"))).isEqualTo("Something went wrong.");
+        assertThat(output).contains("10.0.0.7");
     }
 }
