@@ -92,6 +92,9 @@ jobs:
           POSTGRES_PASSWORD: test
         ports: ["127.0.0.1:5432:5432"]
         options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+      mail:
+        image: axllent/mailpit:v1.35.1
+        ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -111,6 +114,8 @@ jobs:
         run: ../check-steps.sh
         env:
           TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
+          TEST_SMTP_ADDRESS: 127.0.0.1:1025
+          TEST_MAILPIT_URL: http://127.0.0.1:8025
 
   # The second guided project after its last chapter, used in a browser.
   pigura:
@@ -124,6 +129,9 @@ jobs:
           POSTGRES_PASSWORD: pigura
         ports: ["127.0.0.1:5432:5432"]
         options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+      mail:
+        image: axllent/mailpit:v1.35.1
+        ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -141,6 +149,8 @@ jobs:
         working-directory: projects/pigura
         env:
           TEST_DATABASE_URL: postgres://pigura:pigura@127.0.0.1:5432/pigura
+          TEST_SMTP_ADDRESS: 127.0.0.1:1025
+          TEST_MAILPIT_URL: http://127.0.0.1:8025
       - run: npm ci && npx playwright install --with-deps chromium
         working-directory: web
       - run: npm run e2e:pigura
