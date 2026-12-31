@@ -55,6 +55,7 @@ On a wide screen:
 - The output panel separates normal output from errors. Compile errors, crashes, timeouts and memory limits each get a clear message.
 - **Reset** restores the original code after confirmation, if there are edits.
 - A lesson with several files shows file tabs above the editor. Visitors can edit files, but not add, rename or delete them.
+- On larger screens, visitors can drag the borders between the explanation, Java and Go, and the one above the output. The keyboard works too, and a double click brings the default back.
 - Below 1,024 px, the explanation comes first and Java and Go become two tabs. Everything still works on a phone.
 - `Ctrl+Enter` (`Cmd+Enter` on a Mac) runs the focused editor. The Tab key indents, and Escape followed by Tab leaves the editor.
 
@@ -64,7 +65,7 @@ A short introduction, a button to start or continue, and a comparison of Java an
 
 ### Saved progress
 
-Finished lessons, the last lesson opened, edited code and the theme are kept in `localStorage`. The site must keep working when `localStorage` is blocked or full.
+Finished lessons, the last lesson opened, edited code, the theme and the sizes of the panes are kept in `localStorage`. The site must keep working when `localStorage` is blocked or full.
 
 ### Theme
 
