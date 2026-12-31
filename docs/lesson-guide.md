@@ -104,7 +104,7 @@ The chapters in `content/web-app` follow the same rules for tone, checked claims
 - The text has the headings `What you build`, `Build it` and `Try it`, and shows every file in `files/`. The blocks stay empty, because the site fills them in.
 - Programs that run on the site are in `java/`, `go/` and `expected/`, as in a lesson. They use only the standard libraries, and their lines have at most 62 columns.
 - Every command that changes `go.mod` is in the text, on a line of its own. `projects/check-steps.sh` runs it.
-- Since chapter 26, some tests need PostgreSQL. `projects/check-steps.sh` runs them only if `TEST_DATABASE_URL` is set, as in CI.
+- Since chapter 26, some tests need PostgreSQL. `projects/check-steps.sh` runs them only if `TEST_DATABASE_URL` is set, as in CI. Since chapter 49, one test needs Mailpit, with `TEST_SMTP_ADDRESS` and `TEST_MAILPIT_URL`.
 
 | In the text | What the reader sees |
 |---|---|

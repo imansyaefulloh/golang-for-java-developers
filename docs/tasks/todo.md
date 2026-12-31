@@ -774,3 +774,59 @@ For T100 to T107:
 
 **Verify:** `projects/check-steps.sh` with `TEST_DATABASE_URL`, `npm run e2e:pigura`, and as for T90 to T92
 **Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`, `web/e2e-pigura/`
+
+## Phase 11: Build a web app, stage 4 (M4)
+
+The format is the one of stage 1. No release without the owner's word.
+
+### [x] T108: Section 15, More SQL (chapters 40 to 42)
+- [x] The reader practices relations, joins and indexes in a schema apart from the app's tables. All SQL in the text was tried.
+- [x] Pigura finds the user of a session with one query. JPA's relations and `JOIN FETCH` are next to it.
+
+**Depends on:** T107
+
+### [x] T109: Section 16, Migrations (chapters 43 and 44)
+- [x] The tables come from numbered files. The app runs the missing ones at its start, and doesn't start if one fails.
+- [x] A test goes back to an empty database, and forward again. The Spring code uses Flyway.
+
+**Depends on:** T108
+
+### [x] T110: Section 17, The current user (chapters 45 to 47)
+- [x] Every page knows who is signed in. A program shows the difference between a context and a `ThreadLocal`.
+- [x] All pages below `/account` need a user, and one button ends all sessions.
+
+**Depends on:** T109
+
+### [x] T111: Section 18, Email (chapters 48 and 49)
+- [x] Emails go to a test mailbox on the own computer. Nobody can add headers to them.
+- [x] The mail server and its password come from the environment, and `.env` isn't in Git. A silent server doesn't block the app.
+
+**Depends on:** T110
+
+### [x] T112: Section 19, Forgotten passwords (chapters 50 and 51)
+- [x] The answer is the same for known and unknown addresses, and comes before the work.
+- [x] A link works once, for one hour. The new password ends all sessions, and all steps happen or none.
+
+**Depends on:** T111
+
+### [x] T113: Section 20, Better errors (chapters 52 to 54)
+- [x] A taken address is explained at the field, and messages after a redirect appear once.
+- [x] Visitors never read an internal error. A number on the page leads to the line in the log.
+
+**Depends on:** T112
+
+### [x] T114: Test emails and resets in a browser
+- [x] The browser test follows the link of a real email from the test mailbox, and signs out everywhere.
+- [x] CI has a test mailbox for the chapters and for the browser test.
+
+**Depends on:** T113
+
+### [x] T115: Check stage 4 as a whole
+- [x] The checks of T90 pass for all chapters.
+
+**Depends on:** T114
+
+For T108 to T115:
+
+**Verify:** `projects/check-steps.sh` with the three `TEST_` variables, `npm run e2e:pigura`, and as for T90 to T92
+**Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`, `web/e2e-pigura/`
