@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -74,8 +76,16 @@ func (u Users) All(ctx context.Context) ([]User, error) {
 	return users, nil
 }
 
+// storable says whether PostgreSQL can keep this text. If it can't, no row contains it.
+func storable(text string) bool {
+	return utf8.ValidString(text) && !strings.ContainsRune(text, 0)
+}
+
 // Authenticate returns the user with this email address and password, or ErrWrongLogin.
 func (u Users) Authenticate(ctx context.Context, email, password string) (User, error) {
+	if !storable(email) {
+		return User{}, ErrWrongLogin
+	}
 	user, hash := User{}, nobodysHash
 	err := u.DB.QueryRow(ctx, "SELECT id, email, created_at, password_hash FROM users WHERE email = $1", email).
 		Scan(&user.ID, &user.Email, &user.CreatedAt, &hash)

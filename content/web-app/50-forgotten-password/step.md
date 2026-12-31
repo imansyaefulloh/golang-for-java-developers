@@ -33,7 +33,7 @@ One command does all the work:
 - **`ON CONFLICT`** replaces an older token. You know it from chapter 42.
 - **`WHERE`** at the end allows a new token only after a minute. Otherwise, a stranger could fill somebody's mailbox by clicking all day.
 
-If nothing was written, the function returns `ErrNotFound`. It doesn't matter which reason it was.
+If nothing was written, the function returns `ErrNotFound`. It doesn't matter which reason it was. `storable` is the check from chapter 33.
 
 ### Work in the background
 

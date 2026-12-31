@@ -30,6 +30,7 @@ The number of the gallery connects the folder with the row.
 
 - **`Store`** needs only a folder. A test gives it a temporary one, so there is no interface and no fake.
 - **`List`** skips everything that isn't a photo. A missing folder isn't an error: this gallery has no photos yet.
+- **`possible`** refuses names that no file can have. Otherwise, the system would report another error than "not found", and the visitor would get a `500` for a wrong address.
 - **`Path`** prepares a name for an address, for example `boat%20%281%29.jpg` for `boat (1).jpg`.
 
 ### Send a photo

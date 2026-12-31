@@ -22,8 +22,10 @@ func TestCreateReset(t *testing.T) {
 	if _, err := (Users{db}).Create(t.Context(), "dewi@mail.example", "correct horse"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := resets.Create(t.Context(), "nobody@mail.example"); !errors.Is(err, ErrNotFound) {
-		t.Errorf("unknown address: error %v", err)
+	for _, unknown := range []string{"nobody@mail.example", "dewi\x00@mail.example", "dewi\xff@mail.example"} {
+		if _, err := resets.Create(t.Context(), unknown); !errors.Is(err, ErrNotFound) {
+			t.Errorf("%q: error %v", unknown, err)
+		}
 	}
 	first, err := resets.Create(t.Context(), "dewi@mail.example")
 	if err != nil {

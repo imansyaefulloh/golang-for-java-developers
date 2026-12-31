@@ -23,6 +23,8 @@ The simple version would first look for the user, return an error if there is no
 
 `nobodysHash` is a hash of a random text that nobody knows. A test makes sure that its cost stays the same as that of real hashes.
 
+`storable` deals with a surprise: a Go string can contain any byte, but PostgreSQL refuses a zero byte in a text. A form can send one as `%00`. Without this check, the visitor would read "Something went wrong" instead of "The email address or the password is wrong". Here, a fast answer tells nothing, because nobody can have such an address.
+
 ### The form
 
 Both forms are read in the same way, so that code moves to a function:

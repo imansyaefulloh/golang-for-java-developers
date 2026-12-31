@@ -50,7 +50,7 @@ func TestOpen(t *testing.T) {
 	if content, err := io.ReadAll(file); string(content) != "1/a.jpg" || err != nil {
 		t.Errorf("read %q and error %v", content, err)
 	}
-	for _, name := range []string{"b.jpg", "notes.txt", ""} {
+	for _, name := range []string{"b.jpg", "notes.txt", "", "a\x00.jpg", strings.Repeat("a", 252) + ".jpg"} {
 		if _, err := store.Open(1, name); !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("%q: error %v", name, err)
 		}
@@ -171,7 +171,7 @@ func TestDelete(t *testing.T) {
 	if err := store.Delete(1, "a.jpg"); err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"a.jpg", "../2/c.jpg", "notes.txt", ""} {
+	for _, name := range []string{"a.jpg", "../2/c.jpg", "notes.txt", "", "a\x00.jpg", strings.Repeat("a", 252) + ".jpg"} {
 		if err := store.Delete(1, name); !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("%q: error %v", name, err)
 		}
