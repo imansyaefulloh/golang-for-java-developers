@@ -2,7 +2,9 @@
 
 A website that teaches Go to people who already know Java. Each lesson explains one topic and solves the same task in both languages, side by side. You can edit and run both versions in the browser and compare their output.
 
-**Status:** all 28 lessons are written. The site is at <https://golang-for-java-developers.imans.dev>, and it also runs on your own computer.
+After the lessons, there are two guided projects that you build on your own computer: a URL shortener in 8 steps, and Pigura, a photo gallery with its own server.
+
+**Status:** all 28 lessons and the URL shortener are written. Of the photo gallery, sections 1 to 3 of 26 are written. The site is at <https://golang-for-java-developers.imans.dev>, and it also runs on your own computer.
 
 ## Run it on your computer
 
@@ -13,7 +15,7 @@ cp .env.example .env
 docker compose -f compose.yaml -f compose.dev.yaml up --build --wait
 ```
 
-Then open <http://127.0.0.1:3300>. Changes in `web/src` and `content/lessons` appear at once. After changing the server, packages or settings, repeat the second command. The first build takes a few minutes.
+Then open <http://127.0.0.1:3300>. Changes in `web/src` and `content` appear at once. After changing the server, packages or settings, repeat the second command. The first build takes a few minutes.
 
 If a port is taken, set `WEB_PORT` or `API_PORT` in `.env`. To stop everything:
 
@@ -28,6 +30,18 @@ Each folder in `content/lessons` is one lesson, with its text, both programs and
 ```bash
 cd server && go run ./cmd/lessoncheck ../content/lessons
 ```
+
+### Guided projects
+
+The steps of the URL shortener are in `content/project`, and the chapters of the photo gallery in `content/web-app`. The [lesson guide](docs/lesson-guide.md#chapters-of-the-web-app) explains the format of the chapters. The finished apps are in `projects`, with the Spring code that the texts show.
+
+This follows both projects like a reader, and compiles and tests the code after every step. It needs Go 1.27:
+
+```bash
+projects/check-steps.sh
+```
+
+After a change to a chapter, `projects/check-steps.sh --write` updates `projects/pigura`.
 
 ## Tests
 
@@ -55,10 +69,15 @@ cd server && go test -race ./...
 tests/sandbox/check.sh
 ```
 
+## Production
+
+The production setup runs the images behind a web server that you already have. It needs gVisor and the settings from `.env.example`. [Deployment](docs/deployment.md) describes all of it.
+
 ## Documentation
 
 - [Intent](docs/intent/golang-for-java-developers.md): why this project exists
 - [Spec](docs/SPEC.md): what is being built, and the rules it follows
+- [Spec of the web app course](docs/SPEC-web-app.md): the sections and chapters of the photo gallery
 - [Deployment](docs/deployment.md): how the site gets onto the server, and what to do there
 - [Plan](docs/tasks/plan.md) and [tasks](docs/tasks/todo.md): the order of the work, and what is done
 
