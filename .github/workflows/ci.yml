@@ -61,6 +61,8 @@ jobs:
         run: go run ./cmd/lessoncheck ../content/lessons
       - name: Run the programs of the guided project
         run: go run ./cmd/lessoncheck ../content/project
+      - name: Run the programs of the web app course
+        run: go run ./cmd/lessoncheck ../content/web-app
       - name: Check that the sandbox attacks compile
         run: go vet .
         working-directory: tests/sandbox
@@ -97,7 +99,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: 1.27.x
-          cache-dependency-path: projects/url-shortener/go.sum
+          cache-dependency-path: projects/*/go.sum
       - name: Check the formatting
         run: test -z "$(gofmt -l . | tee /dev/stderr)"
       - run: go vet ./...
@@ -105,16 +107,20 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
       - run: ./check.sh
-      - name: Follow all steps like a reader
+      - name: Follow all steps of both projects like a reader
         run: ../check-steps.sh
 
-  # The Spring code that the guided project shows next to its Go code.
+  # The Spring code that the guided projects show next to their Go code.
   spring:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [url-shortener-spring, pigura-spring]
     defaults:
       run:
-        working-directory: projects/url-shortener-spring
+        working-directory: projects/${{ matrix.project }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -124,7 +130,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-          cache-dependency-path: projects/url-shortener-spring/pom.xml
+          cache-dependency-path: projects/${{ matrix.project }}/pom.xml
       - run: mvn --batch-mode --no-transfer-progress verify
 
   # Hostile programs, which must not get out of the sandbox.
