@@ -1,14 +1,22 @@
-{{define "title"}}{{.Title}}{{end}}
+{{define "title"}}{{.Gallery.Title}}{{end}}
 
 {{define "content"}}
-<h1>{{.Title}}</h1>
+<h1>{{.Gallery.Title}}</h1>
+{{if .Mine}}
+<p>
+  {{if .Gallery.Published}}Everybody can see this gallery.{{else}}Only you can see this gallery.{{end}}
+  <a href="/galleries/{{.Gallery.ID}}/edit">Edit</a>
+</p>
+{{end}}
 {{if .Photos}}
-<p>Photos: {{len .Photos}}</p>
-<ol>
+<div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
   {{range .Photos}}
-  <li>{{.}}</li>
+  <a href="/galleries/{{$.Gallery.ID}}/photos/{{.Path}}">
+    <img src="/galleries/{{$.Gallery.ID}}/photos/{{.Path}}" alt="Photo {{.Number}}" loading="lazy"
+      class="aspect-square w-full rounded object-cover">
+  </a>
   {{end}}
-</ol>
+</div>
 {{else}}
 <p>There are no photos yet.</p>
 {{end}}

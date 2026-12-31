@@ -1,0 +1,15 @@
+{{define "title"}}New gallery{{end}}
+
+{{define "content"}}
+<h1>New gallery</h1>
+<form method="post" action="/galleries" class="max-w-sm space-y-4">
+  <div>
+    <label for="title" class="font-bold">Title</label>
+    <input id="title" name="title" value="{{.Gallery.Title}}" required maxlength="100" autofocus
+      {{if .Problem}}aria-invalid="true" aria-describedby="problem"{{end}}
+      class="mt-1 w-full rounded border border-stone-400 bg-white p-2">
+    {{with .Problem}}<p id="problem" class="text-red-700">{{.}}</p>{{end}}
+  </div>
+  <button class="cursor-pointer rounded bg-teal-700 px-4 py-2 font-bold text-white hover:bg-teal-800">Create the gallery</button>
+</form>
+{{end}}

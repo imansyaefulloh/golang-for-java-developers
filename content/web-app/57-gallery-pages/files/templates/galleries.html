@@ -1,0 +1,10 @@
+{{define "title"}}Galleries{{end}}
+
+{{define "content"}}
+<h1>Galleries</h1>
+{{range .}}
+<p><a href="/galleries/{{.ID}}">{{.Title}}</a></p>
+{{else}}
+<p>Nobody has published a gallery yet.</p>
+{{end}}
+{{end}}

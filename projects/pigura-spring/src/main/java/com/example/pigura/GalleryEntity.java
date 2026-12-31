@@ -31,6 +31,10 @@ class GalleryEntity {
         this.owner = owner;
     }
 
+    Long getId() {
+        return id;
+    }
+
     String getTitle() {
         return title;
     }

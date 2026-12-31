@@ -6,8 +6,6 @@ import (
 	"net/url"
 	"strings"
 	"testing"
-
-	"example.com/pigura/internal/models"
 )
 
 func TestNavigationKnowsTheUser(t *testing.T) {
@@ -55,6 +53,7 @@ func TestWhoMayOpenWhat(t *testing.T) {
 		stranger, visitor string // where they are sent to
 	}{
 		{"/account", "/sign-in", ""},
+		{"/account/galleries", "/sign-in", ""},
 		{"/sign-in", "", "/account"},
 		{"/sign-up", "", "/account"},
 		{"/contact", "", ""},
@@ -73,7 +72,6 @@ func TestWhoMayOpenWhat(t *testing.T) {
 }
 
 func TestSignOutEverywhere(t *testing.T) {
-	budi := fakeUser{models.User{ID: 2, Email: "budi@mail.example"}, "correct horse"}
 	app := newApp(dewi, budi)
 	signIn := func(email string) *httptest.ResponseRecorder {
 		return post(app, "/sign-in", url.Values{"email": {email}, "password": {"correct horse"}})

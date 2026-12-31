@@ -12,6 +12,11 @@ var notices = map[string]string{
 	"welcome":               "Welcome to Pigura!",
 	"signed-out":            "You are signed out.",
 	"signed-out-everywhere": "You are signed out on all devices.",
+	"gallery-created":       "Your gallery is ready.",
+	"gallery-saved":         "Your changes are saved.",
+	"gallery-deleted":       "Your gallery is deleted.",
+	"photo-deleted":         "The photo is deleted.",
+	"photos-saved":          "Your photos are saved.",
 	"password-changed":      "Your password is changed. Sign in with the new one.",
 }
 

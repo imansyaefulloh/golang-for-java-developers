@@ -1,0 +1,14 @@
+{{define "title"}}Your galleries{{end}}
+
+{{define "content"}}
+<h1>Your galleries</h1>
+{{range .}}
+<p>
+  <a href="/galleries/{{.ID}}">{{.Title}}</a>
+  ({{if .Published}}published{{else}}private{{end}})
+</p>
+{{else}}
+<p>You have no galleries yet.</p>
+{{end}}
+<p><a href="/galleries/new">Create a gallery</a></p>
+{{end}}

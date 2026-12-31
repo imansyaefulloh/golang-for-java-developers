@@ -5,16 +5,19 @@ import (
 
 	"example.com/pigura/internal/email"
 	"example.com/pigura/internal/models"
+	"example.com/pigura/internal/photos"
 )
 
 // App has everything that the handlers need.
 type App struct {
-	DB       Database
-	Users    UserStore
-	Sessions SessionStore
-	Resets   ResetStore
-	Mailer   Mailer
-	Jobs     *Jobs
+	DB        Database
+	Users     UserStore
+	Sessions  SessionStore
+	Resets    ResetStore
+	Galleries GalleryStore
+	Photos    photos.Store
+	Mailer    Mailer
+	Jobs      *Jobs
 	// BaseURL is the address of the app, for links in emails.
 	BaseURL string
 	// SecureCookies must be true on a server with HTTPS.
@@ -39,6 +42,16 @@ type SessionStore interface {
 type ResetStore interface {
 	Create(ctx context.Context, email string) (token string, err error)
 	ChangePassword(ctx context.Context, token, password string) error
+}
+
+// GalleryStore keeps the galleries.
+type GalleryStore interface {
+	Create(ctx context.Context, userID int64, title string) (models.Gallery, error)
+	Find(ctx context.Context, id int64) (models.Gallery, error)
+	Update(ctx context.Context, g models.Gallery) error
+	Delete(ctx context.Context, id int64) error
+	ByUser(ctx context.Context, userID int64) ([]models.Gallery, error)
+	Published(ctx context.Context, limit int) ([]models.Gallery, error)
 }
 
 // Mailer sends emails.

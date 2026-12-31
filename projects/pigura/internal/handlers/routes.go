@@ -33,11 +33,25 @@ func (a App) Routes() http.Handler {
 	r.Route("/account", func(r chi.Router) {
 		r.Use(noStore, requireUser)
 		r.Get("/", showAccount)
+		r.Get("/galleries", handle(a.listMine))
 		r.Post("/sign-out-everywhere", handle(a.signOutEverywhere))
 	})
 	r.Route("/galleries", func(r chi.Router) {
 		r.Use(noStore)
-		r.Get("/{id}", showGallery)
+		r.Get("/", handle(a.listPublished))
+		r.Get("/{id}", handle(a.showGallery))
+		r.Get("/{id}/photos/{name}", handle(a.showPhoto))
+		r.Group(func(r chi.Router) {
+			r.Use(requireUser)
+			r.Get("/new", newGallery)
+			r.Post("/", handle(a.createGallery))
+			r.Get("/{id}/edit", a.forOwner(a.editGallery))
+			r.Post("/{id}", a.forOwner(a.updateGallery))
+			r.Post("/{id}/photos", a.forOwner(a.uploadPhotos))
+			r.Post("/{id}/photos/{name}/delete", a.forOwner(a.deletePhoto))
+			r.Get("/{id}/delete", a.forOwner(a.askBeforeDeleting))
+			r.Post("/{id}/delete", a.forOwner(a.deleteGallery))
+		})
 	})
 	return r
 }

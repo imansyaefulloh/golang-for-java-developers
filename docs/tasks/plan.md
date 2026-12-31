@@ -21,6 +21,7 @@ Status: approved on 2026-12-27
 | 9. Web app, stage 2 | T90–T99 | Sections 4 to 8 of the second project: styled pages and a sign-up form | M4 |
 | 10. Web app, stage 3 | T100–T107 | Sections 9 to 14 of the second project: PostgreSQL, passwords, users and sessions | M4 |
 | 11. Web app, stage 4 | T108–T115 | Sections 15 to 20 of the second project: joins, migrations, emails, forgotten passwords and errors | M4 |
+| 12. Web app, stage 5 | T116–T120 | Sections 21 and 22 of the second project: galleries and photos | M4 |
 
 ## Dependencies
 

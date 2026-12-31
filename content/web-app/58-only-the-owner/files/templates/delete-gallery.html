@@ -1,0 +1,10 @@
+{{define "title"}}Delete {{.Title}}{{end}}
+
+{{define "content"}}
+<h1>Delete “{{.Title}}”?</h1>
+<p>You can't bring a deleted gallery back.</p>
+<form method="post" action="/galleries/{{.ID}}/delete">
+  <button class="cursor-pointer rounded bg-red-700 px-4 py-2 font-bold text-white hover:bg-red-800">Delete the gallery</button>
+  <a href="/galleries/{{.ID}}/edit" class="ml-4">Keep it</a>
+</form>
+{{end}}
