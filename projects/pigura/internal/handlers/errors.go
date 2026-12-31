@@ -5,6 +5,8 @@ import (
 	"errors"
 	"log"
 	"net/http"
+
+	"example.com/pigura/internal/models"
 )
 
 // visitorError is a problem that the visitor may read about. The cause is only for the log.
@@ -28,6 +30,10 @@ func handle(f func(w http.ResponseWriter, r *http.Request) error) http.HandlerFu
 	return func(w http.ResponseWriter, r *http.Request) {
 		err := f(w, r)
 		if err == nil {
+			return
+		}
+		if errors.Is(err, models.ErrNotFound) {
+			notFound(w, r)
 			return
 		}
 		if problem, ok := errors.AsType[*visitorError](err); ok {

@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"example.com/pigura/internal/models"
 )
 
 func TestHandle(t *testing.T) {
@@ -41,6 +43,18 @@ func TestHandle(t *testing.T) {
 				t.Errorf("the page has the number %q, and the log is %q", number, out)
 			}
 		})
+	}
+}
+
+func TestHandleNotFound(t *testing.T) {
+	w := httptest.NewRecorder()
+	out := logged(t, func() {
+		handle(func(http.ResponseWriter, *http.Request) error {
+			return fmt.Errorf("find a gallery: %w", models.ErrNotFound)
+		})(w, httptest.NewRequest("GET", "/galleries/7", nil))
+	})
+	if w.Code != http.StatusNotFound || !strings.Contains(w.Body.String(), "There is no page at /galleries/7.") || out != "" {
+		t.Errorf("got %d %q, and the log is %q", w.Code, w.Body, out)
 	}
 }
 

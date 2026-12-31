@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"slices"
 
 	"example.com/pigura/internal/email"
 	"example.com/pigura/internal/models"
@@ -119,4 +120,62 @@ type fakeMailer struct {
 func (m *fakeMailer) Send(_ context.Context, message email.Message) error {
 	m.sent = append(m.sent, message)
 	return m.err
+}
+
+// fakeGalleries keeps galleries in memory. With err, nothing works.
+type fakeGalleries struct {
+	all []models.Gallery
+	err error
+}
+
+func (s *fakeGalleries) Create(_ context.Context, userID int64, title string) (models.Gallery, error) {
+	g := models.Gallery{ID: int64(len(s.all) + 1), UserID: userID, Title: title}
+	if s.err == nil {
+		s.all = append(s.all, g)
+	}
+	return g, s.err
+}
+
+func (s *fakeGalleries) Find(_ context.Context, id int64) (models.Gallery, error) {
+	for _, g := range s.all {
+		if g.ID == id && s.err == nil {
+			return g, nil
+		}
+	}
+	return models.Gallery{}, cmp.Or(s.err, models.ErrNotFound)
+}
+
+func (s *fakeGalleries) Update(_ context.Context, changed models.Gallery) error {
+	for i, g := range s.all {
+		if g.ID == changed.ID && s.err == nil {
+			s.all[i] = changed
+			return nil
+		}
+	}
+	return cmp.Or(s.err, models.ErrNotFound)
+}
+
+func (s *fakeGalleries) ByUser(_ context.Context, userID int64) ([]models.Gallery, error) {
+	return s.filter(func(g models.Gallery) bool { return g.UserID == userID })
+}
+
+func (s *fakeGalleries) Published(_ context.Context, _ int) ([]models.Gallery, error) {
+	return s.filter(func(g models.Gallery) bool { return g.Published })
+}
+
+func (s *fakeGalleries) filter(keep func(models.Gallery) bool) ([]models.Gallery, error) {
+	var found []models.Gallery
+	for _, g := range s.all {
+		if keep(g) {
+			found = append(found, g)
+		}
+	}
+	return found, s.err
+}
+
+func (s *fakeGalleries) Delete(_ context.Context, id int64) error {
+	if s.err == nil {
+		s.all = slices.DeleteFunc(s.all, func(g models.Gallery) bool { return g.ID == id })
+	}
+	return s.err
 }

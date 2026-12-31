@@ -9,7 +9,7 @@ docker compose up -d --wait
 go run .
 ```
 
-The app never sends a real email without other settings. You find its emails at <http://localhost:8025>. `.env.example` lists all settings.
+The app never sends a real email without other settings. You find its emails at <http://localhost:8025>. Photos are in the folder `uploads`. `.env.example` lists all settings.
 
 This runs its tests:
 
@@ -27,4 +27,4 @@ This uses the app in a browser, from the folder `web` of the repository. It need
 npm run e2e:pigura
 ```
 
-Don't change the files here. They come from the chapters in `content/web-app`, and `../check-steps.sh --write` writes them again.
+Don't change the files here, except `.env` and `uploads`. They come from the chapters in `content/web-app`, and `../check-steps.sh --write` writes them again.

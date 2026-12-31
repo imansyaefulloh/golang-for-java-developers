@@ -11,6 +11,7 @@ import (
 	"example.com/pigura/internal/email"
 	"example.com/pigura/internal/handlers"
 	"example.com/pigura/internal/models"
+	"example.com/pigura/internal/photos"
 )
 
 func main() {
@@ -27,6 +28,8 @@ func main() {
 		Users:         models.Users{DB: db},
 		Sessions:      models.Sessions{DB: db},
 		Resets:        models.Resets{DB: db},
+		Galleries:     models.Galleries{DB: db},
+		Photos:        photos.Store{Dir: cmp.Or(os.Getenv("PHOTOS_DIR"), "uploads")},
 		Mailer:        mailer,
 		Jobs:          &handlers.Jobs{},
 		BaseURL:       cmp.Or(os.Getenv("BASE_URL"), "http://localhost:4000"),

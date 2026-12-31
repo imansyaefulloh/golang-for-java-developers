@@ -1,3 +1,4 @@
+// Package models has the data of the app and its rules.
 package models
 
 // Question is something that visitors often ask.

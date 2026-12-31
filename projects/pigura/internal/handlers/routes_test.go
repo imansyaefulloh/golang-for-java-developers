@@ -5,9 +5,12 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"example.com/pigura/internal/models"
+	"example.com/pigura/internal/photos"
 )
 
-// newApp returns an app with these users.
+// newApp returns an app with these users. The first one has two galleries, and only one is published.
 func newApp(all ...fakeUser) App {
 	users := &fakeUsers{all: all}
 	return App{
@@ -15,9 +18,14 @@ func newApp(all ...fakeUser) App {
 		Users:    users,
 		Sessions: &fakeSessions{users: users, tokens: map[string]int64{}},
 		Resets:   &fakeResets{users: users},
-		Mailer:   &fakeMailer{},
-		Jobs:     &Jobs{},
-		BaseURL:  "https://pigura.example",
+		Galleries: &fakeGalleries{all: []models.Gallery{
+			{ID: 1, UserID: 1, Title: "A day at the sea", Published: true},
+			{ID: 2, UserID: 1, Title: "Birthday"},
+		}},
+		Photos:  photos.Store{Dir: "no-such-folder"},
+		Mailer:  &fakeMailer{},
+		Jobs:    &Jobs{},
+		BaseURL: "https://pigura.example",
 	}
 }
 
@@ -46,8 +54,9 @@ func TestRoutes(t *testing.T) {
 		{"GET", "/reset-sent", http.StatusOK, "If this address has an account"},
 		{"GET", "/account", http.StatusSeeOther, ""},
 		{"GET", "/sign-out", http.StatusMethodNotAllowed, ""},
-		{"GET", "/galleries/1", http.StatusOK, "<li>Boats in the harbor</li>"},
-		{"GET", "/galleries/2", http.StatusOK, "There are no photos yet."},
+		{"GET", "/galleries", http.StatusOK, `<a href="/galleries/1">A day at the sea</a>`},
+		{"GET", "/galleries/1", http.StatusOK, "<h1>A day at the sea</h1>"},
+		{"GET", "/galleries/2", http.StatusNotFound, "Page not found"},
 		{"GET", "/galleries/3", http.StatusNotFound, "Page not found"},
 		{"GET", "/galleries/cats", http.StatusNotFound, "Page not found"},
 		{"GET", "/nope", http.StatusNotFound, "There is no page at /nope."},

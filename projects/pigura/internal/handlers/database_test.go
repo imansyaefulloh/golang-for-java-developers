@@ -18,7 +18,7 @@ func newRealApp(t *testing.T) App {
 		t.Fatal(err)
 	}
 	t.Cleanup(db.Close)
-	return App{DB: db, Users: models.Users{DB: db}, Sessions: models.Sessions{DB: db}}
+	return App{DB: db, Users: models.Users{DB: db}, Sessions: models.Sessions{DB: db}, Galleries: models.Galleries{DB: db}}
 }
 
 func TestSignUpReachesTheDatabase(t *testing.T) {
