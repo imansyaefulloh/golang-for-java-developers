@@ -570,3 +570,73 @@ The owner approved `docs/SPEC-url-shortener.md` on 2026-12-27.
 
 **Verify:** `cd web && npm test -- --run && npm run e2e`
 **Depends on:** T73 · **Size:** M · **Files:** `web/src/pages/HomePage.tsx`, `web/src/features/home/`
+
+## Phase 8: Build a web app, stage 1 (M4)
+
+Spec: [SPEC-web-app.md](../SPEC-web-app.md). Every chapter also follows the [lesson guide](../lesson-guide.md): its tone, checked claims, and tried suggestions.
+
+### [x] T79: The spec
+- [x] The owner has approved the spec for the web app course.
+
+**Depends on:** T78 · **Size:** M · **Files:** `docs/SPEC-web-app.md`
+
+### [ ] T80: Read a course whose files change
+- [ ] Each chapter's files replace those of the chapters before it. Chapters can also delete files.
+- [ ] A text can show a whole file, or only its changed lines with their surroundings.
+- [ ] A wrong section, a file that didn't change, or one that isn't shown stops the build.
+
+**Verify:** `cd web && npm test -- --run src/features/project`
+**Depends on:** T79 · **Size:** M · **Files:** `web/projectPlugin.ts`, `web/src/features/project/`
+
+### [ ] T81: Chapter pages
+- [ ] `/web-app/<chapter>` shows text, changed lines and Spring, or the lesson page if a program runs here.
+- [ ] Added and removed lines are marked with signs and for screen readers, not only with color. A button copies the whole file.
+- [ ] The lesson menu shows the sections closed, except the current one.
+
+**Verify:** `cd web && npm test -- --run src/pages src/features`
+**Depends on:** T80 · **Size:** M · **Files:** `web/src/pages/`, `web/src/features/lesson/`, `web/src/features/progress/`
+
+### [ ] T82: The course on the home page
+- [ ] Written sections can be opened and show their progress. The others are listed as coming, without a link.
+- [ ] It works from 320 px up, in both themes and with the keyboard.
+
+**Verify:** `cd web && npm test -- --run src/pages/HomePage.test.tsx`
+**Depends on:** T81 · **Size:** S · **Files:** `web/src/pages/HomePage.tsx`, `web/src/features/home/`
+
+### [ ] T83: Follow the chapters like a reader
+- [ ] `projects/check-steps.sh` follows both projects, including commands and deleted files, and tests the code after every chapter.
+- [ ] It writes the result to `projects/pigura/`, or fails if that folder is different.
+
+**Verify:** `projects/check-steps.sh`
+**Depends on:** T80 · **Size:** S · **Files:** `projects/check-steps.sh`
+
+### [ ] T84: Section 1, First steps
+- [ ] Chapters 1 and 2. The first names and links the course that inspired the order of topics.
+
+### [ ] T85: Section 2, More pages
+- [ ] Chapters 3 to 6. Restarting works with `air`, without an entry in `go.mod`.
+
+### [ ] T86: Section 3, Routers
+- [ ] Chapters 7 to 9. The app uses chi, and tests cover all of its routes.
+
+For T84 to T86:
+
+**Verify:** `projects/check-steps.sh`, `go run ./cmd/lessoncheck ../content/web-app` in `server/`, and following the text by hand
+**Depends on:** T82, T83 · **Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`
+
+### [ ] T87: Spring code for sections 1 to 3
+- [ ] A small Spring project has a controller, a servlet, a filter and a test, and CI runs its tests.
+
+**Verify:** its Maven build
+**Depends on:** T79 · **Size:** S · **Files:** `projects/pigura-spring/`, `.github/workflows/ci.yml`
+
+### [ ] T88: Check stage 1 as a whole
+- [ ] The browser and accessibility checks cover the nine chapters, and CI runs everything above.
+
+**Verify:** `cd web && npm run e2e`
+**Depends on:** T84, T85, T86, T87 · **Size:** S · **Files:** `web/e2e/`, `.github/workflows/ci.yml`
+
+### [ ] T89: Review stage 1 [You]
+- [ ] The owner has read the nine chapters and approved the format. No other chapter is written before that.
+
+**Depends on:** T88 · **Size:** M · **Files:** corrections
