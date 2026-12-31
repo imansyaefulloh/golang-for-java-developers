@@ -1,0 +1,10 @@
+SHA-256, the start of it
+dewi  a941a4c4fd0c01cd
+budi  a941a4c4fd0c01cd
+citra e807b101a1033737
+Slow, with a salt
+dewi  88ca944d64aef1d7
+budi  b9d77ae0ef15b2e7
+citra 71b0b02514d4a33d
+Guessing the first hash
+the password is sunshine
