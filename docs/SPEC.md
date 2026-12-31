@@ -479,6 +479,10 @@ New behavior starts with a failing test. There is no overall coverage target, bu
 - [x] A shortened URL redirects, and still does after a restart.
 - [ ] The owner has built the app by following the steps.
 
+### M4: Build a web app
+
+Approved on 2026-12-31. The second guided project, a photo gallery in 72 chapters, has [its own spec](SPEC-web-app.md) with the success criteria.
+
 ## Out of Scope (Deferred)
 
 | Idea | Why not now |
