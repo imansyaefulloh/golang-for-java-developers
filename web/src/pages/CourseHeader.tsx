@@ -15,8 +15,7 @@ export function CourseHeader({ page, children }: { page: CoursePage; children?: 
       </Link>
       <LessonMenu key={page.path} current={page.path} />
       <PageHeading title={page.title} className="min-w-0 flex-1 text-lg leading-tight font-semibold max-sm:order-last max-sm:basis-full max-sm:px-1 lg:truncate">
-        {page.path.startsWith("/project/") ? "Step " : ""}
-        {page.number}. {page.title}
+        {page.heading}
       </PageHeading>
       <ThemeButton />
       {children}

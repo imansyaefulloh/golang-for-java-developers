@@ -7,3 +7,7 @@ declare module "virtual:project" {
   import type { StepContent, StepInfo } from "@/features/project/projectFiles";
   export const steps: (StepInfo & { load: () => Promise<StepContent> })[];
 }
+
+declare module "virtual:web-app" {
+  export { steps } from "virtual:project";
+}

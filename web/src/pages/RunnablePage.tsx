@@ -1,7 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { CodePanel } from "@/features/editor/CodePanel";
 import { useSavedCode } from "@/features/editor/useSavedCode";
-import { Explanation } from "@/features/lesson/Explanation";
 import { LessonLayout } from "@/features/lesson/LessonLayout";
 import { LessonNavigation } from "@/features/lesson/LessonNavigation";
 import type { CoursePage } from "@/features/lesson/course";
@@ -12,7 +11,7 @@ import { RunBothButton } from "@/features/runner/RunBothButton";
 import { isActive, useRun, useRunsOff } from "@/features/runner/useRun";
 import { CourseHeader } from "./CourseHeader";
 
-type Props = { page: CoursePage; explanation: string } & Pick<LessonContent, "code" | "mode">;
+type Props = { page: CoursePage; explanation: ReactNode } & Pick<LessonContent, "code" | "mode">;
 
 /** A text next to a Java and a Go program that can be changed and run. */
 export function RunnablePage({ page, explanation, code, mode }: Props) {
@@ -44,7 +43,7 @@ export function RunnablePage({ page, explanation, code, mode }: Props) {
         </p>
       )}
       <LessonLayout
-        explanation={<Explanation text={explanation} />}
+        explanation={explanation}
         panel={(language, className) => (
           <CodePanel
             key={language}

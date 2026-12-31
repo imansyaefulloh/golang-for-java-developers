@@ -24,7 +24,15 @@ export function App() {
         path="/project/:slug"
         element={
           <Loading>
-            <ProjectPage />
+            <ProjectPage project="project" />
+          </Loading>
+        }
+      />
+      <Route
+        path="/web-app/:slug"
+        element={
+          <Loading>
+            <ProjectPage project="web-app" />
           </Loading>
         }
       />

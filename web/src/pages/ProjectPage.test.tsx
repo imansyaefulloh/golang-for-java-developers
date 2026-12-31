@@ -55,8 +55,32 @@ describe("a step of the project", () => {
     expect(screen.getByText(`0 of ${allLessons.length} done`)).toBeVisible();
   });
 
+  it("shows a chapter's changes, and copies the whole file", async () => {
+    const user = userEvent.setup();
+    await open("/web-app/headers");
+    expect(await screen.findByRole("heading", { level: 1, name: "Chapter 4. A contact page and response headers" })).toBeVisible();
+    const changes = screen.getByRole("group", { name: "Changes in main.go" });
+    expect(changes).toHaveTextContent('New: http.HandleFunc("/contact", contact)');
+    expect(changes).toHaveTextContent('Removed: fmt.Fprint(w, "<h1>Pigura</h1>');
+    await user.click(screen.getByRole("button", { name: "Copy whole file: main.go" }));
+    expect(await screen.findByText("Copied")).toBeVisible();
+    expect(await navigator.clipboard.readText()).toMatch(/^package main\n[\s\S]*\n}\n$/);
+  });
+
+  it("opens only the current section in the menu", async () => {
+    await open("/web-app/headers");
+    await userEvent.click(await screen.findByRole("button", { name: "Lessons" }));
+    const menu = within(screen.getByRole("navigation", { name: "All lessons" }));
+    expect(menu.getByText("2. More pages").closest("details")).toHaveAttribute("open");
+    expect(menu.getByText("3. Routers").closest("details")).not.toHaveAttribute("open");
+    expect(menu.getByRole("link", { name: /A contact page/ })).toHaveAttribute("aria-current", "page");
+  });
+
   it("shows help for an unknown step", async () => {
-    await open("/project/nope");
-    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeVisible();
+    for (const path of ["/project/nope", "/web-app/nope"]) {
+      const { unmount } = await open(path);
+      expect(await screen.findByRole("heading", { name: "Page not found" })).toBeVisible();
+      unmount();
+    }
   });
 });

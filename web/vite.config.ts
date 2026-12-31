@@ -4,11 +4,18 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 import { lessonsPlugin } from "./lessonsPlugin.ts";
 import { projectPlugin } from "./projectPlugin.ts";
+import { webAppSections } from "./src/features/webApp/sections.ts";
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
 
 export default defineConfig({
-  plugins: [lessonsPlugin(path("../content/lessons")), projectPlugin(path("../content/project"), path("../projects")), react(), tailwindcss()],
+  plugins: [
+    lessonsPlugin(path("../content/lessons")),
+    projectPlugin("project", path("../content/project"), path("../projects"), { app: "url-shortener", spring: "url-shortener-spring" }),
+    projectPlugin("web-app", path("../content/web-app"), path("../projects"), { spring: "pigura-spring", sections: webAppSections.map(({ id }) => id) }),
+    react(),
+    tailwindcss(),
+  ],
   resolve: {
     alias: { "@": path("./src") },
   },
