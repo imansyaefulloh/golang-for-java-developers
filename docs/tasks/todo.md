@@ -664,3 +664,26 @@ For T90 to T92:
 
 **Verify:** `projects/check-steps.sh`, `go run ./cmd/lessoncheck ../content/web-app` in `server/`, `mvn verify` in `projects/pigura-spring/`, the browser checks for the three chapters, and following the text by hand
 **Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`
+
+### [x] T93: Colors for HTML, and changes in moved files
+- [x] HTML in chapters has colors, also the gaps of templates. Only chapters with HTML load them.
+- [x] A text can show the changes of a file that moved to another folder.
+
+**Verify:** `cd web && npm test -- --run src/features src/pages`
+**Size:** S · **Files:** `web/src/features/lesson/`, `web/src/features/project/`
+
+### [x] T94: Section 5, chapter 13, Packages for models, views and handlers
+- [x] Models and handlers have packages of their own below `internal`. All pages stay the same.
+- [x] The tests notice a changed template, also with Go's test cache.
+
+**Depends on:** T93
+
+### [x] T95: Section 5, chapter 14, The way of a request
+- [x] The log shows the status and the duration, also for unknown pages and after a panic. A Spring filter is next to it.
+
+**Depends on:** T94
+
+For T94 and T95:
+
+**Verify:** as for T90 to T92
+**Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`
