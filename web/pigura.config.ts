@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -10,7 +12,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL: "http://localhost:4000", trace: "retain-on-failure" },
-  webServer: { command: "go run .", cwd: "../projects/pigura", url: "http://localhost:4000/health", timeout: 120_000 },
+  webServer: {
+    command: "go run .",
+    cwd: "../projects/pigura",
+    env: { PHOTOS_DIR: join(tmpdir(), "pigura-e2e-photos") },
+    url: "http://localhost:4000/health",
+    timeout: 120_000,
+  },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "phone", use: { ...devices["Pixel 7"], viewport: { width: 320, height: 640 } } },
