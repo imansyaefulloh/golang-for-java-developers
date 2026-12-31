@@ -57,5 +57,7 @@ if [ "${1:-}" = --write ]; then
   cp -r "$work/pigura/." pigura/
   echo "ok    wrote pigura/"
 else
+  styles=static/files/app.css # Created by pigura-styles.sh, and not a part of any chapter.
+  [ ! -e "pigura/$styles" ] || cp "pigura/$styles" "$work/pigura/$styles"
   compare pigura "$work/pigura"
 fi
