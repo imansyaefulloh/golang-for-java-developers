@@ -41,7 +41,7 @@ follow() {
 }
 
 compare() {
-  diff --recursive --exclude=README.md --exclude=check.sh --exclude=.dockerignore "$1" "$2"
+  diff --recursive --exclude=README.md --exclude=check.sh --exclude=.dockerignore --exclude=uploads --exclude=.env "$1" "$2"
   echo "ok    the result is the finished app"
 }
 
@@ -53,7 +53,7 @@ fi
 follow ../content/web-app "$work/pigura" -
 if [ "${1:-}" = --write ]; then
   mkdir -p pigura
-  find pigura -mindepth 1 -maxdepth 1 ! -name README.md -exec rm -r {} +
+  find pigura -mindepth 1 -maxdepth 1 ! -name README.md ! -name uploads ! -name .env -exec rm -r {} +
   cp -r "$work/pigura/." pigura/
   echo "ok    wrote pigura/"
 else
