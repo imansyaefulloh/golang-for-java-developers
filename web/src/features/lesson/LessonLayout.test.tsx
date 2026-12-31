@@ -23,7 +23,8 @@ describe("the language buttons for small screens", () => {
     expect(java).toHaveClass("max-lg:hidden");
     expect(go).not.toHaveClass("max-lg:hidden");
 
-    act(() => EditorView.findFromDOM(within(go).getByRole("textbox"))?.dispatch({ changes: { from: 0, insert: "// mine\n" } }));
+    const editor = await within(go).findByRole("textbox"); // It loads after the page.
+    act(() => EditorView.findFromDOM(editor)?.dispatch({ changes: { from: 0, insert: "// mine\n" } }));
     await userEvent.click(within(go).getByRole("button", { name: "Run Go" }));
     await userEvent.click(buttons.getByRole("button", { name: "Java" }));
     expect(buttons.getByRole("button", { name: "Java", pressed: true })).toBeVisible();
