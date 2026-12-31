@@ -63,6 +63,7 @@ function parseStep(folder: string, number: number, files: ReadonlyMap<string, st
 
   const own = new Map([...files].filter(([path]) => path.startsWith("files/")).map(([path, content]) => [path.slice("files/".length), content]));
   for (const [path, content] of own) if (state.app.get(path) === content) fail(`files/${path} is the same as before`);
+  const deleted = deletes === "none" ? [] : deletes.split(" ");
   const shown = new Set<string>();
   const copies: Record<string, string> = {};
   const read: Read = {
@@ -72,19 +73,20 @@ function parseStep(folder: string, number: number, files: ReadonlyMap<string, st
   };
   const text = body.trim().replace(/^```(\S+) (\S.*)\n([\s\S]*?)^```$/gm, (_, language: string, info: string, inside: string) => {
     if (inside !== "") fail(`the block "${info}" must be empty, because it shows a file`);
-    const { file } = blockInfo(info);
+    const { file, from = file } = blockInfo(info);
     if (!file) return `\`\`\`${language} ${info}\n${readSpring(info, read, fail)}\`\`\``;
     shown.add(file);
+    if (from && from !== file && !deleted.includes(from)) fail(`${from} was moved, so it must be deleted`);
     const content = read.file(file);
     if (!info.endsWith(" change")) return `\`\`\`${language} ${info}\n${content}\`\`\``;
     copies[file] = content;
-    return `\`\`\`${language} change=${file}\n${changedLines(read.before(file), content)}\`\`\``;
+    return `\`\`\`${language} change=${file}\n${changedLines(read.before(from ?? file), content)}\`\`\``;
   });
   for (const [path, content] of own) {
     if (!shown.has(path)) fail(`files/${path} isn't shown in the text`);
     state.app.set(path, content);
   }
-  for (const path of deletes === "none" ? [] : deletes.split(" ")) {
+  for (const path of deleted) {
     if (own.has(path) || !state.app.delete(path)) fail(`can't delete ${path}`);
     if (!body.includes(`\`${path}\``)) fail(`the text doesn't say that ${path} is deleted`);
   }

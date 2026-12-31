@@ -109,6 +109,7 @@ The chapters in `content/web-app` follow the same rules for tone, checked claims
 |---|---|
 | ```` ```go file=main.go ```` | The whole file |
 | ```` ```go file=main.go change ```` | The lines that changed since the last chapter |
+| ```` ```go file=internal/handlers/log.go from=log.go change ```` | The lines that changed in a file that the chapter moves. `deletes` names the old file |
 | ```` ```java spring=HomeController.java region=home ```` | A part of the Spring code in `projects/pigura-spring` |
 
 ````markdown

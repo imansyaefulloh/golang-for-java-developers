@@ -1,0 +1,24 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { highlightedLines, loadHtmlColors } from "./HighlightedCode";
+
+const show = (code: string, language: string) => render(<pre>{highlightedLines(code, language).map((line, i) => <div key={i}>{line}</div>)}</pre>);
+
+describe("highlightedLines", () => {
+  it("colors tags, values and the gaps of a template", async () => {
+    await loadHtmlColors();
+    const code = '<a href="/x">{{.Title}}</a>\n{{range .Photos}}\n<p title="{{.}}">text</p>';
+    const { container } = show(code, "html");
+    expect(screen.getAllByText("a")[0]).toHaveClass("tok-typeName");
+    expect(screen.getByText('"/x"')).toHaveClass("tok-string");
+    for (const gap of ["{{.Title}}", "{{range .Photos}}", "{{.}}"]) expect(screen.getByText(gap)).toHaveClass("tok-keyword");
+    expect(screen.getByText("text", { exact: false, selector: "div" })).toBeInTheDocument();
+    expect([...container.querySelectorAll("div")].map((line) => line.textContent).join("\n")).toBe(code);
+  });
+
+  it("leaves braces in Go alone, and other languages plain", () => {
+    show("x := [][]int{{1}}", "go");
+    expect(screen.queryByText("{{1}}")).not.toBeInTheDocument();
+    expect(highlightedLines("a: {{b}}", "yaml")).toEqual([["a: {{b}}"]]);
+  });
+});

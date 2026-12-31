@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"net/http"
@@ -7,10 +7,16 @@ import (
 	"testing"
 )
 
+// TestMain runs before the tests, which start in the folder of this package.
+func TestMain(m *testing.M) {
+	templates = "../../templates"
+	m.Run()
+}
+
 // send passes a request to the app, without a network.
 func send(method, path string) *httptest.ResponseRecorder {
 	w := httptest.NewRecorder()
-	newRouter().ServeHTTP(w, httptest.NewRequest(method, path, nil))
+	Routes().ServeHTTP(w, httptest.NewRequest(method, path, nil))
 	return w
 }
 

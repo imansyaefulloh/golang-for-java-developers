@@ -87,4 +87,13 @@ describe("a course whose files change", () => {
   ])("refuses %s", (_, files, problem) => {
     expect(() => parseCourse(files as Record<string, string>)).toThrow(problem);
   });
+
+  it("shows the changes of a moved file", () => {
+    const second = (info: string, header = "section: one\ndeletes: main.go\n") =>
+      parseCourse({ ...first, "02-b/step.md": chapter("b", `Move \`main.go\`.\n\n\`\`\`go ${info}\n\`\`\``, header), "02-b/files/web/main.go": "one\n2\n" })[1];
+    expect(second("file=web/main.go from=main.go change")).toMatchObject({ files: { "web/main.go": "one\n2\n" } });
+    expect(second("file=web/main.go from=main.go change")?.text).toContain("```go change=web/main.go\n one\n-two\n+2\n```");
+    expect(() => second("file=web/main.go from=gone.go change", "section: one\ndeletes: gone.go\n")).toThrow("gone.go is new");
+    expect(() => second("file=web/main.go from=main.go change", "section: one\n")).toThrow("main.go was moved, so it must be deleted");
+  });
 });

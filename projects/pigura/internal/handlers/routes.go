@@ -1,4 +1,5 @@
-package main
+// Package handlers answers the requests of the browser.
+package handlers
 
 import (
 	"net/http"
@@ -7,8 +8,8 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 )
 
-// newRouter returns all routes of the app.
-func newRouter() http.Handler {
+// Routes returns all routes of the app.
+func Routes() http.Handler {
 	r := chi.NewRouter()
 	r.Use(logRequests, middleware.Recoverer, middleware.GetHead)
 	r.NotFound(notFound)
