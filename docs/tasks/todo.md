@@ -920,3 +920,11 @@ For T121 to T127:
 
 **Verify:** `projects/check-steps.sh` with the three `TEST_` variables, `projects/check-production.sh`, `npm run e2e:pigura`, and as for T90 to T92
 **Size:** M each · **Files:** `content/web-app/`, `projects/`, `web/e2e-pigura/`, `web/src/`, `.github/workflows/ci.yml`
+
+### [x] T128: Odd bytes in email addresses and photo names
+- [x] A zero byte or invalid UTF-8 in an email address is a wrong login, and not an error of the server. The same check is in the form for a forgotten password.
+- [x] Photo names with a zero byte, or with more than 255 bytes, are unknown names (404), also when somebody deletes a photo.
+
+**Depends on:** T127
+**Verify:** `projects/check-steps.sh` with the three `TEST_` variables
+**Size:** S · **Files:** `content/web-app/` (chapters 33, 50 to 52, 59 to 62 and 70), `projects/pigura/`
