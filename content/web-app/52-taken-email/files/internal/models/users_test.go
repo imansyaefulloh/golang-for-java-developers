@@ -104,6 +104,8 @@ func TestAuthenticate(t *testing.T) {
 		{"nobody@mail.example", "correct horse"},
 		{"nobody@mail.example", ""},
 		{"' OR true --", "correct horse"},
+		{"dewi\x00@mail.example", "correct horse"}, // PostgreSQL refuses this byte in texts.
+		{"dewi\xff@mail.example", "correct horse"},
 	} {
 		if got, err := users.Authenticate(t.Context(), login[0], login[1]); got != (User{}) || !errors.Is(err, ErrWrongLogin) {
 			t.Errorf("%q: got %+v and error %v", login, got, err)

@@ -19,6 +19,9 @@ type Resets struct {
 // Create returns a token for the user with this email address. An older one no longer works.
 // It returns ErrNotFound if there is no such user, or if they got a token within the last minute.
 func (s Resets) Create(ctx context.Context, email string) (string, error) {
+	if !storable(email) {
+		return "", ErrNotFound
+	}
 	token, hash := newToken()
 	done, err := s.DB.Exec(ctx, `
 		INSERT INTO password_resets (token_hash, user_id, expires_at)
