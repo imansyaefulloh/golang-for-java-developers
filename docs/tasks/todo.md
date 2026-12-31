@@ -928,3 +928,12 @@ For T121 to T127:
 **Depends on:** T127
 **Verify:** `projects/check-steps.sh` with the three `TEST_` variables
 **Size:** S · **Files:** `content/web-app/` (chapters 33, 50 to 52, 59 to 62 and 70), `projects/pigura/`
+
+### [x] T129: Footer links and panes of the site
+- [x] In the footer, only the text of a link has a color on hover, and the button stays in the middle.
+- [x] The explanation, Java, Go and the output can be resized with the mouse, a finger and the keyboard. The browser remembers the sizes.
+- [x] No pane gets too small to use, and phones keep their layout.
+
+**Depends on:** T128
+**Verify:** `npm test`, `npx playwright test e2e/panes.spec.ts e2e/lesson.spec.ts`
+**Size:** M · **Files:** `web/src/features/lesson/`, `web/src/features/editor/CodePanel.tsx`, `web/e2e/`
