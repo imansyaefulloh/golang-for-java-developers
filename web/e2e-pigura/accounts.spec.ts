@@ -21,7 +21,7 @@ async function signIn(page: Page, email: string, withPassword: string) {
   await page.goto("/sign-in");
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password").fill(withPassword);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 
 test("an account from signing up to signing out", async ({ page, context }) => {

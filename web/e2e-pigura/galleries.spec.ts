@@ -129,3 +129,16 @@ test("the gallery of somebody else", async ({ page, browser }) => {
   await expect(page.getByRole("link", { name: "Diary" })).toBeVisible();
   await other.close();
 });
+
+test("photos from the web, but not from our network", async ({ page }) => {
+  await signUp(page);
+  await createGallery(page, "Web");
+  const addresses = page.getByLabel("Or take photos from the web");
+  for (const address of ["http://localhost:4000/static/icon.svg", "http://169.254.169.254/", "file:///etc/passwd"]) {
+    await addresses.fill(address);
+    await page.getByRole("button", { name: "Import" }).click();
+    await expect(page.getByText(`We can't load “${address}”. No photo was saved.`)).toBeVisible();
+    await expect(addresses).toHaveValue(address);
+  }
+  await expectAccessible(page);
+});
