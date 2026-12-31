@@ -1,13 +1,7 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Page not found · Pigura</title>
-  </head>
-  <body>
-    <h1>Page not found</h1>
-    <p>There is no page at {{.}}.</p>
-    <p><a href="/">Go to the home page</a></p>
-  </body>
-</html>
+{{define "title"}}Page not found{{end}}
+
+{{define "content"}}
+<h1>Page not found</h1>
+<p>There is no page at {{.}}.</p>
+<p><a href="/">Go to the home page</a></p>
+{{end}}

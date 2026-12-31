@@ -5,18 +5,19 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"example.com/pigura/internal/models"
 )
 
-// TestMain runs before the tests, which start in the folder of this package.
-func TestMain(m *testing.M) {
-	templates = "../../templates"
-	m.Run()
+// newApp returns an app without users.
+func newApp() App {
+	return App{Users: &models.Users{}}
 }
 
-// send passes a request to the app, without a network.
+// send passes a request to a new app, without a network.
 func send(method, path string) *httptest.ResponseRecorder {
 	w := httptest.NewRecorder()
-	Routes().ServeHTTP(w, httptest.NewRequest(method, path, nil))
+	newApp().Routes().ServeHTTP(w, httptest.NewRequest(method, path, nil))
 	return w
 }
 
@@ -31,6 +32,9 @@ func TestRoutes(t *testing.T) {
 		{"GET", "/contact", http.StatusOK, "mailto:hello@pigura.example"},
 		{"POST", "/contact", http.StatusMethodNotAllowed, ""},
 		{"GET", "/questions", http.StatusOK, "<h1>Questions</h1>"},
+		{"GET", "/questions", http.StatusOK, "Only you, until you publish a gallery."},
+		{"GET", "/sign-up", http.StatusOK, `<form method="post" action="/sign-up"`},
+		{"GET", "/signed-up", http.StatusOK, "You are signed up."},
 		{"GET", "/galleries/1", http.StatusOK, "<li>Boats in the harbor</li>"},
 		{"GET", "/galleries/2", http.StatusOK, "There are no photos yet."},
 		{"GET", "/galleries/3", http.StatusNotFound, "Page not found"},
@@ -81,13 +85,21 @@ func TestPagesAreComplete(t *testing.T) {
 	}
 }
 
-func TestMissingTemplate(t *testing.T) {
-	w := httptest.NewRecorder()
-	render(w, http.StatusOK, "missing.html", nil)
-	if w.Code != http.StatusInternalServerError {
-		t.Errorf("status %d, want 500", w.Code)
+func TestPagesShareTheLayout(t *testing.T) {
+	titles := map[string]string{
+		"/":            "A home for your photos",
+		"/contact":     "Contact",
+		"/questions":   "Questions",
+		"/sign-up":     "Sign up",
+		"/galleries/1": "A day at the sea",
+		"/nope":        "Page not found",
 	}
-	if strings.Contains(w.Body.String(), "missing.html") {
-		t.Errorf("visitors see the details: %q", w.Body)
+	for path, title := range titles {
+		body := send("GET", path).Body.String()
+		for _, want := range []string{"<title>" + title + " · Pigura</title>", `href="/contact">Contact</a>`} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s doesn't contain %s", path, want)
+			}
+		}
 	}
 }

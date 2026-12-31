@@ -9,13 +9,16 @@ import (
 )
 
 // Routes returns all routes of the app.
-func Routes() http.Handler {
+func (a App) Routes() http.Handler {
 	r := chi.NewRouter()
 	r.Use(logRequests, middleware.Recoverer, middleware.GetHead)
 	r.NotFound(notFound)
-	r.Get("/", home.ServeHTTP)
+	r.Get("/", a.showHome)
 	r.Get("/contact", contact.ServeHTTP)
-	r.Get("/questions", questions.ServeHTTP)
+	r.Get("/questions", showQuestions)
+	r.Get("/sign-up", showSignUp)
+	r.Post("/sign-up", a.signUp)
+	r.Get("/signed-up", signedUp.ServeHTTP)
 	r.Route("/galleries", func(r chi.Router) {
 		r.Use(noStore)
 		r.Get("/{id}", showGallery)
