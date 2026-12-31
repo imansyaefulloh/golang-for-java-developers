@@ -1,6 +1,7 @@
 package com.example.pigura;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
@@ -10,10 +11,14 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
@@ -26,6 +31,10 @@ import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /** Uses a real server, because servlets and filters belong to it. */
@@ -46,6 +55,9 @@ class PagesTest {
 
     @Autowired
     GalleryRepository galleries;
+
+    @Autowired
+    GalleryService galleryService;
 
     @Autowired
     ResetMailer mailer;
@@ -185,5 +197,37 @@ class PagesTest {
         assertThat(errorPages.forVisitors(new PublicException("This address is taken."))).isEqualTo("This address is taken.");
         assertThat(errorPages.onlyForTheLog(new DataAccessResourceFailureException("no connection to 10.0.0.7"))).isEqualTo("Something went wrong.");
         assertThat(output).contains("10.0.0.7");
+    }
+
+    @Test
+    void onlyTheOwnerDeletesAGallery() {
+        var email = UUID.randomUUID() + "@mail.example";
+        var gallery = galleries.save(new GalleryEntity("Sea", accounts.save(new UserEntity(email, "hash"))));
+        try {
+            as("budi@mail.example");
+            assertThatThrownBy(() -> galleryService.delete(gallery.getId())).isInstanceOf(AccessDeniedException.class);
+            assertThat(galleries.existsById(gallery.getId())).isTrue();
+            as(email);
+            galleryService.delete(gallery.getId());
+            assertThat(galleries.existsById(gallery.getId())).isFalse();
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    private static void as(String email) {
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(email, null, "USER"));
+    }
+
+    @Test
+    void storesUploadsUnderNewNames(@TempDir Path folder) throws Exception {
+        var photo = new MockMultipartFile("photos", "../../boat.jpg", "image/jpeg", "a photo".getBytes());
+        assertThat(new UploadController(folder).upload(List.of(photo))).isEqualTo(1);
+        try (var files = Files.list(folder)) {
+            assertThat(files).singleElement().satisfies(file -> {
+                assertThat(file).hasContent("a photo");
+                assertThat(file.getFileName().toString()).doesNotContain("boat");
+            });
+        }
     }
 }
