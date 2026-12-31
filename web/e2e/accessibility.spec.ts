@@ -77,3 +77,22 @@ for (const path of [...steps.map(({ slug }) => `/project/${slug}`), ...chapters.
     }
   });
 }
+
+for (const [id, name] of Object.entries({ gruvbox: "Gruvbox", "monokai-pro": "Monokai Pro", material: "Material Theme", dracula: "Dracula" })) {
+  test(`the scheme ${name} is accessible in both themes`, async ({ page }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto("/");
+      await page.getByRole("button", { name: "Color scheme" }).click();
+      await page.getByRole("menuitemradio", { name }).click();
+      await expect(page.locator("html")).toHaveAttribute("data-scheme", id);
+      expect(await violations(page)).toEqual([]);
+
+      // It is still there on the other pages.
+      await page.goto("/web-app/strange-names");
+      await expect(page.locator("html")).toHaveAttribute("data-scheme", id);
+      await expect(page.getByRole("region", { name: "Go", exact: true }).getByRole("textbox")).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+    }
+  });
+}

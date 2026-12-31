@@ -4,9 +4,9 @@ import { java } from "@codemirror/lang-java";
 import { indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
-import { classHighlighter } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { useEffect, useEffectEvent, useRef } from "react";
+import { codeColors } from "@/lib/codeColors";
 import type { Language } from "@/features/lesson/lessonTypes";
 
 type Props = {
@@ -70,7 +70,7 @@ export function CodeEditor({ language, value, label, describedBy, onChange, onRu
           languageSupport[language],
           EditorView.lineWrapping,
           theme,
-          syntaxHighlighting(classHighlighter),
+          codeColors.map((colors) => syntaxHighlighting(colors)),
           // The tab index changes nothing for keyboards, but tells accessibility tools that they work.
           EditorView.contentAttributes.of({ "aria-label": label, "aria-describedby": describedBy, tabindex: "0" }),
           EditorView.updateListener.of((update) => {

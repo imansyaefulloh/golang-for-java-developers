@@ -1,7 +1,8 @@
 import { goLanguage } from "@codemirror/lang-go";
 import { javaLanguage } from "@codemirror/lang-java";
-import { classHighlighter, highlightCode } from "@lezer/highlight";
+import { highlightCode } from "@lezer/highlight";
 import { Fragment, type ReactNode } from "react";
+import { codeColors } from "@/lib/codeColors";
 
 const parsers = new Map<string | undefined, typeof goLanguage.parser>([["java", javaLanguage.parser], ["go", goLanguage.parser]]);
 
@@ -18,7 +19,7 @@ export function highlightedLines(code: string, language: string | undefined): Re
   highlightCode(
     code,
     parser.parse(code),
-    classHighlighter,
+    codeColors,
     (text, classes) => {
       const line = lines.at(-1);
       // The HTML parser doesn't know the gaps of a template, such as {{.Title}}.

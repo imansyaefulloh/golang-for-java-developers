@@ -16,6 +16,15 @@ describe("highlightedLines", () => {
     expect([...container.querySelectorAll("div")].map((line) => line.textContent).join("\n")).toBe(code);
   });
 
+  it("tells functions from variables", () => {
+    show("func area(side int) int { return square(side) }", "go");
+    for (const name of ["area", "square"]) expect(screen.getByText(name)).toHaveClass("tok-function");
+    for (const variable of screen.getAllByText("side")) expect(variable).not.toHaveClass("tok-function");
+    show("int area(int side) { return square(side); }", "java");
+    expect(screen.getAllByText("square")).toHaveLength(2);
+    for (const name of screen.getAllByText("square")) expect(name).toHaveClass("tok-function");
+  });
+
   it("leaves braces in Go alone, and other languages plain", () => {
     show("x := [][]int{{1}}", "go");
     expect(screen.queryByText("{{1}}")).not.toBeInTheDocument();

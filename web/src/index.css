@@ -1,73 +1,8 @@
 @import "tailwindcss";
+@import "./palettes.css";
 
 /* public/theme.js and features/theme/useTheme.ts set the attribute. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-
-:root {
-  color-scheme: light;
-  --background: #f3f6f8;
-  --foreground: #16222c;
-  --card: #ffffff;
-  --card-foreground: #16222c;
-  --popover: #ffffff;
-  --popover-foreground: #16222c;
-  --primary: #046680;
-  --primary-foreground: #ffffff;
-  --secondary: #e3eaef;
-  --secondary-foreground: #16222c;
-  --muted: #e9eef2;
-  --muted-foreground: #4c5d6b;
-  --accent: #e3eaef;
-  --accent-foreground: #16222c;
-  --destructive: #b3261e;
-  --border: #d2dce4;
-  --input: #b4c2cd;
-  --ring: #0a7ea0;
-  --radius: 0.5rem;
-  /* Each language has a color, wherever it appears. */
-  --java: #a34a0a;
-  --go: #046680;
-  --editor: #fbfcfd;
-  --editor-active: #eef3f6;
-  --editor-selection: #c5e1ea;
-  --code-keyword: #8a2f8f;
-  --code-string: #1c6b34;
-  --code-number: #9b3d0b;
-  --code-comment: #586875;
-  --code-type: #0b5d9c;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --background: #0e161c;
-  --foreground: #dde6ec;
-  --card: #141f27;
-  --card-foreground: #dde6ec;
-  --popover: #1a2731;
-  --popover-foreground: #dde6ec;
-  --primary: #62cbe4;
-  --primary-foreground: #0b181f;
-  --secondary: #22313c;
-  --secondary-foreground: #dde6ec;
-  --muted: #22313c;
-  --muted-foreground: #a3b4c0;
-  --accent: #22313c;
-  --accent-foreground: #dde6ec;
-  --destructive: #ff9d92;
-  --border: #293a46;
-  --input: #46596a;
-  --ring: #62cbe4;
-  --java: #f2a765;
-  --go: #62cbe4;
-  --editor: #111b22;
-  --editor-active: #1a2832;
-  --editor-selection: #264c5c;
-  --code-keyword: #d8a1e0;
-  --code-string: #95d3a2;
-  --code-number: #f0b283;
-  --code-comment: #93a5b2;
-  --code-type: #8cc4f2;
-}
 
 @theme inline {
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -136,4 +71,5 @@
   .tok-number, .tok-bool, .tok-atom { color: var(--code-number); }
   .tok-comment { color: var(--code-comment); font-style: italic; }
   .tok-typeName, .tok-className, .tok-meta { color: var(--code-type); }
+  .tok-function { color: var(--code-function); }
 }
