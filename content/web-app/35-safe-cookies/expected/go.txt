@@ -1,0 +1,3 @@
+dewi.3f87305b2e7b6009  true
+budi.3f87305b2e7b6009  false
+budi                   false
