@@ -5,13 +5,12 @@ import (
 	"strings"
 )
 
-// readLogin reads the email address and the password from a form. If that fails, it answers the request.
-func readLogin(w http.ResponseWriter, r *http.Request) (email, password string, ok bool) {
+// readLogin reads the email address and the password from a form.
+func readLogin(w http.ResponseWriter, r *http.Request) (email, password string, err error) {
 	r.Body = http.MaxBytesReader(w, r.Body, 10_000)
 	if err := r.ParseForm(); err != nil {
-		http.Error(w, "This form can't be read.", http.StatusBadRequest)
-		return "", "", false
+		return "", "", &visitorError{http.StatusBadRequest, "This form can't be read.", err}
 	}
 	email = strings.ToLower(strings.TrimSpace(r.PostForm.Get("email")))
-	return email, r.PostForm.Get("password"), true
+	return email, r.PostForm.Get("password"), nil
 }

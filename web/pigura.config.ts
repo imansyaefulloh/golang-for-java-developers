@@ -2,7 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Uses Pigura, the finished app of "Build a web app", in a browser. It needs a
- * database: DATABASE_URL, or the one from projects/pigura/compose.yaml.
+ * database and a test mailbox: the ones from projects/pigura/compose.yaml, or
+ * others in DATABASE_URL, SMTP_SERVER, EMAIL_FROM and TEST_MAILPIT_URL.
  */
 export default defineConfig({
   testDir: "e2e-pigura",

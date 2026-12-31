@@ -36,9 +36,9 @@ func (s Sessions) Create(ctx context.Context, userID int64) (string, error) {
 func (s Sessions) User(ctx context.Context, token string) (User, error) {
 	var user User
 	err := s.DB.QueryRow(ctx, `
-		SELECT id, email, created_at FROM users WHERE id = (
-			SELECT user_id FROM sessions WHERE token_hash = $1 AND expires_at > now()
-		)`, hashToken(token)).Scan(&user.ID, &user.Email, &user.CreatedAt)
+		SELECT users.id, users.email, users.created_at
+		FROM sessions JOIN users ON users.id = sessions.user_id
+		WHERE sessions.token_hash = $1 AND sessions.expires_at > now()`, hashToken(token)).Scan(&user.ID, &user.Email, &user.CreatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return User{}, ErrNotFound
 	}
@@ -52,6 +52,14 @@ func (s Sessions) User(ctx context.Context, token string) (User, error) {
 func (s Sessions) Delete(ctx context.Context, token string) error {
 	if _, err := s.DB.Exec(ctx, "DELETE FROM sessions WHERE token_hash = $1", hashToken(token)); err != nil {
 		return fmt.Errorf("delete a session: %w", err)
+	}
+	return nil
+}
+
+// DeleteAll ends all sessions of a user.
+func (s Sessions) DeleteAll(ctx context.Context, userID int64) error {
+	if _, err := s.DB.Exec(ctx, "DELETE FROM sessions WHERE user_id = $1", userID); err != nil {
+		return fmt.Errorf("delete the sessions of a user: %w", err)
 	}
 	return nil
 }

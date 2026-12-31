@@ -17,10 +17,19 @@ func (s SignUp) Check() map[string]string {
 	if address, err := mail.ParseAddress(s.Email); err != nil || address.Address != s.Email {
 		problems["email"] = "Enter an email address, such as dewi@mail.example."
 	}
-	if utf8.RuneCountInString(s.Password) < 8 {
-		problems["password"] = "Use at least 8 characters."
-	} else if len(s.Password) > 72 {
-		problems["password"] = "This password is too long."
+	if problem := PasswordProblem(s.Password); problem != "" {
+		problems["password"] = problem
 	}
 	return problems
+}
+
+// PasswordProblem says what is wrong with a new password, or returns "".
+func PasswordProblem(password string) string {
+	if utf8.RuneCountInString(password) < 8 {
+		return "Use at least 8 characters."
+	}
+	if len(password) > 72 {
+		return "This password is too long."
+	}
+	return ""
 }

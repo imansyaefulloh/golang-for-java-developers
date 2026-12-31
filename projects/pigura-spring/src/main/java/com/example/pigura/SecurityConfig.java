@@ -32,7 +32,9 @@ class SecurityConfig {
     @Bean
     SecurityFilterChain security(HttpSecurity http) throws Exception {
         return http
-                .authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
+                .authorizeHttpRequests(requests -> requests
+                        .requestMatchers("/account/**").authenticated()
+                        .anyRequest().permitAll())
                 .formLogin(form -> form.defaultSuccessUrl("/"))
                 .headers(headers -> headers.cacheControl(cache -> cache.disable()))
                 .build();

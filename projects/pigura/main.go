@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 
+	"example.com/pigura/internal/email"
 	"example.com/pigura/internal/handlers"
 	"example.com/pigura/internal/models"
 )
@@ -17,10 +18,18 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	mailer, err := email.FromEnvironment(os.Getenv)
+	if err != nil {
+		log.Fatal(err)
+	}
 	app := handlers.App{
 		DB:            db,
 		Users:         models.Users{DB: db},
 		Sessions:      models.Sessions{DB: db},
+		Resets:        models.Resets{DB: db},
+		Mailer:        mailer,
+		Jobs:          &handlers.Jobs{},
+		BaseURL:       cmp.Or(os.Getenv("BASE_URL"), "http://localhost:4000"),
 		SecureCookies: os.Getenv("SECURE_COOKIES") == "true",
 	}
 	fmt.Println("Pigura runs at http://localhost:4000")

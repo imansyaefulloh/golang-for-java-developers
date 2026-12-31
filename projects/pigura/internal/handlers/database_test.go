@@ -34,7 +34,7 @@ func TestSignUpReachesTheDatabase(t *testing.T) {
 	if body := open(app, "/", signedIn).Body.String(); !strings.Contains(body, "You are signed in as dewi@mail.example.") {
 		t.Errorf("signing in answered %d, and the home page is %q", signedIn.Code, body)
 	}
-	if w := post(app, "/sign-up", form); w.Code != http.StatusInternalServerError {
+	if w := post(app, "/sign-up", form); w.Code != http.StatusUnprocessableEntity {
 		t.Errorf("the same address again: got %d", w.Code)
 	}
 }

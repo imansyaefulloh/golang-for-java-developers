@@ -24,7 +24,7 @@ func TestSignIn(t *testing.T) {
 		{"wrong password", "dewi@mail.example", "wrong horse", http.StatusUnprocessableEntity, wrong},
 		{"unknown address", "budi@mail.example", "correct horse", http.StatusUnprocessableEntity, wrong},
 		{"keeps the address", "budi@mail.example", "correct horse", http.StatusUnprocessableEntity, `value="budi@mail.example"`},
-		{"too much data", strings.Repeat("a", 20_000), "", http.StatusBadRequest, "can't be read"},
+		{"too much data", strings.Repeat("a", 20_000), "", http.StatusBadRequest, "This form can&#39;t be read."},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
