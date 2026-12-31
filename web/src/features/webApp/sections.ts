@@ -1,4 +1,4 @@
-/** The second project's sections, in the order of the course. The ones without chapters are still to come. */
+/** The second project's sections, in the order of the course. */
 export const webAppSections = [
   { id: "first-steps", name: "First steps" },
   { id: "pages", name: "More pages" },
