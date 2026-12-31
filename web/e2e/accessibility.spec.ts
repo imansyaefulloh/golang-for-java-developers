@@ -70,6 +70,8 @@ for (const path of [...steps.map(({ slug }) => `/project/${slug}`), ...chapters.
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 2, name: "Build it" })).toBeAttached();
         for (const summary of await page.locator("summary").all()) await summary.click();
+        // The bar at the bottom covers different code on every page. Axe would measure only the visible part of a button behind it.
+        await page.locator(".sticky.bottom-0").evaluateAll((bars) => bars.forEach((bar) => ((bar as HTMLElement).style.position = "static")));
         expect(await violations(page)).toEqual([]);
       }
     }
