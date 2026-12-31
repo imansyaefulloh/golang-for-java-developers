@@ -1,0 +1,7 @@
+{{define "title"}}A home for your photos{{end}}
+
+{{define "content"}}
+<h1>Pigura</h1>
+<p>A home for your photos.</p>
+{{with .}}<p>You are signed in as {{.Email}}. Go to <a href="/account">your account</a>.</p>{{end}}
+{{end}}
