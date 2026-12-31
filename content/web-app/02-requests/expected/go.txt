@@ -1,0 +1,12 @@
+GET /galleries
+  query: page=2&sort=title
+  agent: example
+  body:  
+GET /questions/café
+  query: 
+  agent: example
+  body:  
+POST /contact
+  query: 
+  agent: example
+  body:  name=Rani&text=Hello%21
