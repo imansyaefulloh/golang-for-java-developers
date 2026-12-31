@@ -1,0 +1,52 @@
+package models
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+// ErrConnected means that the account belongs to another user already.
+var ErrConnected = errors.New("account is connected to another user")
+
+// Connections remembers which accounts at other services belong to our users.
+type Connections struct {
+	DB *pgxpool.Pool
+}
+
+// Save connects an account. A user has at most one per service, so it replaces an older one.
+func (c Connections) Save(ctx context.Context, userID int64, service, accountID, name string) error {
+	_, err := c.DB.Exec(ctx, `
+		INSERT INTO connections (user_id, service, account_id, name) VALUES ($1, $2, $3, $4)
+		ON CONFLICT (user_id, service) DO UPDATE SET account_id = excluded.account_id, name = excluded.name`,
+		userID, service, accountID, name)
+	if problem, ok := errors.AsType[*pgconn.PgError](err); ok && problem.ConstraintName == "connections_service_account_id_key" {
+		return ErrConnected
+	}
+	if err != nil {
+		return fmt.Errorf("connect an account: %w", err)
+	}
+	return nil
+}
+
+// Name returns the name of the connected account, or "" if there is none.
+func (c Connections) Name(ctx context.Context, userID int64, service string) (string, error) {
+	var name string
+	err := c.DB.QueryRow(ctx, "SELECT name FROM connections WHERE user_id = $1 AND service = $2", userID, service).Scan(&name)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return "", fmt.Errorf("find a connection: %w", err)
+	}
+	return name, nil
+}
+
+// Delete disconnects an account. It is no error if there is none.
+func (c Connections) Delete(ctx context.Context, userID int64, service string) error {
+	if _, err := c.DB.Exec(ctx, "DELETE FROM connections WHERE user_id = $1 AND service = $2", userID, service); err != nil {
+		return fmt.Errorf("delete a connection: %w", err)
+	}
+	return nil
+}
