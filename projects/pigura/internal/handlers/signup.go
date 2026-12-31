@@ -1,9 +1,7 @@
 package handlers
 
 import (
-	"log"
 	"net/http"
-	"strings"
 
 	"example.com/pigura/internal/models"
 	"example.com/pigura/internal/views"
@@ -15,30 +13,24 @@ type signUpPage struct {
 	Problems map[string]string
 }
 
-const signedUp page = "signed-up.html"
-
 func showSignUp(w http.ResponseWriter, r *http.Request) {
 	views.Render(w, http.StatusOK, "sign-up.html", signUpPage{})
 }
 
 func (a App) signUp(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 10_000)
-	if err := r.ParseForm(); err != nil {
-		http.Error(w, "This form can't be read.", http.StatusBadRequest)
+	email, password, ok := readLogin(w, r)
+	if !ok {
 		return
 	}
-	form := models.SignUp{
-		Email:    strings.TrimSpace(r.PostForm.Get("email")),
-		Password: r.PostForm.Get("password"),
-	}
+	form := models.SignUp{Email: email, Password: password}
 	if problems := form.Check(); len(problems) > 0 {
 		views.Render(w, http.StatusUnprocessableEntity, "sign-up.html", signUpPage{form.Email, problems})
 		return
 	}
-	if err := a.Users.Add(form.Email); err != nil {
-		log.Print(err)
-		http.Error(w, "Something went wrong.", http.StatusInternalServerError)
+	user, err := a.Users.Create(r.Context(), form.Email, form.Password)
+	if err != nil {
+		fail(w, err)
 		return
 	}
-	http.Redirect(w, r, "/signed-up", http.StatusSeeOther)
+	a.startSession(w, r, user)
 }
