@@ -115,7 +115,7 @@
   .lesson-text > h2:first-child { margin-top: 1.25rem; }
   .lesson-text > * { max-width: 68ch; }
   .project-text .lesson-text { font-size: 1rem; }
-  .project-text .lesson-text > :is(figure, details, pre) { max-width: none; }
+  .lesson-text > :is(figure, details, pre) { max-width: none; }
   .lesson-text p { margin: 0.7rem 0; }
   .lesson-text ul, .lesson-text ol { margin: 0.7rem 0; padding-left: 1.25rem; }
   .lesson-text ul { list-style: disc; }
