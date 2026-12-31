@@ -1,21 +1,32 @@
 package main
 
 import (
-	"fmt"
 	"net/http"
 	"strconv"
 
 	"github.com/go-chi/chi/v5"
 )
 
+// gallery is what the page of a gallery shows.
+type gallery struct {
+	Title  string
+	Photos []string
+}
+
+// examples are here until the app has a database.
+var examples = map[int64]gallery{
+	1: {"A day at the sea", []string{"Boats in the harbor", "Fish & chips"}},
+	2: {"Birthday", nil},
+}
+
 func showGallery(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
-	if err != nil || id < 1 {
-		notFound.ServeHTTP(w, r)
+	g, ok := examples[id]
+	if err != nil || !ok {
+		notFound(w, r)
 		return
 	}
-	body := fmt.Sprintf("<h1>Gallery %d</h1><p>There are no photos yet.</p>", id)
-	page{http.StatusOK, body}.ServeHTTP(w, r)
+	render(w, http.StatusOK, "gallery.html", g)
 }
 
 // noStore tells browsers not to keep a copy, because galleries can be private.

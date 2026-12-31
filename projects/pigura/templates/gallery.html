@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{.Title}} · Pigura</title>
+  </head>
+  <body>
+    <h1>{{.Title}}</h1>
+    {{if .Photos}}
+    <p>Photos: {{len .Photos}}</p>
+    <ol>
+      {{range .Photos}}
+      <li>{{.}}</li>
+      {{end}}
+    </ol>
+    {{else}}
+    <p>There are no photos yet.</p>
+    {{end}}
+  </body>
+</html>

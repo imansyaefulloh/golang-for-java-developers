@@ -1,0 +1,67 @@
+package main
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+// send passes a request to the app, without a network.
+func send(method, path string) *httptest.ResponseRecorder {
+	w := httptest.NewRecorder()
+	newRouter().ServeHTTP(w, httptest.NewRequest(method, path, nil))
+	return w
+}
+
+func TestRoutes(t *testing.T) {
+	tests := []struct {
+		method, path string
+		status       int
+		body         string // a part of it
+	}{
+		{"GET", "/", http.StatusOK, "<h1>Pigura</h1>"},
+		{"HEAD", "/", http.StatusOK, ""},
+		{"GET", "/contact", http.StatusOK, "mailto:hello@pigura.example"},
+		{"POST", "/contact", http.StatusMethodNotAllowed, ""},
+		{"GET", "/questions", http.StatusOK, "<h1>Questions</h1>"},
+		{"GET", "/galleries/1", http.StatusOK, "<li>Boats in the harbor</li>"},
+		{"GET", "/galleries/2", http.StatusOK, "There are no photos yet."},
+		{"GET", "/galleries/3", http.StatusNotFound, "Page not found"},
+		{"GET", "/galleries/cats", http.StatusNotFound, "Page not found"},
+		{"GET", "/nope", http.StatusNotFound, "There is no page at /nope."},
+	}
+	for _, tt := range tests {
+		t.Run(tt.method+" "+tt.path, func(t *testing.T) {
+			w := send(tt.method, tt.path)
+			if w.Code != tt.status {
+				t.Errorf("status %d, want %d", w.Code, tt.status)
+			}
+			if !strings.Contains(w.Body.String(), tt.body) {
+				t.Errorf("body %q doesn't contain %q", w.Body, tt.body)
+			}
+		})
+	}
+}
+
+func TestPagesAreHTML(t *testing.T) {
+	want := "text/html; charset=utf-8"
+	if got := send("GET", "/contact").Header().Get("Content-Type"); got != want {
+		t.Errorf("Content-Type is %q, want %q", got, want)
+	}
+}
+
+func TestOnlyGalleriesAreNotStored(t *testing.T) {
+	for path, want := range map[string]string{"/galleries/1": "no-store", "/": ""} {
+		if got := send("GET", path).Header().Get("Cache-Control"); got != want {
+			t.Errorf("Cache-Control of %s is %q, want %q", path, got, want)
+		}
+	}
+}
+
+func TestAddressStaysText(t *testing.T) {
+	body := send("GET", "/%3Cscript%3Ealert(1)%3C/script%3E").Body.String()
+	if want := "/&lt;script&gt;alert(1)&lt;/script&gt;"; !strings.Contains(body, want) {
+		t.Errorf("body %q doesn't contain %q", body, want)
+	}
+}

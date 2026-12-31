@@ -1,0 +1,8 @@
+<h1>A day at the sea</h1>
+<p>Photos: 2</p>
+<ol>
+  <li>Boats</li>
+  <li>Sand</li>
+</ol>
+<h1>Birthday</h1>
+<p>There are no photos yet.</p>

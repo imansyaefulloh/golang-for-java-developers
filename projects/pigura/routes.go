@@ -11,7 +11,7 @@ import (
 func newRouter() http.Handler {
 	r := chi.NewRouter()
 	r.Use(logRequests, middleware.Recoverer, middleware.GetHead)
-	r.NotFound(notFound.ServeHTTP)
+	r.NotFound(notFound)
 	r.Get("/", home.ServeHTTP)
 	r.Get("/contact", contact.ServeHTTP)
 	r.Get("/questions", questions.ServeHTTP)
