@@ -67,6 +67,13 @@ describe("a step of the project", () => {
     expect(await navigator.clipboard.readText()).toMatch(/^package main\n[\s\S]*\n}\n$/);
   });
 
+  it("colors the HTML of a chapter", async () => {
+    await open("/web-app/all-templates");
+    const file = within(await screen.findByRole("group", { name: "templates/gallery.html" }));
+    expect(file.getAllByText("h1")[0]).toHaveClass("tok-typeName");
+    expect(file.getByText("{{range .Photos}}")).toHaveClass("tok-keyword");
+  });
+
   it("opens only the current section in the menu", async () => {
     await open("/web-app/headers");
     await userEvent.click(await screen.findByRole("button", { name: "Lessons" }));

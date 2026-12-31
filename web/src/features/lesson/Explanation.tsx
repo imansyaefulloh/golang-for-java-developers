@@ -12,8 +12,8 @@ const noFiles: Files = {};
 const createComponents = (files: Files): Components => ({
   // Only code blocks have a class, which names their language.
   code({ className, children }) {
-    const language = /language-(java|go)\b/.exec(className ?? "")?.[1];
-    if (language !== "java" && language !== "go") return <code>{children}</code>;
+    const language = /language-(java|go|html)\b/.exec(className ?? "")?.[1];
+    if (!language) return <code>{children}</code>;
     return <HighlightedCode language={language} code={String(children).replace(/\n$/, "")} />;
   },
   // Long lines scroll, so the keyboard must reach them.
