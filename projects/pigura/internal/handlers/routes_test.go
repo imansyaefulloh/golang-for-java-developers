@@ -10,7 +10,15 @@ import (
 // newApp returns an app with these users.
 func newApp(all ...fakeUser) App {
 	users := &fakeUsers{all: all}
-	return App{DB: fakeDB{}, Users: users, Sessions: &fakeSessions{users: users, tokens: map[string]int64{}}}
+	return App{
+		DB:       fakeDB{},
+		Users:    users,
+		Sessions: &fakeSessions{users: users, tokens: map[string]int64{}},
+		Resets:   &fakeResets{users: users},
+		Mailer:   &fakeMailer{},
+		Jobs:     &Jobs{},
+		BaseURL:  "https://pigura.example",
+	}
 }
 
 // send passes a request to a new app, without a network.
@@ -34,6 +42,8 @@ func TestRoutes(t *testing.T) {
 		{"GET", "/questions", http.StatusOK, "Only you, until you publish a gallery."},
 		{"GET", "/sign-up", http.StatusOK, `<form method="post" action="/sign-up"`},
 		{"GET", "/sign-in", http.StatusOK, `<form method="post" action="/sign-in"`},
+		{"GET", "/forgot-password", http.StatusOK, `<form method="post" action="/forgot-password"`},
+		{"GET", "/reset-sent", http.StatusOK, "If this address has an account"},
 		{"GET", "/account", http.StatusSeeOther, ""},
 		{"GET", "/sign-out", http.StatusMethodNotAllowed, ""},
 		{"GET", "/galleries/1", http.StatusOK, "<li>Boats in the harbor</li>"},

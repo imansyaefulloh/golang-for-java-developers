@@ -7,7 +7,6 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"example.com/pigura/internal/models"
-	"example.com/pigura/internal/views"
 )
 
 func showGallery(w http.ResponseWriter, r *http.Request) {
@@ -17,7 +16,7 @@ func showGallery(w http.ResponseWriter, r *http.Request) {
 		notFound(w, r)
 		return
 	}
-	views.Render(w, http.StatusOK, "gallery.html", g)
+	render(w, r, http.StatusOK, "gallery.html", g)
 }
 
 // noStore tells browsers not to keep a copy, because galleries can be private.

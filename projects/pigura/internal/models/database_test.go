@@ -5,8 +5,11 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/pgx/v5/stdlib"
+	"github.com/pressly/goose/v3"
 
 	"example.com/pigura/internal/testdb"
+	"example.com/pigura/migrations"
 )
 
 // openTest connects to an empty database.
@@ -28,6 +31,21 @@ func TestOpenTwice(t *testing.T) {
 			t.Fatal(err)
 		}
 		db.Close()
+	}
+}
+
+func TestMigrationsGoUpAndDown(t *testing.T) {
+	conn := stdlib.OpenDBFromPool(openTest(t))
+	defer conn.Close()
+	provider, err := goose.NewProvider(goose.DialectPostgres, conn, migrations.Files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := provider.DownTo(t.Context(), 0); err != nil {
+		t.Errorf("down: %v", err)
+	}
+	if _, err := provider.Up(t.Context()); err != nil {
+		t.Errorf("up again: %v", err)
 	}
 }
 

@@ -87,8 +87,23 @@ func TestDeleteSession(t *testing.T) {
 	if user, err := sessions.User(t.Context(), laptop); user != dewi || err != nil {
 		t.Errorf("other session: got %+v and error %v", user, err)
 	}
+	if err := sessions.DeleteAll(t.Context(), dewi.ID+1); err != nil {
+		t.Error(err)
+	}
+	if _, err := sessions.User(t.Context(), laptop); err != nil {
+		t.Errorf("after deleting the sessions of somebody else: %v", err)
+	}
+	if err := sessions.DeleteAll(t.Context(), dewi.ID); err != nil {
+		t.Error(err)
+	}
+	if _, err := sessions.User(t.Context(), laptop); !errors.Is(err, ErrNotFound) {
+		t.Errorf("after deleting all sessions: error %v", err)
+	}
 	db.Close()
 	if err := sessions.Delete(t.Context(), laptop); err == nil {
-		t.Error("without a database: no error")
+		t.Error("Delete without a database: no error")
+	}
+	if err := sessions.DeleteAll(t.Context(), dewi.ID); err == nil {
+		t.Error("DeleteAll without a database: no error")
 	}
 }

@@ -5,7 +5,6 @@ import (
 	"net/http"
 
 	"example.com/pigura/internal/models"
-	"example.com/pigura/internal/views"
 )
 
 // signInPage is what the page with the form shows.
@@ -15,22 +14,21 @@ type signInPage struct {
 }
 
 func showSignIn(w http.ResponseWriter, r *http.Request) {
-	views.Render(w, http.StatusOK, "sign-in.html", signInPage{})
+	render(w, r, http.StatusOK, "sign-in.html", signInPage{})
 }
 
-func (a App) signIn(w http.ResponseWriter, r *http.Request) {
-	email, password, ok := readLogin(w, r)
-	if !ok {
-		return
+func (a App) signIn(w http.ResponseWriter, r *http.Request) error {
+	email, password, err := readLogin(w, r)
+	if err != nil {
+		return err
 	}
 	user, err := a.Users.Authenticate(r.Context(), email, password)
 	if errors.Is(err, models.ErrWrongLogin) {
-		views.Render(w, http.StatusUnprocessableEntity, "sign-in.html", signInPage{email, true})
-		return
+		render(w, r, http.StatusUnprocessableEntity, "sign-in.html", signInPage{email, true})
+		return nil
 	}
 	if err != nil {
-		fail(w, err)
-		return
+		return err
 	}
-	a.startSession(w, r, user)
+	return a.startSession(w, r, user)
 }

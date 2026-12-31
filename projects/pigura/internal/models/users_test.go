@@ -13,18 +13,18 @@ func TestCreate(t *testing.T) {
 	users := Users{openTest(t)}
 	tests := []struct {
 		name, email string
-		ok          bool
+		ok, taken   bool
 	}{
-		{"new", "dewi@mail.example", true},
-		{"the same again", "dewi@mail.example", false},
-		{"capital letters", "Dewi@mail.example", false},
-		{"an apostrophe", "o'brien@mail.example", true},
-		{"SQL", "x'); delete from users; --", true},
+		{"new", "dewi@mail.example", true, false},
+		{"the same again", "dewi@mail.example", false, true},
+		{"capital letters", "Dewi@mail.example", false, false},
+		{"an apostrophe", "o'brien@mail.example", true, false},
+		{"SQL", "x'); delete from users; --", true, false},
 	}
 	want := 0
 	for _, tt := range tests {
 		_, err := users.Create(t.Context(), tt.email, "correct horse")
-		if (err == nil) != tt.ok {
+		if (err == nil) != tt.ok || errors.Is(err, ErrEmailTaken) != tt.taken {
 			t.Errorf("%s: error %v", tt.name, err)
 		}
 		if tt.ok {

@@ -1,16 +1,16 @@
 package handlers
 
 import (
-	"log"
+	"fmt"
 	"net/http"
 )
 
 // sameOrigin refuses forms that come from other sites.
 func sameOrigin(next http.Handler) http.Handler {
 	protection := http.NewCrossOriginProtection()
-	protection.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		log.Printf("refused %s %q from %q", r.Method, r.URL.Path, r.Header.Get("Origin"))
-		http.Error(w, "This form comes from another site.", http.StatusForbidden)
+	protection.SetDenyHandler(handle(func(w http.ResponseWriter, r *http.Request) error {
+		cause := fmt.Errorf("%s %q from %q", r.Method, r.URL.Path, r.Header.Get("Origin"))
+		return &visitorError{http.StatusForbidden, "This form comes from another site.", cause}
 	}))
 	return protection.Handler(next)
 }

@@ -7,11 +7,15 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // ErrNotFound means that there is no such row.
 var ErrNotFound = errors.New("not found")
+
+// ErrEmailTaken means that another user has this email address.
+var ErrEmailTaken = errors.New("email address is taken")
 
 // ErrWrongLogin means that the email address or the password is wrong.
 var ErrWrongLogin = errors.New("wrong email address or password")
@@ -41,6 +45,9 @@ func (u Users) Create(ctx context.Context, email, password string) (User, error)
 	err = u.DB.QueryRow(ctx, `
 		INSERT INTO users (email, password_hash) VALUES ($1, $2)
 		RETURNING id, created_at`, email, hash).Scan(&user.ID, &user.CreatedAt)
+	if problem, ok := errors.AsType[*pgconn.PgError](err); ok && problem.ConstraintName == "users_email_key" {
+		return User{}, ErrEmailTaken
+	}
 	if err != nil {
 		return User{}, fmt.Errorf("create a user: %w", err)
 	}

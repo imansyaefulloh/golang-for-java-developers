@@ -41,7 +41,7 @@ func TestSignUpWithProblems(t *testing.T) {
 		{"short password", "/sign-up", url.Values{"email": {"dewi@mail.example"}, "password": {"secret"}}, http.StatusUnprocessableEntity, `value="dewi@mail.example"`},
 		{"script as email", "/sign-up", url.Values{"email": {`"><script>`}, "password": {"correct horse"}}, http.StatusUnprocessableEntity, `value="&#34;&gt;&lt;script&gt;"`},
 		{"data in the address", "/sign-up?email=dewi@mail.example&password=correct+horse", url.Values{}, http.StatusUnprocessableEntity, `value=""`},
-		{"too much data", "/sign-up", url.Values{"email": {strings.Repeat("a", 20_000)}}, http.StatusBadRequest, "can't be read"},
+		{"too much data", "/sign-up", url.Values{"email": {strings.Repeat("a", 20_000)}}, http.StatusBadRequest, "This form can&#39;t be read."},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -66,5 +66,17 @@ func TestSignUpFails(t *testing.T) {
 	w := post(App{Users: full}, "/sign-up", url.Values{"email": {"dewi@mail.example"}, "password": {"correct horse"}})
 	if w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), "disk") {
 		t.Errorf("got %d %q", w.Code, w.Body)
+	}
+}
+
+func TestSignUpWithATakenAddress(t *testing.T) {
+	app := newApp(dewi)
+	w := post(app, "/sign-up", url.Values{"email": {"DEWI@mail.example"}, "password": {"battery staple"}})
+	body := w.Body.String()
+	if w.Code != http.StatusUnprocessableEntity || !strings.Contains(body, "This email address already has an account.") || !strings.Contains(body, `value="dewi@mail.example"`) {
+		t.Errorf("got %d %q", w.Code, body)
+	}
+	if len(w.Result().Cookies()) != 0 {
+		t.Error("the stranger is signed in")
 	}
 }

@@ -16,10 +16,7 @@ func TestSignOut(t *testing.T) {
 		t.Fatalf("after signing up: got %d %q", w.Code, w.Body)
 	}
 
-	r := httptest.NewRequest("POST", "/sign-out", nil)
-	r.AddCookie(signedUp.Result().Cookies()[0])
-	signedOut := httptest.NewRecorder()
-	app.Routes().ServeHTTP(signedOut, r)
+	signedOut := postAs(app, "/sign-out", signedUp)
 	if cookie := signedOut.Result().Cookies()[0]; cookie.Name != "session" || cookie.Value != "" || cookie.MaxAge >= 0 {
 		t.Errorf("the cookie isn't deleted: %s", cookie)
 	}
