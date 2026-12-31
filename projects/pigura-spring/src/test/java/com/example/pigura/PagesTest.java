@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -20,6 +21,9 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 @ExtendWith(OutputCaptureExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class PagesTest {
+    @Autowired
+    UserStore users;
+
     @LocalServerPort
     int port;
 
@@ -33,7 +37,8 @@ class PagesTest {
 
     @ParameterizedTest
     @CsvSource({"/,200,<h1>Pigura</h1>", "/contact,200,Write to us", "/galleries/7,200,Gallery 7", "/galleries/0,404,''", "/galleries/cats,400,''", "/nope,404,''",
-            "/gallery-pages/1,200,<li>Boats in the harbor</li>", "/gallery-pages/1,200,<li>Fish &amp; chips</li>", "/gallery-pages/2,200,There are no photos yet.", "/gallery-pages/3,404,''"})
+            "/gallery-pages/1,200,<li>Boats in the harbor</li>", "/gallery-pages/1,200,<li>Fish &amp; chips</li>", "/gallery-pages/2,200,There are no photos yet.", "/gallery-pages/3,404,''",
+            "/questions,200,<title>Questions · Pigura</title>", "/questions,200,Is Pigura free?", "/sign-up,200,Email address"})
     void answers(String path, int status, String part) throws Exception {
         var response = get(path);
         assertThat(response.statusCode()).isEqualTo(status);
@@ -46,6 +51,29 @@ class PagesTest {
         get("/galleries/7");
         get("/galleries/0");
         assertThat(output).contains("GET \"/galleries/7\" 200 ").contains("GET \"/galleries/0\" 404 ");
+    }
+
+    HttpResponse<String> signUp(String form) throws Exception {
+        try (var client = HttpClient.newHttpClient()) {
+            var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/sign-up"))
+                    .header("Accept", "text/html")
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString(form))
+                    .build();
+            return client.send(request, BodyHandlers.ofString());
+        }
+    }
+
+    @Test
+    void signUpChecksTheForm() throws Exception {
+        int before = users.count();
+        assertThat(signUp("email=dewi&password=secret").body()).contains("must be a well-formed email address", "size must be between 8 and 72");
+        assertThat(users.count()).isEqualTo(before);
+
+        var response = signUp("email=dewi@mail.example&password=correct+horse");
+        assertThat(response.statusCode()).isEqualTo(302);
+        assertThat(response.headers().firstValue("Location").orElse("")).endsWith("/signed-up");
+        assertThat(users.count()).isEqualTo(before + 1);
     }
 
     @Test

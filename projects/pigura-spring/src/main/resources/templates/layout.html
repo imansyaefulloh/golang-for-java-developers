@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en" th:fragment="page(title, content)">
+  <head>
+    <meta charset="utf-8">
+    <title th:text="|${title} · Pigura|">Pigura</title>
+  </head>
+  <body>
+    <nav>
+      <a href="/">Pigura</a>
+      <a href="/questions">Questions</a>
+    </nav>
+    <main th:replace="${content}">The content</main>
+  </body>
+</html>
