@@ -17,7 +17,12 @@ func (p page) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 const contact page = "contact.html"
 
 func (a App) showHome(w http.ResponseWriter, r *http.Request) {
-	views.Render(w, http.StatusOK, "home.html", a.Users.Count())
+	user, err := a.currentUser(r)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	views.Render(w, http.StatusOK, "home.html", user)
 }
 
 func showQuestions(w http.ResponseWriter, r *http.Request) {

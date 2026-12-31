@@ -109,6 +109,42 @@ jobs:
       - run: ./check.sh
       - name: Follow all steps of both projects like a reader
         run: ../check-steps.sh
+        env:
+          TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
+
+  # The second guided project after its last chapter, used in a browser.
+  pigura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: pigura
+          POSTGRES_PASSWORD: pigura
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.27.x
+          cache-dependency-path: projects/pigura/go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: go test -race ./...
+        working-directory: projects/pigura
+        env:
+          TEST_DATABASE_URL: postgres://pigura:pigura@127.0.0.1:5432/pigura
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run e2e:pigura
+        working-directory: web
 
   # The Spring code that the guided projects show next to their Go code.
   spring:
@@ -118,6 +154,14 @@ jobs:
       fail-fast: false
       matrix:
         project: [url-shortener-spring, pigura-spring]
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: pigura
+          POSTGRES_PASSWORD: pigura
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
     defaults:
       run:
         working-directory: projects/${{ matrix.project }}

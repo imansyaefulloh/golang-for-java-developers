@@ -1,0 +1,9 @@
+first request
+server: I don't know you
+Set-Cookie: user=dewi; Max-Age=60
+next request
+Cookie: user=dewi
+server: hello, dewi
+next request
+Cookie: user=budi
+server: hello, budi

@@ -19,13 +19,15 @@ func post(app App, path string, form url.Values) *httptest.ResponseRecorder {
 }
 
 func TestSignUp(t *testing.T) {
+	users := &fakeUsers{}
 	app := newApp()
-	w := post(app, "/sign-up", url.Values{"email": {" dewi@mail.example "}, "password": {"correct horse"}})
-	if to := w.Header().Get("Location"); w.Code != http.StatusSeeOther || to != "/signed-up" {
+	app.Users = users
+	w := post(app, "/sign-up", url.Values{"email": {" Dewi@Mail.example "}, "password": {"correct horse"}})
+	if to := w.Header().Get("Location"); w.Code != http.StatusSeeOther || to != "/account" {
 		t.Errorf("got %d to %q", w.Code, to)
 	}
-	if n := app.Users.Count(); n != 1 {
-		t.Errorf("%d users, want 1", n)
+	if len(users.all) != 1 || users.all[0].Email != "dewi@mail.example" || users.all[0].password != "correct horse" {
+		t.Errorf("users are %+v", users.all)
 	}
 }
 
@@ -43,8 +45,8 @@ func TestSignUpWithProblems(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			app := newApp()
-			w := post(app, tt.path, tt.form)
+			users := &fakeUsers{}
+			w := post(App{Users: users}, tt.path, tt.form)
 			body := w.Body.String()
 			if w.Code != tt.status || !strings.Contains(body, tt.body) {
 				t.Errorf("got %d %q, want %d with %q", w.Code, body, tt.status, tt.body)
@@ -52,21 +54,16 @@ func TestSignUpWithProblems(t *testing.T) {
 			if password := tt.form.Get("password"); password != "" && strings.Contains(body, password) {
 				t.Error("the page shows the password")
 			}
-			if n := app.Users.Count(); n != 0 {
-				t.Errorf("%d users, want none", n)
+			if len(users.all) != 0 {
+				t.Errorf("users are %+v, want none", users.all)
 			}
 		})
 	}
 }
 
-// fullStore is a UserStore that can't take anybody.
-type fullStore struct{}
-
-func (fullStore) Add(string) error { return errors.New("the disk is full") }
-func (fullStore) Count() int       { return 0 }
-
 func TestSignUpFails(t *testing.T) {
-	w := post(App{Users: fullStore{}}, "/sign-up", url.Values{"email": {"dewi@mail.example"}, "password": {"correct horse"}})
+	full := &fakeUsers{err: errors.New("the disk is full")}
+	w := post(App{Users: full}, "/sign-up", url.Values{"email": {"dewi@mail.example"}, "password": {"correct horse"}})
 	if w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), "disk") {
 		t.Errorf("got %d %q", w.Code, w.Body)
 	}

@@ -3,5 +3,5 @@
 {{define "content"}}
 <h1>Pigura</h1>
 <p>A home for your photos. Look at <a href="/galleries/1">an example</a>.</p>
-{{if .}}<p>Signed up so far: {{.}}</p>{{end}}
+{{with .}}<p>You are signed in as {{.Email}}. Go to <a href="/account">your account</a>.</p>{{end}}
 {{end}}

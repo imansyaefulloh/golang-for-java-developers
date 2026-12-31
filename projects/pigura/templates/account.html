@@ -1,0 +1,10 @@
+{{define "title"}}Your account{{end}}
+
+{{define "content"}}
+<h1>Your account</h1>
+<p>You are signed in as {{.Email}}.</p>
+<p>Member since {{.CreatedAt.Format "January 2, 2006"}}.</p>
+<form method="post" action="/sign-out">
+  <button class="cursor-pointer rounded bg-teal-700 px-4 py-2 font-bold text-white hover:bg-teal-800">Sign out</button>
+</form>
+{{end}}

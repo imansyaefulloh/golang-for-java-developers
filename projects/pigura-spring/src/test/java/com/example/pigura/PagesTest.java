@@ -2,11 +2,14 @@ package com.example.pigura;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.net.CookieManager;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.util.UUID;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 /** Uses a real server, because servlets and filters belong to it. */
 @ExtendWith(OutputCaptureExtension.class)
@@ -23,6 +27,15 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 class PagesTest {
     @Autowired
     UserStore users;
+
+    @Autowired
+    UserRepository accounts;
+
+    @Autowired
+    JdbcUsers jdbcUsers;
+
+    @Autowired
+    JdbcClient db;
 
     @LocalServerPort
     int port;
@@ -53,15 +66,55 @@ class PagesTest {
         assertThat(output).contains("GET \"/galleries/7\" 200 ").contains("GET \"/galleries/0\" 404 ");
     }
 
+    /** Opens the page with a form first, as a browser does, because the form contains a secret. */
+    HttpResponse<String> submit(HttpClient client, String path, String form) throws Exception {
+        var uri = URI.create("http://localhost:" + port + path);
+        var page = client.send(HttpRequest.newBuilder(uri).header("Accept", "text/html").build(), BodyHandlers.ofString()).body();
+        var token = Pattern.compile("name=\"_csrf\"[^>]* value=\"([^\"]+)\"").matcher(page);
+        assertThat(token.find()).isTrue();
+        return post(client, path, form + "&_csrf=" + token.group(1));
+    }
+
+    HttpResponse<String> post(HttpClient client, String path, String form) throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .header("Accept", "text/html")
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(form))
+                .build();
+        return client.send(request, BodyHandlers.ofString());
+    }
+
+    HttpClient browser() {
+        return HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+    }
+
     HttpResponse<String> signUp(String form) throws Exception {
-        try (var client = HttpClient.newHttpClient()) {
-            var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/sign-up"))
-                    .header("Accept", "text/html")
-                    .header("Content-Type", "application/x-www-form-urlencoded")
-                    .POST(HttpRequest.BodyPublishers.ofString(form))
-                    .build();
-            return client.send(request, BodyHandlers.ofString());
-        }
+        return submit(browser(), "/sign-up", form);
+    }
+
+    @Test
+    void refusesFormsWithoutTheSecret() throws Exception {
+        assertThat(post(browser(), "/sign-up", "email=dewi@mail.example&password=correct+horse").statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void readsUsersWithJdbcAndJpa() {
+        var email = UUID.randomUUID() + "@mail.example";
+        accounts.save(new UserEntity(email, "hash"));
+        assertThat(jdbcUsers.byEmail(email)).get().extracting(User::email).isEqualTo(email);
+        assertThat(jdbcUsers.byEmail("nobody")).isEmpty();
+        assertThat(jdbcUsers.all().getFirst().email()).isEqualTo(email);
+        assertThat(accounts.findByEmail(email)).get().extracting(UserEntity::getPasswordHash).isEqualTo("hash");
+    }
+
+    @Test
+    void signsInWithAHashFromGoAndKeepsTheSessionInTheDatabase() throws Exception {
+        var email = UUID.randomUUID() + "@mail.example";
+        accounts.save(new UserEntity(email, "$2a$10$0GRuiq/BlhrM3gGCSqahAeFfck5KAmw.WrH6KDochRdkIeSrBe2Fa"));
+        var client = browser();
+        assertThat(submit(client, "/login", "username=" + email + "&password=wrong").headers().firstValue("Location").orElse("")).endsWith("/login?error");
+        assertThat(submit(client, "/login", "username=" + email + "&password=correct+horse").headers().firstValue("Location").orElse("")).endsWith("/");
+        assertThat(db.sql("SELECT count(*) FROM spring_session WHERE principal_name = ?").param(email).query(Integer.class).single()).isEqualTo(1);
     }
 
     @Test

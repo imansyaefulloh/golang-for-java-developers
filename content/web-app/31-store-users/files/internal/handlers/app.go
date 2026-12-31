@@ -1,0 +1,27 @@
+package handlers
+
+import (
+	"context"
+	"log"
+	"net/http"
+
+	"example.com/pigura/internal/models"
+)
+
+// App has everything that the handlers need.
+type App struct {
+	DB    Database
+	Users UserStore
+}
+
+// UserStore keeps the users.
+type UserStore interface {
+	Create(ctx context.Context, email, password string) (models.User, error)
+	Count(ctx context.Context) (int, error)
+}
+
+// fail writes the details to the log, and tells the visitor only that something is wrong.
+func fail(w http.ResponseWriter, err error) {
+	log.Print(err)
+	http.Error(w, "Something went wrong.", http.StatusInternalServerError)
+}

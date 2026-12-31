@@ -5,13 +5,12 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"example.com/pigura/internal/models"
 )
 
-// newApp returns an app without users.
-func newApp() App {
-	return App{Users: &models.Users{}}
+// newApp returns an app with these users.
+func newApp(all ...fakeUser) App {
+	users := &fakeUsers{all: all}
+	return App{DB: fakeDB{}, Users: users, Sessions: &fakeSessions{users: users, tokens: map[string]int64{}}}
 }
 
 // send passes a request to a new app, without a network.
@@ -34,7 +33,9 @@ func TestRoutes(t *testing.T) {
 		{"GET", "/questions", http.StatusOK, "<h1>Questions</h1>"},
 		{"GET", "/questions", http.StatusOK, "Only you, until you publish a gallery."},
 		{"GET", "/sign-up", http.StatusOK, `<form method="post" action="/sign-up"`},
-		{"GET", "/signed-up", http.StatusOK, "You are signed up."},
+		{"GET", "/sign-in", http.StatusOK, `<form method="post" action="/sign-in"`},
+		{"GET", "/account", http.StatusSeeOther, ""},
+		{"GET", "/sign-out", http.StatusMethodNotAllowed, ""},
 		{"GET", "/galleries/1", http.StatusOK, "<li>Boats in the harbor</li>"},
 		{"GET", "/galleries/2", http.StatusOK, "There are no photos yet."},
 		{"GET", "/galleries/3", http.StatusNotFound, "Page not found"},
@@ -61,8 +62,8 @@ func TestPagesAreHTML(t *testing.T) {
 	}
 }
 
-func TestOnlyGalleriesAreNotStored(t *testing.T) {
-	for path, want := range map[string]string{"/galleries/1": "no-store", "/": ""} {
+func TestPersonalPagesAreNotStored(t *testing.T) {
+	for path, want := range map[string]string{"/galleries/1": "no-store", "/account": "no-store", "/contact": ""} {
 		if got := send("GET", path).Header().Get("Cache-Control"); got != want {
 			t.Errorf("Cache-Control of %s is %q, want %q", path, got, want)
 		}
@@ -91,6 +92,7 @@ func TestPagesShareTheLayout(t *testing.T) {
 		"/contact":     "Contact",
 		"/questions":   "Questions",
 		"/sign-up":     "Sign up",
+		"/sign-in":     "Sign in",
 		"/galleries/1": "A day at the sea",
 		"/nope":        "Page not found",
 	}
