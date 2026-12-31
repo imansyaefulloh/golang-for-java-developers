@@ -481,7 +481,7 @@ New behavior starts with a failing test. There is no overall coverage target, bu
 
 ### M4: Build a web app
 
-Proposed. The second guided project, a photo gallery in 72 chapters, has [its own spec](SPEC-web-app.md) with the success criteria.
+Approved on 2026-12-31. The second guided project, a photo gallery in 72 chapters, has [its own spec](SPEC-web-app.md) with the success criteria.
 
 ## Out of Scope (Deferred)
 

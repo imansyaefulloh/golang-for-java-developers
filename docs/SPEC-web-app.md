@@ -1,6 +1,6 @@
 # Spec: Build a web app, the second guided project (M4)
 
-**Status:** proposed on 2026-12-31, waiting for the owner's approval. The rules of the [main spec](SPEC.md) apply here too, and this document only adds to them.
+**Status:** approved by the owner on 2026-12-31. The rules of the [main spec](SPEC.md) apply here too, and this document only adds to them.
 
 ## Objective
 
@@ -57,7 +57,7 @@ The sections follow the topics and their order in [Web Development with Go](http
 | Random tokens | `crypto/rand.Text` | Standard library |
 | Files | `os.Root` | Standard library, can't leave its folder |
 | Email | `net/smtp`, with Mailpit as a local test mailbox | Readers need no email account |
-| HTTPS | Caddy | Gets certificates by itself |
+| HTTPS | nginx, with free certificates from Let's Encrypt through Certbot | The owner's choice, and the most common setup. Renewal is part of the chapter |
 
 Exact versions are fixed in the files, and checked again when each stage starts. A program that restarts the app after changes is chosen in the plan for stage 1. Any other dependency needs the owner's approval.
 
@@ -116,7 +116,7 @@ Exact versions are fixed in the files, and checked again when each stage starts.
 
 | Section | Chapters | Spring next to it |
 |---|---|---|
-| 23. Ready for production | 63. All settings in one place, and a `main` that can be tested · 64. Static files and small styles · 65. An image, and HTTPS with Caddy | `@ConfigurationProperties` |
+| 23. Ready for production | 63. All settings in one place, and a `main` that can be tested · 64. Static files and small styles · 65. An image, and HTTPS with nginx | `@ConfigurationProperties` |
 | 24. Deployment | 66. Prepare a server and a domain · 67. The first deployment · 68. Deploy with `git push`, logs and backups | — |
 | 25. Extra: OAuth | 69. How OAuth works, with a provider of your own · 70. Connect a real account | Spring Security's OAuth client |
 | 26. Extra: photos from the web | 71. Download safely from an address · 72. Several downloads at once (*lesson 23*) | — |
@@ -197,7 +197,14 @@ Each stage gets its own tasks in `docs/tasks/`, and is written on `dev`. After s
 
 Videos, exercises with solutions, a JavaScript framework, comments and likes, search, resizing photos, storage at a cloud provider, payments, and several servers at once.
 
-## Open questions
+## Answers from the owner
 
-1. **Extras:** the original curriculum connects to Dropbox in both extra sections. This plan first uses a small OAuth provider that runs on the reader's computer, then GitHub as the real account, and imports photos from any web address. Readers then need no Dropbox app, and learn how to download safely. Is that fine, or should it be Dropbox?
-2. **Name:** is *Pigura* right for the app?
+From 2026-12-31:
+
+1. **Curriculum:** the same sections as the original course, with our own code and text, and never its paid content.
+2. **Size:** about 70 chapters, 2 to 4 per section.
+3. **Spring:** one or two comparisons per section, from a small project instead of a second app.
+4. **Delivery:** six stages, with a review after sections 1 to 3.
+5. **Extras:** GitHub and any web address instead of Dropbox.
+6. **Name:** Pigura.
+7. **Web server:** nginx instead of Caddy.
