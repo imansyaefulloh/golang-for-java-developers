@@ -830,3 +830,42 @@ For T108 to T115:
 
 **Verify:** `projects/check-steps.sh` with the three `TEST_` variables, `npm run e2e:pigura`, and as for T90 to T92
 **Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`, `web/e2e-pigura/`
+
+## Phase 12: Build a web app, stage 5 (M4)
+
+The format is the one of stage 1. No release without the owner's word.
+
+### [x] T116: Section 21, Galleries (chapters 55 to 58)
+- [x] Users create, rename, publish and delete galleries. A private one answers `404` to everybody else.
+- [x] The text shows the attack on the gallery of another user. It worked before chapter 58, and not after, on every route.
+- [x] `@PreAuthorize` is next to it, with a test.
+
+**Depends on:** T115
+
+### [x] T117: Section 22, Photos, reading (chapters 59 and 60)
+- [x] Photos follow the rule of their gallery, also when somebody knows the address.
+- [x] The attack with `..%2F` worked against chapter 59, and fails with `os.Root`. Links out of the folder fail too.
+
+**Depends on:** T116
+
+### [x] T118: Section 22, Photos, writing (chapters 61 and 62)
+- [x] Several photos are saved together or not at all, with limits for a photo and for the request.
+- [x] The content decides what a photo is. The app chooses the name, and deletes the files with their gallery.
+
+**Depends on:** T117
+
+### [x] T119: Galleries in a browser
+- [x] The browser test goes from signing up to a published photo that a stranger sees, and to deleting it.
+- [x] It tries wrong files, a file that is too big, and the gallery of somebody else. All pages are accessible.
+
+**Depends on:** T118
+
+### [x] T120: Check stage 5 as a whole
+- [x] The checks of T90 pass for all chapters.
+
+**Depends on:** T119
+
+For T116 to T120:
+
+**Verify:** `projects/check-steps.sh` with the three `TEST_` variables, `npm run e2e:pigura`, and as for T90 to T92
+**Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`, `web/e2e-pigura/`
