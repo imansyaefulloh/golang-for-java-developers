@@ -869,3 +869,54 @@ For T116 to T120:
 
 **Verify:** `projects/check-steps.sh` with the three `TEST_` variables, `npm run e2e:pigura`, and as for T90 to T92
 **Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`, `web/e2e-pigura/`
+
+## Phase 13: Build a web app, stage 6 (M4)
+
+The format is the one of stage 1. No release without the owner's word.
+
+### [x] T121: Section 23, Ready for production (chapters 63 to 65)
+- [x] The app names all wrong settings at once, and finishes requests and emails before it stops. `run` has a test.
+- [x] The pages need no script. A Content Security Policy forbids all of them.
+- [x] The image and nginx run with HTTPS. Uploads, forms and a replaced container work through nginx.
+
+**Depends on:** T120
+
+### [x] T122: Section 24, Deployment (chapters 66 to 68)
+- [x] All commands were run on a fresh Ubuntu 26.04 in a virtual machine: preparing, certificate, deployment, `git push`, going back, renewal, backup and restoring.
+- [x] Let's Encrypt was replaced by Pebble, its test server. **Not tested:** a real domain, a real certificate and a real mail provider.
+
+**Depends on:** T121
+
+### [x] T123: Section 25, OAuth (chapters 69 and 70)
+- [x] The whole journey works with a provider of our own, with state and PKCE. Codes that are stolen or sent to others are worthless.
+- [x] A connected account can sign in, and an unknown one can't. A new password removes the connection.
+- [x] Spring Security's client is next to it, with a test. **Not tested:** GitHub itself, because that needs an account.
+
+**Depends on:** T121
+
+### [x] T124: Section 26, Photos from the web (chapters 71 and 72)
+- [x] Downloads never reach private networks, also not through a name, a redirect or another way to write the number.
+- [x] Three downloads run at once. The first error stops the others, and nothing is saved.
+
+**Depends on:** T121
+
+### [x] T125: The finished app in a browser and in production
+- [x] The browser test connects an account, signs in with it, and tries to import from the own network.
+- [x] `projects/check-production.sh` runs in CI.
+
+**Depends on:** T122, T123, T124
+
+### [x] T126: The home page without "Still to come"
+- [x] All 26 sections have chapters, and a test demands it.
+
+**Depends on:** T124
+
+### [x] T127: Check stage 6 as a whole
+- [x] The checks of T90 pass for all 72 chapters.
+
+**Depends on:** T125, T126
+
+For T121 to T127:
+
+**Verify:** `projects/check-steps.sh` with the three `TEST_` variables, `projects/check-production.sh`, `npm run e2e:pigura`, and as for T90 to T92
+**Size:** M each · **Files:** `content/web-app/`, `projects/`, `web/e2e-pigura/`, `web/src/`, `.github/workflows/ci.yml`

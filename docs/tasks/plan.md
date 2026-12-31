@@ -22,6 +22,7 @@ Status: approved on 2026-12-27
 | 10. Web app, stage 3 | T100–T107 | Sections 9 to 14 of the second project: PostgreSQL, passwords, users and sessions | M4 |
 | 11. Web app, stage 4 | T108–T115 | Sections 15 to 20 of the second project: joins, migrations, emails, forgotten passwords and errors | M4 |
 | 12. Web app, stage 5 | T116–T120 | Sections 21 and 22 of the second project: galleries and photos | M4 |
+| 13. Web app, stage 6 | T121–T127 | Sections 23 to 26 of the second project: production, deployment, OAuth and photos from the web | M4 |
 
 ## Dependencies
 

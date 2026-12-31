@@ -1,0 +1,9 @@
+@import "tailwindcss" source(none);
+@source "../templates";
+
+@layer base {
+  h1 { @apply mb-4 text-3xl font-bold; }
+  p, ol { @apply my-3; }
+  ol { @apply list-decimal pl-6; }
+  main a { @apply text-teal-700 underline; }
+}

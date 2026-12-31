@@ -1,0 +1,62 @@
+name: pigura-production
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pigura
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set it in .env}
+    volumes:
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U pigura
+      interval: 5s
+      retries: 30
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      BASE_URL: https://${DOMAIN:?set it in .env}
+      DATABASE_URL: postgres://pigura:${DB_PASSWORD}@db:5432/pigura
+      SMTP_SERVER: ${SMTP_SERVER:?set it in .env}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:?set it in .env}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+    volumes:
+      - photos:/photos
+    stop_grace_period: 1m # for the last uploads and emails
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx:/etc/nginx/templates:ro
+      - ./certs:/etc/letsencrypt:ro
+      - challenges:/var/www/certbot:ro
+    depends_on:
+      - app
+
+  # Gets the certificate. It runs only when you call it.
+  certbot:
+    profiles: [tools]
+    image: certbot/certbot:v5.12.1
+    volumes:
+      - ./certs:/etc/letsencrypt
+      - challenges:/var/www/certbot
+
+volumes:
+  data:
+  photos:
+  challenges:

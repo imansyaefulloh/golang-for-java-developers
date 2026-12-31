@@ -156,6 +156,16 @@ jobs:
       - run: npm run e2e:pigura
         working-directory: web
 
+  # The image and nginx of the photo gallery, as they run on a server.
+  pigura-production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: projects/check-production.sh
+
   # The Spring code that the guided projects show next to their Go code.
   spring:
     runs-on: ubuntu-latest

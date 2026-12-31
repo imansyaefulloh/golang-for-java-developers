@@ -11,10 +11,19 @@ import (
 // Routes returns all routes of the app.
 func (a App) Routes() http.Handler {
 	r := chi.NewRouter()
-	r.Use(logRequests, middleware.Recoverer, middleware.GetHead, sameOrigin, a.loadUser)
+	r.Use(logRequests, middleware.Recoverer, middleware.GetHead)
+	r.Get("/health", a.showHealth)
+	r.Get("/static/{name}", showStatic)
+	r.Mount("/", a.pages())
+	return r
+}
+
+// pages returns the routes that know the user.
+func (a App) pages() http.Handler {
+	r := chi.NewRouter()
+	r.Use(onlyOwnFiles, sameOrigin, a.loadUser)
 	r.NotFound(notFound)
 	r.Get("/", showHome)
-	r.Get("/health", a.showHealth)
 	r.Get("/contact", contact.ServeHTTP)
 	r.Get("/questions", showQuestions)
 	r.Post("/sign-out", handle(a.signOut))
@@ -24,18 +33,22 @@ func (a App) Routes() http.Handler {
 		r.Use(strangersOnly)
 		r.Get("/sign-up", showSignUp)
 		r.Post("/sign-up", handle(a.signUp))
-		r.Get("/sign-in", showSignIn)
+		r.Get("/sign-in", a.showSignIn)
 		r.Post("/sign-in", handle(a.signIn))
+		r.Post("/sign-in/service", a.visitService(toSignIn))
 		r.Get("/forgot-password", forgotPassword.ServeHTTP)
 		r.Post("/forgot-password", handle(a.askForReset))
 		r.Get("/reset-sent", resetSent.ServeHTTP)
 	})
 	r.Route("/account", func(r chi.Router) {
 		r.Use(noStore, requireUser)
-		r.Get("/", showAccount)
+		r.Get("/", handle(a.showAccount))
 		r.Get("/galleries", handle(a.listMine))
 		r.Post("/sign-out-everywhere", handle(a.signOutEverywhere))
+		r.Post("/connect", a.visitService(toConnect))
+		r.Post("/disconnect", handle(a.disconnect))
 	})
+	r.With(noStore).Get("/oauth/callback", handle(a.comeBack))
 	r.Route("/galleries", func(r chi.Router) {
 		r.Use(noStore)
 		r.Get("/", handle(a.listPublished))
@@ -48,6 +61,7 @@ func (a App) Routes() http.Handler {
 			r.Get("/{id}/edit", a.forOwner(a.editGallery))
 			r.Post("/{id}", a.forOwner(a.updateGallery))
 			r.Post("/{id}/photos", a.forOwner(a.uploadPhotos))
+			r.Post("/{id}/import", a.forOwner(a.importPhotos))
 			r.Post("/{id}/photos/{name}/delete", a.forOwner(a.deletePhoto))
 			r.Get("/{id}/delete", a.forOwner(a.askBeforeDeleting))
 			r.Post("/{id}/delete", a.forOwner(a.deleteGallery))

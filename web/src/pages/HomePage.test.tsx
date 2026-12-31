@@ -47,7 +47,7 @@ describe("the home page", () => {
     }
   });
 
-  it("opens the sections of the web app, and lists those to come without links", async () => {
+  it("opens the sections of the web app, and all of them have chapters", async () => {
     save({ done: ["web-app/requests"], last: "web-app/requests" });
     open("/");
     expect(screen.getByRole("link", { name: "Continue with chapter 2" })).toHaveAttribute("href", "/web-app/requests");
@@ -56,10 +56,11 @@ describe("the home page", () => {
     expect(section).toHaveTextContent("1/2 chapters done");
     await userEvent.click(screen.getByRole("heading", { name: "1. First steps" }));
     expect(section).toHaveAttribute("open");
-    const planned = screen.getByRole("heading", { name: "Still to come" }).parentElement?.nextElementSibling as HTMLElement;
-    const names = webAppChapters.filter(({ pages }) => pages.length === 0).map(({ number, name }) => `${number}${name}`);
-    expect(within(planned).getAllByRole("listitem").map((item) => item.textContent)).toEqual(names);
-    expect(within(planned).queryAllByRole("link")).toEqual([]);
+    expect(webAppChapters).toHaveLength(26);
+    for (const { number, name, pages } of webAppChapters) {
+      expect(pages, name).not.toEqual([]);
+      expect(screen.getByRole("heading", { name: `${number}. ${name}` })).toBeVisible();
+    }
   });
 
   it("offers to start, and later to continue", async () => {

@@ -44,5 +44,5 @@ export const lessonChapters: readonly Chapter[] = (Object.keys(sections) as Sect
 
 export const projectChapter: Chapter = { id: "project", name: "Project: a URL shortener", pages: stepPages };
 
-/** The sections of the web app, with their numbers. The ones without pages are still to come. */
+/** The sections of the web app, with their numbers. */
 export const webAppChapters: readonly (Chapter & { number: number })[] = webAppSections.map(({ id, name }, i) => ({ id, name, number: i + 1, pages: inSection(webAppPages, id) }));

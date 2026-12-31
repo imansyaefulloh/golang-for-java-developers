@@ -1,0 +1,52 @@
+# The app writes its own log. This one would also contain the secrets in addresses, such as those of new passwords.
+access_log off;
+
+# Docker's own DNS server knows the address of the app, also after a new version has started.
+resolver 127.0.0.11 valid=5s;
+
+upstream pigura {
+    zone pigura 64k;
+    server app:4000 resolve;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${DOMAIN};
+    server_tokens off;
+
+    # Let's Encrypt asks here whether the domain is yours.
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+    server_tokens off;
+
+    ssl_certificate /etc/letsencrypt/live/pigura/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/pigura/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    gzip on;
+    gzip_types text/css image/svg+xml;
+
+    client_max_body_size 110m; # more than the app allows, so that the app can explain its limit
+
+    location / {
+        proxy_pass http://pigura;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header Connection "";
+        proxy_request_buffering off; # Uploads go straight to the app.
+    }
+}

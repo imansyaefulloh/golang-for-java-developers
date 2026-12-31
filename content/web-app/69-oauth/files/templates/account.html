@@ -1,0 +1,30 @@
+{{define "title"}}Your account{{end}}
+
+{{define "content"}}
+<h1>Your account</h1>
+<p>You are signed in as {{.User.Email}}.</p>
+<p>Member since {{.User.CreatedAt.Format "January 2, 2006"}}.</p>
+<p><a href="/account/galleries">Your galleries</a></p>
+<form method="post" action="/sign-out">
+  <button class="cursor-pointer rounded bg-teal-700 px-4 py-2 font-bold text-white hover:bg-teal-800">Sign out</button>
+</form>
+{{with .Service}}
+<h2 class="mt-8 text-xl font-bold">{{.}}</h2>
+{{if $.Connected}}
+<p>You are connected as {{$.Connected}}.</p>
+<form method="post" action="/account/disconnect">
+  <button class="cursor-pointer rounded border border-teal-700 px-4 py-2 font-bold text-teal-700 hover:bg-white">Disconnect {{.}}</button>
+</form>
+{{else}}
+<p>Pigura learns only the number and the name of your account there.</p>
+<form method="post" action="/account/connect">
+  <button class="cursor-pointer rounded border border-teal-700 px-4 py-2 font-bold text-teal-700 hover:bg-white">Connect {{.}}</button>
+</form>
+{{end}}
+{{end}}
+<h2 class="mt-8 text-xl font-bold">Other devices</h2>
+<p>Have you lost a phone, or used a computer that isn't yours?</p>
+<form method="post" action="/account/sign-out-everywhere">
+  <button class="cursor-pointer rounded border border-teal-700 px-4 py-2 font-bold text-teal-700 hover:bg-white">Sign out everywhere</button>
+</form>
+{{end}}

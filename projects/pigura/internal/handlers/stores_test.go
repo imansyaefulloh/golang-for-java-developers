@@ -111,6 +111,40 @@ func (s *fakeResets) ChangePassword(_ context.Context, token, password string) e
 	return cmp.Or(s.err, models.ErrNotFound)
 }
 
+// fakeConnections keeps connections of one service in memory. With err, nothing works.
+type fakeConnections struct {
+	users map[string]int64 // by the number at the service
+	names map[int64]string
+	err   error
+}
+
+func (c *fakeConnections) Save(_ context.Context, userID int64, _, accountID, name string) error {
+	if owner, ok := c.users[accountID]; ok && owner != userID {
+		return models.ErrConnected
+	}
+	if c.err == nil {
+		c.users[accountID], c.names[userID] = userID, name
+	}
+	return c.err
+}
+
+func (c *fakeConnections) User(_ context.Context, _, accountID string) (models.User, error) {
+	if id, ok := c.users[accountID]; ok && c.err == nil {
+		return models.User{ID: id}, nil
+	}
+	return models.User{}, cmp.Or(c.err, models.ErrNotFound)
+}
+
+func (c *fakeConnections) Name(_ context.Context, userID int64, _ string) (string, error) {
+	return c.names[userID], c.err
+}
+
+func (c *fakeConnections) Delete(_ context.Context, userID int64, _ string) error {
+	maps.DeleteFunc(c.users, func(_ string, id int64) bool { return id == userID })
+	delete(c.names, userID)
+	return c.err
+}
+
 // fakeMailer keeps the emails. With err, nothing works.
 type fakeMailer struct {
 	sent []email.Message

@@ -70,6 +70,10 @@ func TestChangePassword(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A thief may have connected an account, to come back later.
+	if err := (Connections{db}).Save(t.Context(), dewi.ID, "Practice", "666", "thief"); err != nil {
+		t.Fatal(err)
+	}
 	token, err := resets.Create(t.Context(), "dewi@mail.example")
 	if err != nil {
 		t.Fatal(err)
@@ -98,6 +102,9 @@ func TestChangePassword(t *testing.T) {
 	}
 	if _, err := sessions.User(t.Context(), stolen); !errors.Is(err, ErrNotFound) {
 		t.Errorf("the old session: error %v", err)
+	}
+	if _, err := (Connections{db}).User(t.Context(), "Practice", "666"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("the account of the thief: error %v", err)
 	}
 	if _, err := sessions.User(t.Context(), other); err != nil {
 		t.Errorf("the session of somebody else: %v", err)

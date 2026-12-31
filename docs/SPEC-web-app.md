@@ -187,7 +187,7 @@ Each stage gets its own tasks in `docs/tasks/`, and is written on `dev`. After s
 ## Success criteria
 
 - [ ] All 72 chapters are on the site, and CI follows them from an empty folder to the finished app.
-- [ ] `docker compose up` in `projects/pigura/` starts the app, its database and the test mailbox.
+- [ ] `docker compose --profile app up` in `projects/pigura/` starts the app, its database and the test mailbox.
 - [ ] A person can sign up, upload photos, publish a gallery and reset the password, and every attack test passes.
 - [ ] Every section has one or two Spring comparisons, except where the table shows none, and CI compiles them.
 - [ ] The home page is still easy to scan on a phone and loads no chapter text.

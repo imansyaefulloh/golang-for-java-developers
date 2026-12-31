@@ -3,8 +3,10 @@ package handlers
 import (
 	"context"
 
+	"example.com/pigura/internal/download"
 	"example.com/pigura/internal/email"
 	"example.com/pigura/internal/models"
+	"example.com/pigura/internal/oauth"
 	"example.com/pigura/internal/photos"
 )
 
@@ -16,8 +18,12 @@ type App struct {
 	Resets    ResetStore
 	Galleries GalleryStore
 	Photos    photos.Store
+	Downloads *download.Client
 	Mailer    Mailer
 	Jobs      *Jobs
+	// OAuth is nil if users can't connect an account.
+	OAuth       *oauth.Service
+	Connections ConnectionStore
 	// BaseURL is the address of the app, for links in emails.
 	BaseURL string
 	// SecureCookies must be true on a server with HTTPS.
@@ -52,6 +58,14 @@ type GalleryStore interface {
 	Delete(ctx context.Context, id int64) error
 	ByUser(ctx context.Context, userID int64) ([]models.Gallery, error)
 	Published(ctx context.Context, limit int) ([]models.Gallery, error)
+}
+
+// ConnectionStore remembers the accounts of our users at other services.
+type ConnectionStore interface {
+	Save(ctx context.Context, userID int64, service, accountID, name string) error
+	User(ctx context.Context, service, accountID string) (models.User, error)
+	Name(ctx context.Context, userID int64, service string) (string, error)
+	Delete(ctx context.Context, userID int64, service string) error
 }
 
 // Mailer sends emails.

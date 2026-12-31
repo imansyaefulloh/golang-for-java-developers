@@ -38,7 +38,7 @@ func (s Resets) Create(ctx context.Context, email string) (string, error) {
 	return token, nil
 }
 
-// ChangePassword uses up the token, stores the new password, and signs the user out everywhere.
+// ChangePassword uses up the token, stores the new password, signs the user out everywhere, and disconnects their accounts.
 // It returns ErrNotFound if the token is unknown, used or too old.
 func (s Resets) ChangePassword(ctx context.Context, token, password string) error {
 	hash, err := HashPassword(password)
@@ -59,7 +59,10 @@ func (s Resets) ChangePassword(ctx context.Context, token, password string) erro
 		if _, err := tx.Exec(ctx, "UPDATE users SET password_hash = $1 WHERE id = $2", hash, userID); err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, "DELETE FROM sessions WHERE user_id = $1", userID)
+		if _, err := tx.Exec(ctx, "DELETE FROM sessions WHERE user_id = $1", userID); err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, "DELETE FROM connections WHERE user_id = $1", userID)
 		return err
 	})
 	if err != nil {
