@@ -1,0 +1,59 @@
+package main
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+// send passes a request to the app, without a network.
+func send(method, path string) *httptest.ResponseRecorder {
+	w := httptest.NewRecorder()
+	newRouter().ServeHTTP(w, httptest.NewRequest(method, path, nil))
+	return w
+}
+
+func TestRoutes(t *testing.T) {
+	tests := []struct {
+		method, path string
+		status       int
+		body         string // a part of it
+	}{
+		{"GET", "/", http.StatusOK, "<h1>Pigura</h1>"},
+		{"HEAD", "/", http.StatusOK, ""},
+		{"GET", "/contact", http.StatusOK, "mailto:hello@pigura.example"},
+		{"POST", "/contact", http.StatusMethodNotAllowed, ""},
+		{"GET", "/questions", http.StatusOK, "<h1>Questions</h1>"},
+		{"GET", "/galleries/7", http.StatusOK, "<h1>Gallery 7</h1>"},
+		{"GET", "/galleries/0", http.StatusNotFound, "Page not found"},
+		{"GET", "/galleries/cats", http.StatusNotFound, "Page not found"},
+		{"GET", "/nope", http.StatusNotFound, "Page not found"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.method+" "+tt.path, func(t *testing.T) {
+			w := send(tt.method, tt.path)
+			if w.Code != tt.status {
+				t.Errorf("status %d, want %d", w.Code, tt.status)
+			}
+			if !strings.Contains(w.Body.String(), tt.body) {
+				t.Errorf("body %q doesn't contain %q", w.Body, tt.body)
+			}
+		})
+	}
+}
+
+func TestPagesAreHTML(t *testing.T) {
+	want := "text/html; charset=utf-8"
+	if got := send("GET", "/contact").Header().Get("Content-Type"); got != want {
+		t.Errorf("Content-Type is %q, want %q", got, want)
+	}
+}
+
+func TestOnlyGalleriesAreNotStored(t *testing.T) {
+	for path, want := range map[string]string{"/galleries/7": "no-store", "/": ""} {
+		if got := send("GET", path).Header().Get("Cache-Control"); got != want {
+			t.Errorf("Cache-Control of %s is %q, want %q", path, got, want)
+		}
+	}
+}

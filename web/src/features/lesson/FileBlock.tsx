@@ -2,15 +2,18 @@ import { Check, Copy } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
-/** A file that the reader copies into their own project. */
-export function FileBlock({ name, code, children }: { name: string; code: string; children: ReactNode }) {
+/** A file that the reader copies into their own project, or only its changes. The button always copies the whole file. */
+export function FileBlock({ name, code, isChange = false, children }: { name: string; code: string; isChange?: boolean; children: ReactNode }) {
   return (
     <figure className="my-4 overflow-hidden rounded-lg border bg-background">
       <figcaption className="flex items-center justify-between gap-2 border-b bg-card py-1 pr-1 pl-3.5 font-mono text-[13px]">
-        <span className="min-w-0 break-all">{name}</span>
-        <CopyButton name={name} text={code} />
+        <span className="min-w-0 break-all">
+          {name}
+          {isChange && <span className="ml-2 font-sans text-muted-foreground">changes</span>}
+        </span>
+        <CopyButton name={name} text={code} label={isChange ? "Copy whole file" : "Copy"} />
       </figcaption>
-      <pre tabIndex={0} role="group" aria-label={name} className="file-code">
+      <pre tabIndex={0} role="group" aria-label={isChange ? `Changes in ${name}` : name} className={isChange ? "file-code px-0!" : "file-code"}>
         {children}
       </pre>
     </figure>
@@ -32,7 +35,7 @@ export function SpringBlock({ name, children }: { name: string; children: ReactN
   );
 }
 
-function CopyButton({ name, text }: { name: string; text: string }) {
+function CopyButton({ name, text, label }: { name: string; text: string; label: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   useEffect(() => {
     if (state === "idle") return;
@@ -53,9 +56,9 @@ function CopyButton({ name, text }: { name: string; text: string }) {
       <span role="status" className="text-sm text-muted-foreground">
         {state === "copied" ? "Copied" : state === "failed" ? "Select the code and copy it yourself" : ""}
       </span>
-      <Button variant="ghost" size="sm" aria-label={`Copy ${name}`} onClick={() => void copy()}>
+      <Button variant="ghost" size="sm" aria-label={`${label}${label === "Copy" ? "" : ":"} ${name}`} onClick={() => void copy()}>
         {state === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />}
-        Copy
+        {label}
       </Button>
     </span>
   );

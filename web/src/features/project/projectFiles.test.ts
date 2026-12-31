@@ -8,7 +8,7 @@ const sources = new Map([
   ["url-shortener/internal/link/code.go", "package link\n"],
   ["url-shortener-spring/src/main/java/A.java", spring],
 ]);
-const parse = (files: Record<string, string>) => parseSteps(new Map(Object.entries(files)), sources);
+const parse = (files: Record<string, string>) => parseSteps(new Map(Object.entries(files)), sources, { app: "url-shortener", spring: "url-shortener-spring" });
 
 describe("parseSteps", () => {
   it("puts files into the text, as they are after the step", () => {
@@ -49,5 +49,42 @@ describe("parseSteps", () => {
     ["one program only", { "01-setup/step.md": text(), "01-setup/go/main.go": "", "01-setup/expected/go.txt": "" }, "java/Main.java is missing"],
   ])("refuses %s", (_, files, problem) => {
     expect(() => parse(files as Record<string, string>)).toThrow(problem);
+  });
+});
+
+describe("a course whose files change", () => {
+  const chapter = (slug: string, body: string, header = "section: one\n") => text(body, header).replace("slug: setup", `slug: ${slug}`);
+  const parseCourse = (files: Record<string, string>) => parseSteps(new Map(Object.entries(files)), sources, { spring: "url-shortener-spring", sections: ["one", "two"] });
+  const whole = "```go file=main.go\n```";
+  const change = "```go file=main.go change\n```";
+  const first = { "01-a/step.md": chapter("a", whole), "01-a/files/main.go": "one\ntwo\n" };
+
+  it("shows only the changes, and keeps the whole file for copying", () => {
+    const [, second] = parseCourse({ ...first, "02-b/step.md": chapter("b", change, "section: two\n"), "02-b/files/main.go": "one\n2\n" });
+    expect(second).toMatchObject({ section: "two", files: { "main.go": "one\n2\n" } });
+    expect(second?.text).toContain("```go change=main.go\n one\n-two\n+2\n```");
+  });
+
+  it("compares with the last chapter that had the file", () => {
+    const steps = parseCourse({ ...first, "02-b/step.md": chapter("b", ""), "03-c/step.md": chapter("c", change), "03-c/files/main.go": "one\n" });
+    expect(steps[2]?.text).toContain("\n one\n-two\n```");
+  });
+
+  it("deletes files", () => {
+    const deleting = { "02-b/step.md": chapter("b", "Delete `main.go`.", "section: one\ndeletes: main.go\n") };
+    expect(() => parseCourse({ ...first, ...deleting, "03-c/step.md": chapter("c", change), "03-c/files/main.go": "one\n" })).toThrow("main.go is new");
+  });
+
+  it.each([
+    ["changes of a new file", { "01-a/step.md": chapter("a", change), "01-a/files/main.go": "" }, "main.go is new"],
+    ["a file that is only in the finished app", { "01-a/step.md": chapter("a", whole) }, "there is no file main.go"],
+    ["a file without a change", { ...first, "02-b/step.md": chapter("b", whole), "02-b/files/main.go": "one\ntwo\n" }, "is the same as before"],
+    ["an unknown section", { "01-a/step.md": chapter("a", "", "section: three\n") }, 'unknown section "three"'],
+    ["no section", { "01-a/step.md": chapter("a", "", "") }, "the header has no section"],
+    ["sections in the wrong order", { "01-a/step.md": chapter("a", "", "section: two\n"), "02-b/step.md": chapter("b", "") }, "must come before"],
+    ["deleting a file that isn't there", { "01-a/step.md": chapter("a", "`x.go`", "section: one\ndeletes: x.go\n") }, "can't delete x.go"],
+    ["deleting without saying so", { ...first, "02-b/step.md": chapter("b", "", "section: one\ndeletes: main.go\n") }, "doesn't say that main.go is deleted"],
+  ])("refuses %s", (_, files, problem) => {
+    expect(() => parseCourse(files as Record<string, string>)).toThrow(problem);
   });
 });

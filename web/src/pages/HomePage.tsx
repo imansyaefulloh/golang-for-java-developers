@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Comparison } from "@/features/home/Comparison";
 import { PageRows } from "@/features/home/PageRows";
 import { ProgressTrack } from "@/features/home/ProgressTrack";
+import { WebApp } from "@/features/home/WebApp";
 import { coursePages, lessonChapters, projectChapter } from "@/features/lesson/course";
 import type { SectionId } from "@/features/lesson/lessonTypes";
 import { useProgress } from "@/features/progress/useProgress";
@@ -33,6 +34,9 @@ export function HomePage() {
           </Button>
           <Button asChild variant="ghost" size="sm">
             <a href="#project">Project</a>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <a href="#web-app">Web app</a>
           </Button>
         </nav>
         <ThemeButton />
@@ -67,6 +71,7 @@ export function HomePage() {
         </section>
 
         <Project />
+        <WebApp />
       </main>
       <footer className="mt-16 border-t py-8 text-sm text-muted-foreground sm:mt-24">
         <p>Programs run with Java 21 and Go 1.27. Your progress and your changes stay in this browser.</p>

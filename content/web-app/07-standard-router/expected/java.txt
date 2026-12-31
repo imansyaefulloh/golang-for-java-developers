@@ -1,0 +1,6 @@
+GET /: 200 Pigura
+GET /contact: 200 Write to us
+POST /contact: 405
+GET /galleries/7: 200 Gallery 7
+GET /galleries/new: 200 New one
+GET /galleries/7/photos: 404

@@ -95,3 +95,28 @@ mode: run                  # or test, with a _test.go and a *Test.java file
 
 Read more: [title](https://go.dev/…).
 ````
+
+## Chapters of the web app
+
+The chapters in `content/web-app` follow the same rules for tone, checked claims and tried suggestions. Their form is different:
+
+- `files/` contains every file that the chapter adds or changes, always as a whole. All other files stay as they were in the chapter before.
+- The text has the headings `What you build`, `Build it` and `Try it`, and shows every file in `files/`. The blocks stay empty, because the site fills them in.
+- Programs that run on the site are in `java/`, `go/` and `expected/`, as in a lesson. They use only the standard libraries, and their lines have at most 62 columns.
+- Every command that changes `go.mod` is in the text, on a line of its own. `projects/check-steps.sh` runs it.
+
+| In the text | What the reader sees |
+|---|---|
+| ```` ```go file=main.go ```` | The whole file |
+| ```` ```go file=main.go change ```` | The lines that changed since the last chapter |
+| ```` ```java spring=HomeController.java region=home ```` | A part of the Spring code in `projects/pigura-spring` |
+
+````markdown
+---
+title: A page in the browser
+slug: first-page
+section: first-steps       # an id from web/src/features/webApp/sections.ts
+summary: One sentence that says what the reader will do.
+deletes: request.go        # only if the chapter deletes files; the text names them too
+---
+````

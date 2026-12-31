@@ -1,69 +1,106 @@
 import { checkHeadings, parseCode, parseText, type Fail } from "../lesson/lessonFiles.ts";
 import type { LessonContent, Mode } from "../lesson/lessonTypes.ts";
+import { changedLines } from "./changes.ts";
 
 const headings = ["What you build", "Build it", "Try it"];
 
 /** What the lists of steps need. */
-export type StepInfo = { number: number; slug: string; title: string; summary: string };
+export type StepInfo = { number: number; slug: string; title: string; summary: string; section: string };
 
-/** What only the step's own page needs. A program is there if the step can run on the site. */
-export type StepContent = { text: string; program?: Pick<LessonContent, "code" | "mode"> };
+/**
+ * What only the step's own page needs. A program is there if the step can run on
+ * the site. `files` has the whole files of which the text shows only the changes.
+ */
+export type StepContent = { text: string; files: Readonly<Record<string, string>>; program?: Pick<LessonContent, "code" | "mode"> };
 
 export type Step = StepInfo & StepContent;
+
+/** Where a project's code is. */
+export type ProjectRules = {
+  /** The folder with the finished app. A file that a step doesn't have is taken from there. Without it, each step must have all files that it shows. */
+  app?: string;
+  /** The folder with the Spring code. */
+  spring: string;
+  /** The sections in their order. Each step must be in one. */
+  sections?: readonly string[];
+};
+
+/** Both read from the step before, so they are changed while the steps are read. */
+type State = { app: Map<string, string>; section: number };
 
 /**
  * Turns the project's files into steps. The keys of `files` are paths such as
  * "01-setup/step.md", and those of `sources` are paths in the folder "projects".
  * Every mistake is an error that names the step, because it stops the build.
  */
-export function parseSteps(files: ReadonlyMap<string, string>, sources: ReadonlyMap<string, string>): Step[] {
+export function parseSteps(files: ReadonlyMap<string, string>, sources: ReadonlyMap<string, string>, rules: ProjectRules): Step[] {
+  const state: State = { app: new Map(), section: 0 };
   const folders = Map.groupBy(files, ([path]) => path.split("/")[0] ?? "");
   const steps = [...folders].sort(([a], [b]) => (a < b ? -1 : 1)).map(([folder, entries], index) => {
     const fail = (problem: string): never => {
       throw new Error(`Project step ${folder}: ${problem}`);
     };
     const contents = new Map(entries.map(([path, content]) => [path.slice(folder.length + 1), content]));
-    return parseStep(folder, index + 1, contents, sources, fail);
+    return parseStep(folder, index + 1, contents, sources, rules, state, fail);
   });
   const slugs = new Set(steps.map(({ slug }) => slug));
   if (slugs.size !== steps.length) throw new Error("Two project steps have the same slug");
   return steps;
 }
 
-function parseStep(folder: string, number: number, files: ReadonlyMap<string, string>, sources: ReadonlyMap<string, string>, fail: Fail): Step {
+function parseStep(folder: string, number: number, files: ReadonlyMap<string, string>, sources: ReadonlyMap<string, string>, rules: ProjectRules, state: State, fail: Fail): Step {
   if (!folder.startsWith(`${String(number).padStart(2, "0")}-`)) fail(`the folder's name must start with the step's number, ${number}`);
-  const { values, body } = parseText(files.get("step.md") ?? fail("step.md is missing"), { title: "", slug: "", summary: "", mode: "run", output: "fixed" }, fail);
-  const { title = "", slug = "", summary = "", mode } = values;
+  const { values, body } = parseText(files.get("step.md") ?? fail("step.md is missing"), { title: "", slug: "", summary: "", mode: "run", output: "fixed", section: rules.sections ? "" : "none", deletes: "none" }, fail);
+  const { title = "", slug = "", summary = "", mode, section = "", deletes = "" } = values;
   if (mode !== "run" && mode !== "test") return fail(`mode is "${mode}", but must be run or test`);
   checkHeadings(body, headings, fail);
+  if (rules.sections) {
+    const index = rules.sections.indexOf(section);
+    if (index < 0) fail(`unknown section "${section}"`);
+    if (index < state.section) fail(`the section "${section}" must come before the one of the previous step`);
+    state.section = index;
+  }
 
+  const own = new Map([...files].filter(([path]) => path.startsWith("files/")).map(([path, content]) => [path.slice("files/".length), content]));
+  for (const [path, content] of own) if (state.app.get(path) === content) fail(`files/${path} is the same as before`);
   const shown = new Set<string>();
+  const copies: Record<string, string> = {};
+  const read: Read = {
+    file: (path) => own.get(path) ?? (rules.app ? sources.get(`${rules.app}/${path}`) : undefined) ?? fail(`there is no file ${path}`),
+    before: (path) => state.app.get(path) ?? fail(`${path} is new, so there are no changes to show`),
+    spring: (name) => sources.get([...sources.keys()].find((path) => path.startsWith(`${rules.spring}/`) && path.endsWith(`/${name}`)) ?? "") ?? fail(`there is no Spring file ${name}`),
+  };
   const text = body.trim().replace(/^```(\S+) (\S.*)\n([\s\S]*?)^```$/gm, (_, language: string, info: string, inside: string) => {
     if (inside !== "") fail(`the block "${info}" must be empty, because it shows a file`);
-    return `\`\`\`${language} ${info}\n${readBlock(info, files, sources, shown, fail)}\`\`\``;
+    const { file } = blockInfo(info);
+    if (!file) return `\`\`\`${language} ${info}\n${readSpring(info, read, fail)}\`\`\``;
+    shown.add(file);
+    const content = read.file(file);
+    if (!info.endsWith(" change")) return `\`\`\`${language} ${info}\n${content}\`\`\``;
+    copies[file] = content;
+    return `\`\`\`${language} change=${file}\n${changedLines(read.before(file), content)}\`\`\``;
   });
-  for (const path of files.keys()) {
-    if (path.startsWith("files/") && !shown.has(path)) fail(`${path} isn't shown in the text`);
+  for (const [path, content] of own) {
+    if (!shown.has(path)) fail(`files/${path} isn't shown in the text`);
+    state.app.set(path, content);
+  }
+  for (const path of deletes === "none" ? [] : deletes.split(" ")) {
+    if (own.has(path) || !state.app.delete(path)) fail(`can't delete ${path}`);
+    if (!body.includes(`\`${path}\``)) fail(`the text doesn't say that ${path} is deleted`);
   }
 
   const program = new Map([...files].filter(([path]) => /^(java|go|expected)\//.test(path)));
-  const info = { number, slug, title, summary, text };
+  const info = { number, slug, title, summary, section, text, files: copies };
   return program.size === 0 ? info : { ...info, program: { mode: mode as Mode, code: parseCode(program, mode as Mode, fail) } };
 }
 
-/**
- * Finds what a block shows: "file=main.go" is a whole file of the app as it is
- * after this step, and "spring=Codes.java region=next" a part of the Spring code.
- */
-function readBlock(info: string, files: ReadonlyMap<string, string>, sources: ReadonlyMap<string, string>, shown: Set<string>, fail: Fail): string {
-  const { file, spring, region } = blockInfo(info);
-  if (file) {
-    shown.add(`files/${file}`);
-    return files.get(`files/${file}`) ?? sources.get(`url-shortener/${file}`) ?? fail(`there is no file ${file}`);
-  }
+type Read = Record<"file" | "before" | "spring", (path: string) => string>;
+
+/** Finds the Spring code of a block such as "spring=Codes.java region=next", or a whole file without a region. */
+function readSpring(info: string, read: Read, fail: Fail): string {
+  const { spring, region } = blockInfo(info);
   if (!spring) return fail(`can't read the block "${info}"`);
-  const path = [...sources.keys()].find((p) => p.startsWith("url-shortener-spring/") && p.endsWith(`/${spring}`)) ?? fail(`there is no Spring file ${spring}`);
-  const content = sources.get(path) ?? "";
+  const content = read.spring(spring);
   if (!region) return withoutMarks(content);
   const lines = content.split("\n");
   const start = lines.findIndex((line) => line.trim() === `// region ${region}`);

@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { lessonSlugs, steps } from "./lessons";
+import { chapters, lessonSlugs, steps } from "./lessons";
 import { expect, test, type Page } from "./test";
 
 /** What breaks WCAG 2.2 AA on the page as it is now. */
@@ -18,6 +18,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         await page.evaluate(() => localStorage.setItem("gfj:progress", '{"done":["hello-go"]}'));
         await page.reload();
         await expect(page.getByText("Done", { exact: true })).toBeVisible();
+        for (const section of await page.locator("main summary").all()) await section.click();
         expect(await violations(page)).toEqual([]);
       });
 
@@ -60,13 +61,13 @@ for (const slug of lessonSlugs) {
   });
 }
 
-for (const { slug } of steps) {
-  test(`project step ${slug} is accessible in both themes`, async ({ page }) => {
+for (const path of [...steps.map(({ slug }) => `/project/${slug}`), ...chapters.map(({ slug }) => `/web-app/${slug}`)]) {
+  test(`${path} is accessible in both themes`, async ({ page }) => {
     for (const colorScheme of ["light", "dark"] as const) {
       for (const width of [375, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-        await page.goto(`/project/${slug}`);
+        await page.goto(path);
         await expect(page.getByRole("heading", { level: 2, name: "Build it" })).toBeAttached();
         for (const summary of await page.locator("summary").all()) await summary.click();
         expect(await violations(page)).toEqual([]);

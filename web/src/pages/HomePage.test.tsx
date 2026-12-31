@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { App } from "@/App";
 import { counterparts } from "@/features/home/counterparts";
 import { examples } from "@/features/home/examples";
-import { coursePages } from "@/features/lesson/course";
+import { coursePages, webAppChapters } from "@/features/lesson/course";
 import { allLessons } from "@/features/lesson/lessons";
 import { reloadProgress } from "@/features/progress/useProgress";
 
@@ -25,7 +25,8 @@ describe("the home page", () => {
     open("/");
     const basics = within(screen.getByRole("region", { name: "Basics" }));
     expect(basics.getByRole("link", { name: /Hello, Go/ })).toHaveAttribute("href", "/lessons/hello-go");
-    expect(screen.getAllByRole("listitem")).toHaveLength(coursePages.length);
+    const links = within(screen.getByRole("main")).getAllByRole("listitem", { hidden: true }).flatMap((item) => within(item).queryAllByRole("link", { hidden: true }));
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(coursePages.map(({ path }) => path));
     expect(screen.queryByText("Done")).not.toBeInTheDocument();
   });
 
@@ -44,6 +45,21 @@ describe("the home page", () => {
       expect(screen.getByRole("link", { name: `Run it in the lesson about ${name.toLowerCase()}` })).toHaveAttribute("href", `/lessons/${lesson}`);
       expect(allLessons.map(({ slug }) => slug)).toContain(lesson);
     }
+  });
+
+  it("opens the sections of the web app, and lists those to come without links", async () => {
+    save({ done: ["web-app/requests"], last: "web-app/requests" });
+    open("/");
+    expect(screen.getByRole("link", { name: "Continue with chapter 2" })).toHaveAttribute("href", "/web-app/requests");
+    const section = screen.getByRole("heading", { name: "1. First steps" }).closest("details");
+    expect(section).not.toHaveAttribute("open");
+    expect(section).toHaveTextContent("1/2 chapters done");
+    await userEvent.click(screen.getByRole("heading", { name: "1. First steps" }));
+    expect(section).toHaveAttribute("open");
+    const planned = screen.getByRole("heading", { name: "Still to come" }).parentElement?.nextElementSibling as HTMLElement;
+    const names = webAppChapters.filter(({ pages }) => pages.length === 0).map(({ number, name }) => `${number}${name}`);
+    expect(within(planned).getAllByRole("listitem").map((item) => item.textContent)).toEqual(names);
+    expect(within(planned).queryAllByRole("link")).toEqual([]);
   });
 
   it("offers to start, and later to continue", async () => {
