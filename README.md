@@ -4,7 +4,7 @@ A website that teaches Go to people who already know Java. Each lesson explains 
 
 After the lessons, there are two guided projects that you build on your own computer: a URL shortener in 8 steps, and Pigura, a photo gallery with its own server.
 
-**Status:** all 28 lessons and the URL shortener are written. Of the photo gallery, sections 1 to 4 of 26 are written. The site is at <https://golang-for-java-developers.imans.dev>, and it also runs on your own computer.
+**Status:** all 28 lessons and the URL shortener are written. Of the photo gallery, sections 1 to 5 of 26 are written. The site is at <https://golang-for-java-developers.imans.dev>, and it also runs on your own computer.
 
 ## Run it on your computer
 
