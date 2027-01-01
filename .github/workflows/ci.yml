@@ -47,7 +47,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: 1.27.x
-          cache: false # The module has no dependencies.
+          cache: false # The module has only one small dependency.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -183,6 +183,19 @@ jobs:
       - run: projects/check-steps.sh resi
       - run: go test -race -shuffle=on ./...
         working-directory: projects/resi
+      - name: Search for new problems with each fuzz test
+        working-directory: projects/resi
+        run: for name in FuzzReadAddress FuzzLabelText; do go test -run '^$' -fuzz "^$name\$" -fuzztime 10s ./parcel; done
+      - name: The made-up courier keeps the same rules as its stand-in
+        env:
+          COURIER_URL: http://127.0.0.1:4010
+          COURIER_KEY: only-for-practice
+        run: |
+          go -C projects/resi-workshop build -o "$RUNNER_TEMP/courier" ./courier
+          "$RUNNER_TEMP/courier" &
+          curl -s -o /dev/null --retry 20 --retry-delay 1 --retry-connrefused "$COURIER_URL"
+          go -C projects/resi test -count=1 -v -run TestRealCourier ./courier/couriertest | tee result
+          grep -q -- '--- PASS: TestRealCourier ' result
 
   # The bug hunts of the testing course. Readers start them on any system.
   hunts:
@@ -202,7 +215,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: 1.27.x
-          cache: false # The module has no dependencies.
+          cache: false # The module has only one small dependency.
       - name: Check the formatting
         if: runner.os == 'Linux'
         run: test -z "$(gofmt -l . | tee /dev/stderr)"
