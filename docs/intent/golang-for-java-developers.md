@@ -10,7 +10,7 @@ Status: confirmed on 2026-12-27
 - **Order:** About 5 lessons with the full lesson page and working Run buttons first. Then the remaining lessons, the public launch, and the URL shortener last.
 - **Constraint:** Strangers' code must run safely on a VPS with 2 vCPUs and 8GB of RAM. Sandboxing, a queue and per-visitor limits are required.
 - **Stack:** React, TypeScript, Vite, Tailwind CSS and shadcn/ui. Go backend. Docker Compose with nginx as the reverse proxy.
-- **Out of scope:** Checked exercises, accounts, comparisons with PHP or Python, and running the full URL shortener in the browser.
+- **Out of scope:** Checked exercises (except the bug hunts of the testing course, since 2027-01-01), accounts, comparisons with PHP or Python, and running the full URL shortener in the browser.
 
 ## Accepted assumptions
 

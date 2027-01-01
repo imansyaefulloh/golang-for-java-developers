@@ -486,11 +486,15 @@ New behavior starts with a failing test. There is no overall coverage target, bu
 
 Approved on 2026-12-31. The second guided project, a photo gallery in 72 chapters, has [its own spec](SPEC-web-app.md) with the success criteria.
 
+### M5: Test a Go program
+
+Approved on 2027-01-01. The third guided project, about testing, has 51 chapters and [its own spec](SPEC-testing.md) with the success criteria.
+
 ## Out of Scope (Deferred)
 
 | Idea | Why not now |
 |---|---|
-| Checked exercises | Not wanted. Reading, editing and running is enough |
+| Checked exercises | Not wanted. Reading, editing and running is enough. The only exception is the [bug hunts](SPEC-testing.md#bug-hunts) of the testing course, which run on the reader's computer |
 | Accounts and progress on several devices | Needs a database and personal data |
 | PHP or Python comparisons | Would dilute the focus on Java |
 | Running the full URL shortener in the browser | Needs a network and a database in the sandbox |

@@ -78,6 +78,7 @@ The production setup runs the images behind a web server that you already have. 
 - [Intent](docs/intent/golang-for-java-developers.md): why this project exists
 - [Spec](docs/SPEC.md): what is being built, and the rules it follows
 - [Spec of the web app course](docs/SPEC-web-app.md): the sections and chapters of the photo gallery
+- [Spec of the testing course](docs/SPEC-testing.md): the next guided project, which isn't written yet
 - [Deployment](docs/deployment.md): how the site gets onto the server, and what to do there
 - [Plan](docs/tasks/plan.md) and [tasks](docs/tasks/todo.md): the order of the work, and what is done
 

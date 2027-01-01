@@ -23,6 +23,7 @@ Status: approved on 2026-12-27
 | 11. Web app, stage 4 | T108–T115 | Sections 15 to 20 of the second project: joins, migrations, emails, forgotten passwords and errors | M4 |
 | 12. Web app, stage 5 | T116–T120 | Sections 21 and 22 of the second project: galleries and photos | M4 |
 | 13. Web app, stage 6 | T121–T127 | Sections 23 to 26 of the second project: production, deployment, OAuth and photos from the web | M4 |
+| 14. Testing course, stage 1 | T132–T143 | The bug hunts and chapters 1 to 8 of the third project, then a review by the owner | M5 |
 
 ## Dependencies
 
