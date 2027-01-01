@@ -12,13 +12,14 @@ const noFiles: Files = {};
 const createComponents = (files: Files): Components => ({
   // Only code blocks have a class, which names their language.
   code({ className, children }) {
-    const language = /language-(java|go|html)\b/.exec(className ?? "")?.[1];
+    const language = /language-(\w+)/.exec(className ?? "")?.[1];
     if (!language) return <code>{children}</code>;
     return <HighlightedCode language={language} code={String(children).replace(/\n$/, "")} />;
   },
   // Long lines scroll, so the keyboard must reach them.
   pre({ node, children }) {
     const code = node?.children[0];
+    const language = code?.type === "element" ? /language-(\w+)/.exec(String(code.properties.className))?.[1] : undefined;
     const { file, spring, java, solution, change } = blockInfo(code?.type === "element" ? String(code.data?.meta ?? "") : "");
     if (spring) return <ClosedBlock kind="spring" name={spring}>{children}</ClosedBlock>;
     if (java) return <ClosedBlock kind="java" name={java}>{children}</ClosedBlock>;
@@ -30,7 +31,7 @@ const createComponents = (files: Files): Components => ({
     if (change) {
       return (
         <FileBlock name={change} code={files[change] ?? ""} isChange>
-          <ChangedCode code={text.replace(/\n$/, "")} language={change.split(".").at(-1)} />
+          <ChangedCode code={text.replace(/\n$/, "")} language={language} />
         </FileBlock>
       );
     }

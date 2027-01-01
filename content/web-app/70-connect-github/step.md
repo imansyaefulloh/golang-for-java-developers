@@ -21,7 +21,7 @@ GitHub works like your own provider, only the addresses differ. Without scopes, 
 ```go file=settings.go change
 ```
 
-```text file=.env.example change
+```properties file=.env.example change
 ```
 
 ```yaml file=compose.production.yaml change

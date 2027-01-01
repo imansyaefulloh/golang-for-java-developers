@@ -113,6 +113,8 @@ The chapters in `content/web-app` follow the same rules for tone, checked claims
 | ```` ```go file=internal/handlers/log.go from=log.go change ```` | The lines that changed in a file that the chapter moves. `deletes` names the old file |
 | ```` ```java spring=HomeController.java region=home ```` | A part of the Spring code in `projects/pigura-spring` |
 
+Every block names its language, because the colors depend on it: `go`, `java`, `html`, `bash`, `sql`, `yaml`, `json`, `css`, `dockerfile`, `nginx`, `properties` (also for `.env`), `gitignore`, `crontab`, `checksums` or `diff`. Only the output of programs and lists of files have no language, or `text`. A test checks the blocks of the projects. The rules for the small formats are in `web/src/features/lesson/simpleColors.ts`.
+
 ````markdown
 ---
 title: A page in the browser

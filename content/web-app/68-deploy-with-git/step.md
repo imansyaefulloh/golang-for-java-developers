@@ -15,10 +15,10 @@ summary: Publish with one command, find errors, and be ready for a bad day.
 
 Git can run a program after each push, a **hook**:
 
-```text file=deploy/post-receive
+```bash file=deploy/post-receive
 ```
 
-```text file=deploy/deploy.sh
+```bash file=deploy/deploy.sh
 ```
 
 - **First build, then replace.** If the code doesn't compile, the old version keeps running.
@@ -31,26 +31,26 @@ While the containers change, a visitor may see an error for less than a second. 
 
 It's valid for 90 days at most. This script does nothing until it's time for a new one:
 
-```text file=deploy/renew.sh
+```bash file=deploy/renew.sh
 ```
 
 This time nginx is running, so Certbot puts the file for Let's Encrypt into a folder that nginx shows (`--webroot`).
 
 ### Backups
 
-```text file=deploy/backup.sh
+```bash file=deploy/backup.sh
 ```
 
 `pg_dump` writes a consistent copy while the app is running. The name ends with `.part` until everything is saved, as with the uploads.
 
 A backup that nobody has restored is only a hope. So the way back is a script, too:
 
-```text file=deploy/restore.sh
+```bash file=deploy/restore.sh
 ```
 
 ### Every night
 
-```text file=deploy/crontab
+```crontab file=deploy/crontab
 ```
 
 `cron` reads the numbers as minute and hour. The backup starts at 3:17.

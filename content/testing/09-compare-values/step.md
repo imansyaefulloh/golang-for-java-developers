@@ -51,7 +51,7 @@ Never compare the words of an error. They are for people, and somebody will impr
 1. Run both programs here. Then return `lines` instead of `lines[1:]`, and compare the messages of `assertEquals` and `DeepEqual`.
 2. Make the same change in your project. One line with `+` shows the problem:
 
-   ```
+   ```diff
    Lines: []string{
    + 	"Sari Dewi",
      	"Jalan Melati 5",

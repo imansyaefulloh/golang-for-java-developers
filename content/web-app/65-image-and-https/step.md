@@ -13,7 +13,7 @@ Pigura becomes a Docker image of about 33 MB. In front of it, nginx encrypts eve
 
 ### The image
 
-```text file=Dockerfile
+```dockerfile file=Dockerfile
 ```
 
 The file has three parts:
@@ -24,10 +24,10 @@ The file has three parts:
 
 `USER 65532` is an ordinary user without a name. The folder `/photos` belongs to this user, and a volume keeps its content when you replace the container.
 
-```text file=tailwind.sha256
+```checksums file=tailwind.sha256
 ```
 
-```text file=.dockerignore
+```gitignore file=.dockerignore
 ```
 
 `.dockerignore` keeps your secrets and photos out of the image.
@@ -46,15 +46,15 @@ With the profile `app`, the app starts only if you ask for it. So `docker compos
 - **`:?`** stops Compose if a setting is missing.
 - **`stop_grace_period`** gives the app a minute to finish. Docker's default is 10 seconds.
 
-```text file=.env.example change
+```properties file=.env.example change
 ```
 
-```text file=.gitignore change
+```gitignore file=.gitignore change
 ```
 
 ### nginx
 
-```text file=nginx/default.conf.template
+```nginx file=nginx/default.conf.template
 ```
 
 nginx's image replaces `${DOMAIN}` at the start. These lines are easy to get wrong:

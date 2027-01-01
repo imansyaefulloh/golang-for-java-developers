@@ -57,14 +57,14 @@ Our file runs at each start, which is fine for a small shop. Pigura has a better
 
 Now `TestToday` fails, and it should:
 
-```
+```diff
 - <li>4 Jan 2027 02:15: Bandung, announced</li>
 - <li>4 Jan 2027 19:40: Semarang, on the way</li>
 ```
 
 Exactly these two lines disappear, and nothing else. Update the file with `go test ./shop -update`, and look at its difference in Git before you commit it:
 
-```text file=shop/testdata/today.txt change
+```html file=shop/testdata/today.txt change
 ```
 
 ## Try it

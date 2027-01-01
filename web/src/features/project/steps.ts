@@ -12,7 +12,7 @@ const loading = new Map<string, Promise<StepContent>>();
 
 async function withColors(loadingStep: Promise<StepContent>): Promise<StepContent> {
   const content = await loadingStep;
-  if (/^```html/m.test(content.text)) {
+  if (/^ *```html/m.test(content.text)) {
     // Without the colors, the chapter is still complete.
     await import("@/features/lesson/HighlightedCode").then(({ loadHtmlColors }) => loadHtmlColors()).catch(() => undefined);
   }

@@ -68,7 +68,7 @@ Now the tests have a clock that stands still, and don't need `TestMain` any more
 ```go file=shop/pages_test.go change
 ```
 
-```text file=shop/testdata/today.txt change
+```html file=shop/testdata/today.txt change
 ```
 
 The golden file now has real dates instead of `SOME DAY`, and the events have the time of Bandung.

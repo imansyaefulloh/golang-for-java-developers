@@ -68,7 +68,7 @@
   /* Code, in the editors and in the text. */
   .tok-keyword { color: var(--code-keyword); }
   .tok-string, .tok-string2 { color: var(--code-string); }
-  .tok-number, .tok-bool, .tok-atom { color: var(--code-number); }
+  .tok-number, .tok-bool, .tok-atom, .tok-attributeName { color: var(--code-number); }
   .tok-comment { color: var(--code-comment); font-style: italic; }
   .tok-typeName, .tok-className, .tok-meta { color: var(--code-type); }
   .tok-function { color: var(--code-function); }

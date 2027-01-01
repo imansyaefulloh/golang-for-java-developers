@@ -89,7 +89,7 @@ The cookie has `SameSite=Lax`. So the browser sends it when the service leads ba
 ```go file=main.go change
 ```
 
-```text file=.env.example change
+```properties file=.env.example change
 ```
 
 ### The tests

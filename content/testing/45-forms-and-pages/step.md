@@ -49,7 +49,7 @@ The package `html/template` escapes text by itself, and it knows the place: insi
 
 Run the tests. In the golden file, only the two wrong forms are different. All other pages are the same, byte by byte, although each of them is now made in another way:
 
-```text file=shop/testdata/today.txt change
+```html file=shop/testdata/today.txt change
 ```
 
 ### How much of a page should a test check?
