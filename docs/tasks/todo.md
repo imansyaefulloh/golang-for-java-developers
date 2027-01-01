@@ -977,10 +977,10 @@ Requirements: [SPEC-testing.md](../SPEC-testing.md). The rules of the [lesson gu
 **Verify:** `cd projects/resi-workshop && go vet ./hunt && go test -race ./hunt`, with a small hunt in `testdata` for each case above
 **Depends on:** T132 · **Size:** M · **Files:** `projects/resi-workshop/go.mod`, `projects/resi-workshop/hunt/`, `.github/workflows/ci.yml`
 
-### [ ] T134: Check every hunt
-- [ ] One test goes through all folders in `hunts/`. Our solution passes the correct code and the harmless change, and finds every bug.
-- [ ] It fails if a hunt has no solution, no harmless change, fewer than three or more than five bugs, or a bug without a hint. An example of each is in `testdata`.
-- [ ] Hunts run in parallel.
+### [x] T134: Check every hunt
+- [x] One test goes through all folders in `hunts/`. Our solution passes the correct code and the harmless change, and finds every bug.
+- [x] It fails if a hunt has no solution, no harmless change, fewer than three or more than five bugs, or a bug without a hint. A test breaks the hunt in `testdata` in each of these ways.
+- [x] Hunts run in parallel.
 
 **Verify:** `cd projects/resi-workshop && go test ./...`
 **Depends on:** T133 · **Size:** S · **Files:** `projects/resi-workshop/hunt/`
@@ -1018,6 +1018,7 @@ Requirements: [SPEC-testing.md](../SPEC-testing.md). The rules of the [lesson gu
 - [ ] Chapters 1 to 3, from a check in `main` to tests with useful messages. The first names and links the course that inspired the topics, and says how to get the hunts.
 - [ ] Chapters 1 and 2 run on the site.
 - [ ] Hunt 1 is about tests that can't fail or don't say why.
+- [ ] `TestHunts` in `projects/resi-workshop/hunt` no longer skips itself when there are no hunts.
 
 ### [ ] T140: Section 2, Many cases
 - [ ] Chapters 4 to 6. The package checks complete tracking numbers, including the check digit, spaces and lowercase letters.
