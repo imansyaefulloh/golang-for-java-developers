@@ -64,6 +64,21 @@ func testCourier(t *testing.T, c api) {
 		}
 	})
 
+	t.Run("an answer belongs to the caller", func(t *testing.T) {
+		number, err := c.Create(t.Context(), good)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := c.Track(t.Context(), number)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p.Events[0].Place = "changed"
+		if p, err = c.Track(t.Context(), number); err != nil || p.Events[0].Place != "Bandung" {
+			t.Errorf("after a change of the last answer: %+v, error %v, want Bandung", p.Events, err)
+		}
+	})
+
 	t.Run("each parcel has its own number", func(t *testing.T) {
 		first, err1 := c.Create(t.Context(), good)
 		second, err2 := c.Create(t.Context(), good)

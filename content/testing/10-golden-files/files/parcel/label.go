@@ -29,8 +29,16 @@ func (l Label) Text() string {
 	writeAddress(&b, "From", l.From)
 	writeAddress(&b, "To", l.To)
 	b.WriteString(line)
-	writeRow(&b, "Weight", fmt.Sprintf("%.1f kg", float64(l.Grams)/1000))
+	writeRow(&b, "Weight", weight(l.Grams))
 	return b.String()
+}
+
+// weight returns grams below one kilogram, because 49 g would be 0.0 kg.
+func weight(grams int) string {
+	if grams < 1000 {
+		return fmt.Sprintf("%d g", grams)
+	}
+	return fmt.Sprintf("%.1f kg", float64(grams)/1000)
 }
 
 // writeRow puts one text on the left and the other one on the right.

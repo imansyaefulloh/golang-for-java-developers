@@ -5,6 +5,7 @@ package couriertest
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sync"
 	"time"
 
@@ -41,6 +42,7 @@ func (c *Courier) Track(_ context.Context, number string) (courier.Parcel, error
 	if !found {
 		return courier.Parcel{}, courier.ErrNotFound
 	}
+	p.Events = slices.Clone(p.Events) // The caller may change its answer, but not our parcel.
 	return p, nil
 }
 

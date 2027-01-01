@@ -26,8 +26,8 @@ The code got shorter, and can do more:
 
 - **A parcel that the courier refuses** is the mistake of a person, so the form comes back with the reason.
 - **If the courier is down,** the client already tries again by itself.
-- **Opening a page has a limit.** The client may need 30 seconds for three attempts. A visitor doesn't wait that long, and the shop still knows the old events. So `refresh` stops after five seconds.
-- **`create` has no such limit,** and it doesn't end with the visitor either. If it stopped in the middle, nobody would know whether the courier has the parcel.
+- **Opening a page has a limit.** In the worst case, the client needs a minute and a half: three attempts of ten seconds, and two times 30 seconds between them. A visitor doesn't wait that long, and the shop still knows the old events. So `refresh` stops after five seconds.
+- **`create` has no limit of its own,** only those of the client, and it doesn't end with the visitor either. If it stopped in the middle, nobody would know whether the courier has the parcel.
 
 ### The tests
 

@@ -7,7 +7,7 @@ summary: Test code that waits for seconds in no time at all.
 
 ## What you build
 
-A courier that is busy now may have time in a moment. The client tries again after `429` and `503`, at most three times. It waits as long as the header `Retry-After` says, or one second, and then two.
+A courier that is busy now may have time in a moment. The client tries again after `429` and `503`, at most three times. It waits as long as the header `Retry-After` says, or one second, and then two. If the courier wants more than 30 seconds, the client gives up.
 
 ## Build it
 
@@ -15,6 +15,8 @@ A courier that is busy now may have time in a moment. The client tries again aft
 ```
 
 `mayRepeat` contains the most important decision. After a `503`, nobody knows whether the courier has already created the parcel. If the client sent the `POST` again, the shop might pay twice. After a `429`, the courier has done nothing, so a second try is safe.
+
+`maxWait` is there because the number comes from somebody else. A courier that is closed for the night may answer with `Retry-After: 28800`. Without a limit, the shop would hang for eight hours, and again after the next try. Coming back earlier than the courier wants wouldn't be polite, so the client returns `ErrBusy` at once.
 
 ### Time in a bubble
 

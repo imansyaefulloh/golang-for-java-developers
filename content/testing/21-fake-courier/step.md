@@ -17,6 +17,7 @@ A stub gives one answer. But the interesting part of a parcel is its way: announ
 - **The package** is named after the one that it replaces, with `test` at the end, like `httptest`. It isn't in a file with `_test.go`, because other packages need it in their tests.
 - **`Create` and `Track`** have the same form as the client's methods. So the fake fits wherever an interface asks for them.
 - **`Move`** exists only here. In reality, a driver moves the parcel. In a test, you do it.
+- **`Track` copies the events.** A slice shares its memory. Without `slices.Clone`, a test that sorts its answer would change the courier, too.
 - **The mutex** is there because tests may use the fake from several goroutines.
 
 Now a test can tell a story:

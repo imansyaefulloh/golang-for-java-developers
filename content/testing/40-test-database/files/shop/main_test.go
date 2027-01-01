@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -83,7 +84,8 @@ func TestRunPortInUse(t *testing.T) {
 	}
 }
 
-// startShop runs the program until the test calls stop, or ends.
+// startShop runs the program until the test calls stop, or ends. A second stop
+// returns the same as the first one.
 func startShop(t *testing.T, settings map[string]string) (address string, stop func() error) {
 	t.Helper()
 	ctx, cancel := context.WithCancel(t.Context())
@@ -94,13 +96,18 @@ func startShop(t *testing.T, settings map[string]string) (address string, stop f
 		in.CloseWithError(io.EOF) // If run ended early, nobody waits for its address.
 		ended <- err
 	}()
-	stop = func() error {
+	stop = sync.OnceValue(func() error {
 		cancel()
 		return <-ended
-	}
+	})
 	line, err := bufio.NewReader(out).ReadString('\n')
 	if err != nil {
 		t.Fatalf("the shop didn't start: %v", stop())
 	}
+	t.Cleanup(func() { // Otherwise, its database could disappear first.
+		if err := stop(); err != nil {
+			t.Errorf("the end of the shop: %v", err)
+		}
+	})
 	return strings.TrimSpace(strings.TrimPrefix(line, "The shop is at ")), stop
 }

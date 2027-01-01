@@ -34,7 +34,7 @@ Java projects put such files into `src/test/resources`, and some use a library f
 
 ### When to use them
 
-Golden files are good for results that are long and that a person can judge: labels, pages, emails, reports. For a small result, the expected value belongs in the test. There the reader sees input and output together.
+Golden files are good for results that are long and that a person can judge: labels, pages, emails, reports. For a small result, the expected value belongs in the test. There the reader sees input and output together. `TestLabelWeight` does that: only the end of the label matters to it, and a file for each weight would hide the point.
 
 They also have a weakness. Each small change to the label breaks the test, even one on purpose. The next chapter is about that.
 
