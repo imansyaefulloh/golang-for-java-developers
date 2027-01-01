@@ -32,6 +32,10 @@ forget_version() { sed -i -E 's/^go ([0-9]+\.[0-9]+)\.[0-9]+$/go \1/' "$1/go.mod
 follow() {
   mkdir "$2"
   for step in "$1"/*/; do
+    for folder in $(sed -n '2,/^---$/s/^copies: *//p' "$step/step.md"); do
+      [ ! -e "$2/$(basename "$folder")" ] || { echo "FAIL  $step copies $folder to a place that isn't empty"; exit 1; }
+      cp -r "$folder" "$2/"
+    done
     while read -r file; do
       source=$step/files/$file
       [ -e "$source" ] || [ "$3" = - ] || source=$3/$file

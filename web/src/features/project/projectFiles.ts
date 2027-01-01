@@ -63,8 +63,8 @@ const hasHunt = (text: string) => new RegExp(`^## ${huntHeading}$`, "m").test(te
 
 function parseStep(folder: string, number: number, files: ReadonlyMap<string, string>, sources: ReadonlyMap<string, string>, rules: ProjectRules, state: State, fail: Fail): Step {
   if (!folder.startsWith(`${String(number).padStart(2, "0")}-`)) fail(`the folder's name must start with the step's number, ${number}`);
-  const { values, body } = parseText(files.get("step.md") ?? fail("step.md is missing"), { title: "", slug: "", summary: "", mode: "run", output: "fixed", section: rules.sections ? "" : "none", deletes: "none" }, fail);
-  const { title = "", slug = "", summary = "", mode, section = "", deletes = "" } = values;
+  const { values, body } = parseText(files.get("step.md") ?? fail("step.md is missing"), { title: "", slug: "", summary: "", mode: "run", output: "fixed", section: rules.sections ? "" : "none", deletes: "none", copies: "none" }, fail);
+  const { title = "", slug = "", summary = "", mode, section = "", deletes = "", copies: copied = "" } = values;
   if (mode !== "run" && mode !== "test") return fail(`mode is "${mode}", but must be run or test`);
   const hunt = rules.hunts !== undefined && hasHunt(body);
   checkHeadings(body, hunt ? [...headings, huntHeading] : headings, fail);
@@ -76,6 +76,7 @@ function parseStep(folder: string, number: number, files: ReadonlyMap<string, st
   }
   if (hunt) checkHunt(body, state.section + 1, fail);
 
+  if (copied !== "none") copyFolder(copied, body, sources, state, fail);
   const own = new Map([...files].filter(([path]) => path.startsWith("files/")).map(([path, content]) => [path.slice("files/".length), content]));
   for (const [path, content] of own) if (state.app.get(path) === content) fail(`files/${path} is the same as before`);
   const deleted = deletes === "none" ? [] : deletes.split(" ");
@@ -111,6 +112,19 @@ function parseStep(folder: string, number: number, files: ReadonlyMap<string, st
   const program = new Map([...files].filter(([path]) => /^(java|go|expected)\//.test(path)));
   const info = { number, slug, title, summary, section, text, files: copies };
   return program.size === 0 ? info : { ...info, program: { mode: mode as Mode, code: parseCode(program, mode as Mode, fail) } };
+}
+
+/** Puts a folder of "projects" into the reader's project, such as "resi-rescue/shop" as "shop". */
+function copyFolder(folder: string, body: string, sources: ReadonlyMap<string, string>, state: State, fail: Fail) {
+  const name = folder.split("/").at(-1) ?? "";
+  const found = [...sources].filter(([path]) => path.startsWith(`${folder}/`));
+  if (found.length === 0) fail(`there is no folder ${folder}`);
+  if (!body.includes(`projects/${folder}`)) fail(`the text doesn't say that projects/${folder} is copied`);
+  for (const [path, content] of found) {
+    const target = name + path.slice(folder.length);
+    if (state.app.has(target)) fail(`${target} is already there`);
+    state.app.set(target, content);
+  }
 }
 
 type Read = Record<"file" | "before" | "java" | "solution", (path: string) => string>;
