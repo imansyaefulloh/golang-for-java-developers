@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { chapters, lessonSlugs, steps } from "./lessons";
+import { lessonSlugs, projectPaths } from "./lessons";
 import { expect, test, type Page } from "./test";
 
 /** What breaks WCAG 2.2 AA on the page as it is now. */
@@ -61,7 +61,7 @@ for (const slug of lessonSlugs) {
   });
 }
 
-for (const path of [...steps.map(({ slug }) => `/project/${slug}`), ...chapters.map(({ slug }) => `/web-app/${slug}`)]) {
+for (const path of projectPaths) {
   test(`${path} is accessible in both themes`, async ({ page }) => {
     for (const colorScheme of ["light", "dark"] as const) {
       for (const width of [375, 1440]) {

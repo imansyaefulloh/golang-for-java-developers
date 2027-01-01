@@ -2,9 +2,9 @@
 
 A website that teaches Go to people who already know Java. Each lesson explains one topic and solves the same task in both languages, side by side. You can edit and run both versions in the browser and compare their output.
 
-After the lessons, there are two guided projects that you build on your own computer: a URL shortener in 8 steps, and Pigura, a photo gallery with its own server.
+After the lessons, there are three guided projects that you follow on your own computer: a URL shortener in 8 steps, Pigura, a photo gallery with its own server, and Resi, a course about testing with bug hunts.
 
-**Status:** all 28 lessons, the URL shortener and the photo gallery are written. The site is at <https://golang-for-java-developers.imans.dev>, and it also runs on your own computer.
+**Status:** all 28 lessons, the URL shortener and the photo gallery are written. Of the testing course, chapters 1 to 8 of 51 are. The site is at <https://golang-for-java-developers.imans.dev>, and it also runs on your own computer.
 
 ## Run it on your computer
 
@@ -33,7 +33,7 @@ cd server && go run ./cmd/lessoncheck ../content/lessons
 
 ### Guided projects
 
-The steps of the URL shortener are in `content/project`, and the chapters of the photo gallery in `content/web-app`. The [lesson guide](docs/lesson-guide.md#chapters-of-the-web-app) explains the format of the chapters. The finished apps are in `projects`, with the Spring code that the texts show.
+The steps of the URL shortener are in `content/project`, the chapters of the photo gallery in `content/web-app`, and those of the testing course in `content/testing`. The [lesson guide](docs/lesson-guide.md#chapters-of-the-web-app) explains the format of the chapters. The finished apps are in `projects`, with the Spring code that the texts show.
 
 This follows the projects like a reader, and compiles and tests the code after every step. It needs Go 1.27:
 
@@ -41,7 +41,7 @@ This follows the projects like a reader, and compiles and tests the code after e
 projects/check-steps.sh
 ```
 
-The name of a project, such as `projects/check-steps.sh pigura`, checks only that one. After a change to a chapter, `projects/check-steps.sh --write` updates `projects/pigura`, and `projects/resi` of the coming testing course. With `TEST_DATABASE_URL`, both commands also run the tests that need PostgreSQL, and with `TEST_SMTP_ADDRESS` and `TEST_MAILPIT_URL` those that send emails to a test mailbox. [`projects/pigura/README.md`](projects/pigura/README.md) says how to start both, and how to test the app in a browser. `projects/check-production.sh` starts it as on a server, with nginx and a certificate of its own.
+The name of a project, such as `projects/check-steps.sh pigura`, checks only that one. After a change to a chapter, `projects/check-steps.sh --write` updates `projects/pigura`, and `projects/resi`. With `TEST_DATABASE_URL`, both commands also run the tests that need PostgreSQL, and with `TEST_SMTP_ADDRESS` and `TEST_MAILPIT_URL` those that send emails to a test mailbox. [`projects/pigura/README.md`](projects/pigura/README.md) says how to start both, and how to test the app in a browser. `projects/check-production.sh` starts it as on a server, with nginx and a certificate of its own.
 
 ## Tests
 
@@ -69,6 +69,14 @@ cd server && go test -race ./...
 tests/sandbox/check.sh
 ```
 
+### Bug hunts
+
+Each section of the testing course ends with a hunt: readers write tests, and a command tries them on versions of the code with bugs. [`projects/resi-workshop/README.md`](projects/resi-workshop/README.md) says how to play. This checks that our solutions find every bug:
+
+```bash
+cd projects/resi-workshop && go test ./hunt
+```
+
 ## Production
 
 The production setup runs the images behind a web server that you already have. It needs gVisor and the settings from `.env.example`. [Deployment](docs/deployment.md) describes all of it.
@@ -78,7 +86,7 @@ The production setup runs the images behind a web server that you already have. 
 - [Intent](docs/intent/golang-for-java-developers.md): why this project exists
 - [Spec](docs/SPEC.md): what is being built, and the rules it follows
 - [Spec of the web app course](docs/SPEC-web-app.md): the sections and chapters of the photo gallery
-- [Spec of the testing course](docs/SPEC-testing.md): the next guided project, which isn't written yet
+- [Spec of the testing course](docs/SPEC-testing.md): its sections, chapters and bug hunts
 - [Deployment](docs/deployment.md): how the site gets onto the server, and what to do there
 - [Plan](docs/tasks/plan.md) and [tasks](docs/tasks/todo.md): the order of the work, and what is done
 

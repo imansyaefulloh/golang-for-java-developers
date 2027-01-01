@@ -1008,31 +1008,31 @@ Requirements: [SPEC-testing.md](../SPEC-testing.md). The rules of the [lesson gu
 **Verify:** `cd web && npm test -- --run src/pages/HomePage.test.tsx`
 **Depends on:** T136 · **Size:** S · **Files:** `web/src/pages/HomePage.tsx`, `web/src/features/home/`
 
-### [ ] T138: Java code for sections 1 to 3
-- [ ] A small Maven project has the same checks with JUnit, AssertJ and `@ParameterizedTest`, a JaCoCo report, and a test that uses package-private access. CI runs it.
+### [x] T138: Java code for sections 1 to 3
+- [x] A small Maven project has the same checks with JUnit, AssertJ and `@ParameterizedTest`, a JaCoCo report, and a test that uses package-private access. CI runs it.
 
 **Verify:** `cd projects/resi-java && mvn --batch-mode verify`
 **Depends on:** T132 · **Size:** S · **Files:** `projects/resi-java/`, `.github/workflows/ci.yml`
 
-### [ ] T139: Section 1, First tests
-- [ ] Chapters 1 to 3, from a check in `main` to tests with useful messages. The first names and links the course that inspired the topics, and says how to get the hunts.
-- [ ] Chapters 1 and 2 run on the site.
-- [ ] Hunt 1 is about tests that can't fail or don't say why.
-- [ ] `TestHunts` in `projects/resi-workshop/hunt` no longer skips itself when there are no hunts.
+### [x] T139: Section 1, First tests
+- [x] Chapters 1 to 3, from a check in `main` to tests with useful messages. The first names and links the course that inspired the topics, and says how to get the hunts.
+- [x] Chapters 1 and 2 run on the site.
+- [x] Hunt 1 is about tests that can't fail or don't say why.
+- [x] `TestHunts` in `projects/resi-workshop/hunt` no longer skips itself when there are no hunts.
 
-### [ ] T140: Section 2, Many cases
-- [ ] Chapters 4 to 6. The package checks complete tracking numbers, including the check digit, spaces and lowercase letters.
-- [ ] Chapters 4 and 5 run on the site. Chapter 6 shows a bug in a line that is fully covered.
-- [ ] Hunt 2 is about limits between cases.
+### [x] T140: Section 2, Many cases
+- [x] Chapters 4 to 6. The package checks complete tracking numbers, including the check digit, spaces and lowercase letters.
+- [x] Chapters 4 and 5 run on the site. Chapter 6 shows a bug in a line that is fully covered.
+- [x] Hunt 2 is about limits between cases.
 
-### [ ] T141: Section 3, Tests that explain
-- [ ] Chapters 7 and 8, with an example that `go test` checks, and tests in the package `parcel_test`.
-- [ ] Hunt 3 can be solved only through the public part of a package.
+### [x] T141: Section 3, Tests that explain
+- [x] Chapters 7 and 8, with an example that `go test` checks, and tests in the package `parcel_test`.
+- [x] Hunt 3 can be solved only through the public part of a package.
 
 For T139 to T141:
 
-- [ ] Every test in the chapters has failed once for the reason that it names.
-- [ ] Every claim is checked, and every change in "Try it" was tried.
+- [x] Every test in the chapters has failed once for the reason that it names.
+- [x] Every claim is checked, and every change in "Try it" was tried.
 
 **Verify:** `projects/check-steps.sh`, `go run ./cmd/lessoncheck ../content/testing` in `server/` (also in CI), `go test ./...` in `projects/resi-workshop/`, and following the text by hand
 **Depends on:** T134, T135, T137, T138, and the section before · **Size:** M each · **Files:** `content/testing/`, `projects/resi/`, `projects/resi-workshop/`
