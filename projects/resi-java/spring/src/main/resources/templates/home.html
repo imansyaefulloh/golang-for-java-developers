@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<title>Our parcels</title>
+<h1>Our parcels</h1>
+<ul>
+  <li th:each="p : ${shipments}" th:text="|${p.number()} for ${p.name()}: ${p.status()}|"></li>
+</ul>
+</html>
