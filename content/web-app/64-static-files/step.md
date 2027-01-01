@@ -27,12 +27,12 @@ For a Mac, the name ends with `macos-arm64` or `macos-x64`, and for Windows with
 
 The rules from `layout.html` move into a file:
 
-```text file=styles/app.css
+```css file=styles/app.css
 ```
 
 `@source` tells the program where to look for classes. It writes only those that it finds.
 
-```text file=.gitignore change
+```gitignore file=.gitignore change
 ```
 
 Git doesn't keep the program, and also not the finished styles, because everybody can create them again.

@@ -68,10 +68,10 @@ The number of the gallery connects the folder with the row.
 
 ### Keep photos out of Git
 
-```text file=.gitignore change
+```gitignore file=.gitignore change
 ```
 
-```text file=.env.example change
+```properties file=.env.example change
 ```
 
 ### The tests

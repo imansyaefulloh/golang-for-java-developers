@@ -39,7 +39,7 @@ export TEST_DATABASE_URL=postgres://postgres:practice@127.0.0.1:5433/postgres
 go test ./shop -update
 ```
 
-```text file=shop/testdata/today.txt
+```html file=shop/testdata/today.txt
 ```
 
 Without `TEST_DATABASE_URL`, the test is skipped. So `go test ./...` still works for somebody without a database.

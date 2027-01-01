@@ -16,6 +16,19 @@ describe("highlightedLines", () => {
     expect([...container.querySelectorAll("div")].map((line) => line.textContent).join("\n")).toBe(code);
   });
 
+  it("colors the names of attributes, but no fields of other languages", async () => {
+    await loadHtmlColors();
+    show('<a class="x">', "html");
+    expect(screen.getByText("class")).toHaveClass("tok-attributeName");
+    show("x := user.Email", "go");
+    expect(screen.getByText("Email")).not.toHaveClass("tok-attributeName");
+  });
+
+  it("colors terminal commands", () => {
+    show("go test ./...", "bash");
+    expect(screen.getByText("go")).toHaveClass("tok-keyword");
+  });
+
   it("tells functions from variables", () => {
     show("func area(side int) int { return square(side) }", "go");
     for (const name of ["area", "square"]) expect(screen.getByText(name)).toHaveClass("tok-function");
@@ -28,6 +41,6 @@ describe("highlightedLines", () => {
   it("leaves braces in Go alone, and other languages plain", () => {
     show("x := [][]int{{1}}", "go");
     expect(screen.queryByText("{{1}}")).not.toBeInTheDocument();
-    expect(highlightedLines("a: {{b}}", "yaml")).toEqual([["a: {{b}}"]]);
+    expect(highlightedLines("a: {{b}}", "text")).toEqual([["a: {{b}}"]]);
   });
 });

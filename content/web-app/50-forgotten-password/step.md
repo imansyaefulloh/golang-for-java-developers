@@ -68,7 +68,7 @@ The link begins with `BaseURL`, a setting, and not with the host of the request.
 ```go file=main.go change
 ```
 
-```text file=.env.example change
+```properties file=.env.example change
 ```
 
 ### The pages

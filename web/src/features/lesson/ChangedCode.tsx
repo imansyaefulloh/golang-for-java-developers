@@ -1,14 +1,23 @@
 import { cn } from "@/lib/utils";
 import { highlightedLines } from "./HighlightedCode";
 
-const styles: Record<string, string> = { "+": "border-go bg-go/10", "-": "border-destructive bg-destructive/10" };
+const styles: Record<string, string> = { "+": "border-go bg-go/10", "-": "border-destructive bg-destructive/8" };
 const spoken: Record<string, string> = { "+": "New: ", "-": "Removed: " };
+
+/** The lines without their marks, in parts without gaps. A parser would take what follows a gap for a part of what is before it. */
+function partsOf(lines: readonly string[]): string[][] {
+  const parts: string[][] = [[]];
+  for (const line of lines) {
+    if (line.startsWith("@")) parts.push([""]);
+    else parts.at(-1)?.push(line.slice(1));
+  }
+  return parts.filter((part) => part.length > 0);
+}
 
 /** The changed lines of a file, as project/changes.ts writes them. */
 export function ChangedCode({ code, language }: { code: string; language: string | undefined }) {
   const lines = code.split("\n");
-  // The parser gets the lines without their marks. It copes with code that has gaps.
-  const highlighted = highlightedLines(lines.map((line) => (line.startsWith("@") ? "" : line.slice(1))).join("\n"), language);
+  const highlighted = partsOf(lines).flatMap((part) => highlightedLines(part.join("\n"), language));
   return (
     <code className="block w-max min-w-full">
       {lines.map((line, i) => {

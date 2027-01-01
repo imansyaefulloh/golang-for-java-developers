@@ -40,7 +40,7 @@ On a Mac, use `dig +short pigura.example`.
 
 You could type all commands by hand. In a script, you can read them again in a year, and prepare a second server in the same way:
 
-```text file=deploy/prepare-server.sh
+```bash file=deploy/prepare-server.sh
 ```
 
 - **`set -euo pipefail`** stops the script at the first error.

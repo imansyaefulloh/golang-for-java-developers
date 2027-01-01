@@ -28,12 +28,12 @@ Providers offer several ports. This code needs the one with `STARTTLS`, usually 
 
 ### A file for your settings
 
-```text file=.env.example
+```properties file=.env.example
 ```
 
 The example belongs into the project, and shows which settings exist. Your own copy, `.env`, doesn't:
 
-```text file=.gitignore change
+```gitignore file=.gitignore change
 ```
 
 Write that line **before** you create the file. Go doesn't read `.env` by itself, but your shell can:

@@ -46,7 +46,7 @@ Write such a test only if the number matters to somebody. Another version of Go 
 
 One measurement says little, because other programs disturb it. Repeat it, and let the tool `benchstat` compare. It tells you whether the difference is real or only noise:
 
-```
+```bash
 go test -run '^$' -bench Parse -count 10 ./parcel > old.txt
 # Change the code, and measure again into new.txt.
 go run golang.org/x/perf/cmd/benchstat@latest old.txt new.txt

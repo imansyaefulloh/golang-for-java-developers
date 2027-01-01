@@ -20,7 +20,7 @@ Pigura runs at your domain, with a certificate that every browser trusts.
 
 The profile `tools` keeps `docker compose up` from starting it.
 
-```text file=.env.example change
+```properties file=.env.example change
 ```
 
 If `COMPOSE_FILE` is in `.env`, you don't have to type `-f compose.production.yaml` on the server.
@@ -63,7 +63,7 @@ openssl rand -hex 24
 
 Then write `.env`, for example with `nano .env`:
 
-```text
+```properties
 COMPOSE_FILE=compose.production.yaml
 DOMAIN=pigura.example
 DB_PASSWORD=the password from above

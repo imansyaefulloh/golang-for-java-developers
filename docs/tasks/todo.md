@@ -1165,3 +1165,11 @@ Part 3, chapters 34 to 51. The two criteria and the checks of T139 to T141 apply
 - [x] Fuzzing in CI and in chapters 15 and 50 spends its time on new inputs, and the shop ends cleanly after `SIGTERM`.
 
 **Verify:** `projects/check-steps.sh resi`, and `go test -race -shuffle=on ./...` in `projects/resi`
+
+### [x] T163: Colors in every code block
+- [x] Commands, scripts, SQL, YAML, JSON, CSS, Dockerfiles and settings have colors, in all lessons and chapters, without a new dependency. Output of programs and lists of files stay plain.
+- [x] HTML also shows the names of attributes in color, and recorded pages and the changes after a gap are colored as HTML.
+- [x] The colors are readable (WCAG AA) in all color schemes, and a test fails if a block in a project has a language without colors.
+
+**Verify:** `cd web && npm test -- --run src/features`
+**Files:** `web/src/features/lesson/simpleColors.ts`, `web/src/features/lesson/HighlightedCode.tsx`

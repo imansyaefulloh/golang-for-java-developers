@@ -10,6 +10,17 @@ describe("Explanation", () => {
     expect(screen.getByRole("group", { name: "Example" })).toHaveTextContent('x := "a" // note');
   });
 
+  it("highlights terminal commands, also in a list", () => {
+    render(<Explanation text={"1. Run it:\n\n   ```bash\n   go test ./...\n   ```\n"} />);
+    expect(screen.getByText("go")).toHaveClass("tok-keyword");
+  });
+
+  it("highlights the changes of a file by the language of its block, and starts again after a gap", () => {
+    render(<Explanation text={'```bash change=deploy/post-receive\n@ 1\n+echo "a\n@ 9\n-cd app\n```\n'} files={{ "deploy/post-receive": "" }} />);
+    expect(screen.getByText("echo")).toHaveClass("tok-keyword");
+    expect(screen.getByText("cd")).toHaveClass("tok-keyword");
+  });
+
   it("keeps Java and solutions closed", () => {
     render(<Explanation text={"```java java=PriceTest.java region=x\nint a;\n```\n\n```go solution=01-first-tests/price_test.go\npackage price\n```\n"} />);
     for (const [summary, block] of [

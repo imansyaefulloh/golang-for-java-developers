@@ -29,7 +29,7 @@ go run github.com/air-verse/air@v1.69.0
 
 Git shouldn't keep the folder `tmp`. Create this file:
 
-```text file=.gitignore
+```gitignore file=.gitignore
 ```
 
 Then save what you have:

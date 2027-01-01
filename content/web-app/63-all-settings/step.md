@@ -21,7 +21,7 @@ The app reads all settings at the start, and names everything that is wrong with
 - **The defaults** are for your computer. On a server, a forgotten `DATABASE_URL` must not lead to a database that isn't there. The app sees that it runs on a server if `BASE_URL` begins with `https://`.
 - **`SECURE_COOKIES`** is gone, because `BASE_URL` already says it. A setting that doesn't exist can't be wrong. Delete it from your `.env`, too.
 
-```text file=.env.example change
+```properties file=.env.example change
 ```
 
 ### A main that can be tested
