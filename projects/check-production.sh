@@ -1,12 +1,21 @@
 #!/usr/bin/env bash
 # Starts Pigura as on a server, with a certificate of its own, and uses it through nginx.
-# It needs the ports 80 and 443, and removes everything at the end.
+# It uses free ports of this computer instead of 80 and 443, and removes everything at the end.
 set -euo pipefail
 work=$(mktemp -d)
 cp -R "$(dirname "$0")/pigura/." "$work"
 cd "$work"
 rm -rf certs .env
-compose() { docker compose -p pigura-check -f compose.production.yaml "$@"; }
+# Some of GitHub's machines have a program of their own on 127.0.0.2:443, and then nothing can
+# listen on port 443 of all addresses: https://github.com/actions/runner-images/issues/15496
+cat > compose.check.yaml <<'END'
+services:
+  nginx:
+    ports: !override
+      - "127.0.0.1::80"
+      - "127.0.0.1::443"
+END
+compose() { docker compose -p pigura-check -f compose.production.yaml -f compose.check.yaml "$@"; }
 trap 'compose down -v --rmi local >/dev/null 2>&1; rm -rf "$work"' EXIT
 export DOMAIN=localhost DB_PASSWORD=only-for-this-check SMTP_SERVER=mail.invalid:587 EMAIL_FROM=hello@pigura.example
 
@@ -14,7 +23,9 @@ mkdir -p certs/live/pigura
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -addext subjectAltName=DNS:localhost \
   -keyout certs/live/pigura/privkey.pem -out certs/live/pigura/fullchain.pem 2>/dev/null
 site=https://localhost
-visit() { curl -sS --cacert certs/live/pigura/fullchain.pem --max-time 60 -b jar -c jar "$@"; }
+# Sends requests for the ports 80 and 443 of localhost to nginx. The addresses stay those of a server.
+to_nginx() { curl -sS --connect-to "localhost:80:$http" --connect-to "localhost:443:$https" "$@"; }
+visit() { to_nginx --cacert certs/live/pigura/fullchain.pem --max-time 60 -b jar -c jar "$@"; }
 # expect <what> <wanted> <got>
 expect() {
   [ "$2" = "$3" ] || { echo "FAIL  $1: got $3, want $2"; compose logs --tail 20; exit 1; }
@@ -23,9 +34,13 @@ expect() {
 healthy() { visit -f -o /dev/null --retry 30 --retry-delay 1 --retry-all-errors "$site/health"; }
 status() { visit -o answer -w '%{http_code}' "$@"; }
 
+expect "a server publishes the ports of nginx" "80:80 443:443" "$(docker compose -f compose.production.yaml config |
+  awk '$1 == "target:" { target = $2 } $1 == "published:" { gsub(/"/, "", $2); print $2 ":" target }' | xargs)"
 compose up -d --build --quiet-pull
+http=$(compose port nginx 80)
+https=$(compose port nginx 443)
 healthy
-expect "http leads to https" "301 $site/galleries" "$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' http://localhost/galleries)"
+expect "http leads to https" "301 $site/galleries" "$(to_nginx -o /dev/null -w '%{http_code} %{redirect_url}' http://localhost/galleries)"
 styles=$(visit "$site/" | grep -oE '/static/app\.css\?v=[0-9a-f]+')
 expect "the styles arrive" 200 "$(status "$site$styles")"
 expect "sign up" 303 "$(status -H "Origin: $site" -d 'email=dewi@mail.example&password=correct horse' "$site/sign-up")"
