@@ -22,7 +22,7 @@ The same program runs on your computer and on a server, only its settings differ
 - **Wrong settings** stop the program at the start, with the name of the variable. The message never contains the password.
 - **`STARTTLS`** switches to an encrypted connection.
 - **`PlainAuth`** refuses to send the password without encryption, except to your own computer.
-- **The context** limits the time. `smtp.SendMail` from the last chapter could wait for a very long time if a server says nothing. `context.AfterFunc` closes the connection when the time is up, and every step returns an error.
+- **The context** limits the time. `smtp.SendMail` from the last chapter could wait for a very long time if a server says nothing. `context.AfterFunc` closes the connection when the time is up, and every step returns an error. That error only says that the connection is closed. So `Send` puts the reason in front, and `errors.Is(err, context.DeadlineExceeded)` works.
 
 Providers offer several ports. This code needs the one with `STARTTLS`, usually 587. Port 465 encrypts from the first byte, and doesn't work here.
 

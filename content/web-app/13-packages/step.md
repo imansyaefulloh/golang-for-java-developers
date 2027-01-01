@@ -97,6 +97,8 @@ The model gets a test of its own. It needs neither a server nor HTML:
 
 Spring projects often have the packages `controller`, `service` and `repository`, or one package for each topic. In Java, a class must be `public` as soon as another package needs it, and then everybody can use it, unless you work with Java modules. `internal` sets a border in between.
 
+Many Go projects also have packages by topic, such as `galleries` and `users`, instead of layers. Both work. This course uses layers, because you know them from Spring, and because an app of this size stays easy to follow with them.
+
 There is another difference: Go packages must not import each other in a circle. Here, `handlers` imports `models`, and never the other way around. If a model seems to need a handler, the code is probably in the wrong place.
 
 ## Try it

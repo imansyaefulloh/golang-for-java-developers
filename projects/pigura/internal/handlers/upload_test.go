@@ -6,8 +6,11 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
+	"testing/iotest"
+	"time"
 )
 
 // upload sends files as a browser does. Each file is a name and its content.
@@ -101,6 +104,7 @@ func TestBrokenUploads(t *testing.T) {
 	}{
 		"not a form":  {strings.NewReader("x"), "text/plain", http.StatusBadRequest},
 		"interrupted": {strings.NewReader(start), "multipart/form-data; boundary=x", http.StatusBadRequest},
+		"too slow":    {io.MultiReader(strings.NewReader(start), iotest.ErrReader(os.ErrDeadlineExceeded)), "multipart/form-data; boundary=x", http.StatusRequestTimeout},
 		"too much":    {endless, "multipart/form-data; boundary=x", http.StatusRequestEntityTooLarge},
 	} {
 		if w := uploadBody(app, "/galleries/2/photos", owner, tt.body, tt.kind); w.Code != tt.status {
@@ -119,5 +123,37 @@ func TestOnlyTheOwnerUploads(t *testing.T) {
 	}
 	if saved, err := app.Photos.List(1); len(saved) != 0 || err != nil {
 		t.Errorf("saved %v, error %v", saved, err)
+	}
+}
+
+func TestSlowUpload(t *testing.T) {
+	app := withPhotos(t, newApp(dewi))
+	server := httptest.NewUnstartedServer(app.Routes())
+	server.Config.ReadTimeout = 100 * time.Millisecond
+	server.Start()
+	defer server.Close()
+
+	body, form := io.Pipe()
+	go func() {
+		io.WriteString(form, "--x\r\nContent-Disposition: form-data; name=\"photos\"; filename=\"a.jpg\"\r\n\r\n"+jpeg)
+		time.Sleep(300 * time.Millisecond)
+		io.WriteString(form, " that takes longer\r\n--x--\r\n")
+		form.Close()
+	}()
+	req, err := http.NewRequest("POST", server.URL+"/galleries/2/photos", body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "multipart/form-data; boundary=x")
+	for _, cookie := range signIn(t, app, "dewi@mail.example").Result().Cookies() {
+		req.AddCookie(cookie)
+	}
+	resp, err := http.DefaultTransport.RoundTrip(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if saved, err := app.Photos.List(2); resp.StatusCode != http.StatusSeeOther || len(saved) != 1 || err != nil {
+		t.Errorf("got %d, saved %v, error %v", resp.StatusCode, saved, err)
 	}
 }

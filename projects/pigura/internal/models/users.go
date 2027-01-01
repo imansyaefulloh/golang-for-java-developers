@@ -83,7 +83,7 @@ func (u Users) All(ctx context.Context) ([]User, error) {
 	return users, nil
 }
 
-// storable says whether PostgreSQL can keep this text. If it can't, no row contains it.
+// storable reports whether PostgreSQL can keep this text. If it can't, no row contains it.
 func storable(text string) bool {
 	return utf8.ValidString(text) && !strings.ContainsRune(text, 0)
 }

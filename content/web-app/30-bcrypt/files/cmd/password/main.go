@@ -20,6 +20,9 @@ func main() {
 	fmt.Print("Password: ")
 	input := bufio.NewScanner(os.Stdin)
 	input.Scan()
+	if err := input.Err(); err != nil {
+		log.Fatal(err)
+	}
 
 	start := time.Now()
 	if args[0] == "hash" {

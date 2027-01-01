@@ -53,11 +53,7 @@ func run(ctx context.Context, s settings, listener net.Listener) error {
 		BaseURL:       s.BaseURL,
 		SecureCookies: s.secure(),
 	}
-	server := &http.Server{
-		Handler:           app.Routes(),
-		ReadHeaderTimeout: 10 * time.Second,
-		IdleTimeout:       2 * time.Minute,
-	}
+	server := newServer(app.Routes())
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(listener) }()
 	if _, ok := static.Files["app.css"]; !ok {
@@ -76,4 +72,14 @@ func run(ctx context.Context, s settings, listener net.Listener) error {
 	err = server.Shutdown(ctx)
 	app.Jobs.Wait()
 	return err
+}
+
+// newServer returns a server that doesn't wait forever for slow clients.
+func newServer(handler http.Handler) *http.Server {
+	return &http.Server{
+		Handler:           handler,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second, // for the whole request; uploads get more
+		IdleTimeout:       2 * time.Minute,
+	}
 }

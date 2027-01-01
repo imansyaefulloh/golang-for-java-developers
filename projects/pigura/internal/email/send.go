@@ -3,6 +3,7 @@ package email
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"net"
 	"net/mail"
@@ -29,7 +30,7 @@ func FromEnvironment(getenv func(string) string) (Sender, error) {
 		return Sender{}, fmt.Errorf("SMTP_SERVER: %w", err)
 	}
 	if (s.User == "") != (s.Password == "") {
-		return Sender{}, fmt.Errorf("SMTP_USER and SMTP_PASSWORD must be set together")
+		return Sender{}, errors.New("SMTP_USER and SMTP_PASSWORD must be set together")
 	}
 	address, err := mail.ParseAddress(from)
 	if err != nil {
@@ -46,6 +47,9 @@ func (s Sender) Send(ctx context.Context, m Message) error {
 		return err
 	}
 	if err := s.deliver(ctx, to, data); err != nil {
+		if ctx.Err() != nil {
+			err = fmt.Errorf("%w: %w", ctx.Err(), err) // The connection only knows that it was closed.
+		}
 		return fmt.Errorf("send an email: %w", err)
 	}
 	return nil

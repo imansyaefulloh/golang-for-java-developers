@@ -946,3 +946,12 @@ For T121 to T127:
 **Depends on:** T129
 **Verify:** `npm test`, `npx playwright test e2e/accessibility.spec.ts -g "the scheme"`
 **Size:** M · **Files:** `web/src/palettes.css`, `web/src/features/theme/`, `web/public/theme.js`, `web/e2e/`
+
+### [x] T131: Findings of a code review of Pigura
+- [x] The log passes on all features of the server's writer, and every request has a time limit. Uploads get more time.
+- [x] At most 100 jobs run in the background. An email that takes too long says so in its error.
+- [x] Names, comments and input errors follow the usual Go style. The chapters explain the changes, and mention `log/slog` and packages by topic.
+
+**Depends on:** T126
+**Verify:** `projects/check-steps.sh`, `go test -race ./...` in `projects/pigura`, `npm run e2e:pigura`, `projects/check-production.sh`
+**Size:** M · **Files:** `content/web-app/`, `projects/pigura/`

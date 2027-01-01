@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -50,15 +51,15 @@ func TestSendToTheTestMailbox(t *testing.T) {
 	if err := (Sender{Server: server, From: pigura}).Send(t.Context(), Message{to, "Selamat datang 🖼", "Halo\r\n"}); err != nil {
 		t.Fatal(err)
 	}
-	r, err := http.Get(mailbox + "/api/v1/search?query=" + url.QueryEscape("to:"+to))
+	resp, err := http.Get(mailbox + "/api/v1/search?query=" + url.QueryEscape("to:"+to))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer r.Body.Close()
+	defer resp.Body.Close()
 	var found struct {
 		Messages []struct{ Subject, Snippet string }
 	}
-	if err := json.NewDecoder(r.Body).Decode(&found); err != nil {
+	if err := json.NewDecoder(resp.Body).Decode(&found); err != nil {
 		t.Fatal(err)
 	}
 	if len(found.Messages) != 1 || found.Messages[0].Subject != "Selamat datang 🖼" || found.Messages[0].Snippet != "Halo" {
@@ -99,7 +100,7 @@ func TestSendFails(t *testing.T) {
 	}{
 		{"nobody there", Sender{Server: "127.0.0.1:1"}, "connection refused"},
 		{"unknown receiver", Sender{Server: fakeServer(t, "220 hi", "250 hi", "250 ok", "550 nobody here")}, "nobody here"},
-		{"silent server", Sender{Server: fakeServer(t)}, "closed"},
+		{"silent server", Sender{Server: fakeServer(t)}, "deadline exceeded"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -109,5 +110,14 @@ func TestSendFails(t *testing.T) {
 				t.Errorf("error %v, want %q", err, tt.want)
 			}
 		})
+	}
+}
+
+func TestSendSaysThatTheTimeIsUp(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
+	defer cancel()
+	err := Sender{Server: fakeServer(t)}.Send(ctx, Message{To: "dewi@mail.example"})
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("error %v, want %v in it", err, context.DeadlineExceeded)
 	}
 }

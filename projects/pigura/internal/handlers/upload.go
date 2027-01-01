@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"time"
 
 	"example.com/pigura/internal/models"
 	"example.com/pigura/internal/photos"
@@ -13,8 +15,15 @@ import (
 // maxUpload is the size of all photos of one form together, in bytes.
 const maxUpload = 100 << 20
 
+// uploadTime is how long an upload may take. All other requests have only the ReadTimeout of the server.
+const uploadTime = 15 * time.Minute
+
 // uploadPhotos saves all photos of the form, or none.
 func (a App) uploadPhotos(w http.ResponseWriter, r *http.Request, g models.Gallery) error {
+	err := http.NewResponseController(w).SetReadDeadline(time.Now().Add(uploadTime))
+	if err != nil && !errors.Is(err, http.ErrNotSupported) { // The recorder of the tests has no time limits.
+		return err
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxUpload)
 	saved, problem, err := a.savePhotos(r, g.ID)
 	if err != nil || problem != "" {
@@ -76,6 +85,9 @@ func uploadError(err error) error {
 	if tooBig, ok := errors.AsType[*http.MaxBytesError](err); ok {
 		message := fmt.Sprintf("Upload at most %d MB at once.", tooBig.Limit>>20)
 		return &visitorError{http.StatusRequestEntityTooLarge, message, err}
+	}
+	if errors.Is(err, os.ErrDeadlineExceeded) {
+		return &visitorError{http.StatusRequestTimeout, "The upload took too long. Try fewer photos at once.", err}
 	}
 	if errors.Is(err, http.ErrNotMultipart) || errors.Is(err, http.ErrMissingBoundary) || errors.Is(err, io.ErrUnexpectedEOF) {
 		return &visitorError{http.StatusBadRequest, "This form can't be read.", err}

@@ -38,3 +38,16 @@ func TestLogHasTheStatus(t *testing.T) {
 		})
 	}
 }
+
+func TestLogHidesNoFeatures(t *testing.T) {
+	flush := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := http.NewResponseController(w).Flush(); err != nil {
+			t.Error(err)
+		}
+	})
+	w := httptest.NewRecorder()
+	logRequests(flush).ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+	if !w.Flushed {
+		t.Error("Flush didn't reach the original writer")
+	}
+}

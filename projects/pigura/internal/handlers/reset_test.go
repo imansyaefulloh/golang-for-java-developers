@@ -72,6 +72,28 @@ func TestPanicInAJob(t *testing.T) {
 	}
 }
 
+func TestTooManyJobs(t *testing.T) {
+	jobs, finish := &Jobs{}, make(chan struct{})
+	for range maxJobs {
+		jobs.Go(func(context.Context) error { <-finish; return nil })
+	}
+	ran := false
+	job := func(context.Context) error { ran = true; return nil }
+	if out := logged(t, func() { jobs.Go(job) }); !strings.Contains(out, "too many jobs") {
+		t.Errorf("the log is %q", out)
+	}
+	close(finish)
+	jobs.Wait()
+	if ran {
+		t.Error("the job ran, although there were too many")
+	}
+	jobs.Go(job)
+	jobs.Wait()
+	if !ran {
+		t.Error("no job runs after the others have ended")
+	}
+}
+
 func TestShowNewPassword(t *testing.T) {
 	w := send("GET", "/reset-password?token=%22%3E%3Cscript%3E")
 	if body := w.Body.String(); w.Code != http.StatusOK || !strings.Contains(body, `name="token" value="&#34;&gt;&lt;script&gt;"`) {

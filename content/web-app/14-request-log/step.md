@@ -31,8 +31,9 @@ After the handler, the log wants to know the status. But a `ResponseWriter` can 
 ```go file=internal/handlers/log.go change
 ```
 
-- **`statusWriter`** embeds the original writer (lesson 13). So it has all of its methods, and is a `ResponseWriter` itself.
+- **`statusWriter`** embeds the original writer (lesson 13). So it gets the three methods of the interface, `Header`, `Write` and `WriteHeader`, and is a `ResponseWriter` itself.
 - **`WriteHeader`** replaces one of them. It remembers the status and passes the call on.
+- **`Unwrap`** returns the original writer. That one can do more than the interface says, for example change the time limit of a request. `http.ResponseController` offers such features, and calls `Unwrap` to find them. Without it, your log would hide them from all handlers. Chapter 63 needs this.
 - **`http.StatusOK`** is there from the start, because a handler that never calls `WriteHeader` answers with `200`.
 - **`&`** creates a pointer. With a copy, the status would be lost (lesson 11).
 
@@ -49,6 +50,16 @@ A servlet's response knows its status, so a filter doesn't have to wrap it:
 
 `logRequests` is the first middleware in `Routes`, so it surrounds all others. If a handler panics, `Recoverer` catches it and answers `500`. The log then sees an ordinary answer.
 
+### Logs for programs
+
+These lines are made for people. On big systems, programs search the logs, and for them each value needs a name. The standard library has [`log/slog`](https://pkg.go.dev/log/slog) for that:
+
+```go
+slog.Info("request", "method", r.Method, "path", r.URL.Path, "status", answer.status)
+```
+
+It writes `status=200`, or JSON if you want, and it has levels such as `Info` and `Error`, as you know them from SLF4J. Many Go services use it. Pigura stays with `log`, because you read its log yourself.
+
 ### The tests
 
 ```go file=internal/handlers/log_test.go
@@ -56,7 +67,9 @@ A servlet's response knows its status, so a filter doesn't have to wrap it:
 
 The test sends the log into a `bytes.Buffer`, which is like a `StringBuilder` that you can write to. `t.Cleanup` runs after the test, and sets the log back.
 
-The last two cases need handlers that the app doesn't have. So they wrap small ones of their own.
+`TestLogHidesNoFeatures` calls `Flush`, which the interface doesn't have, through the log.
+
+The last two cases of the first test need handlers that the app doesn't have. So they wrap small ones of their own.
 
 ## Try it
 

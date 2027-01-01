@@ -72,7 +72,7 @@ func (s Store) List(galleryID int64) ([]Photo, error) {
 	return photos, nil
 }
 
-// possible says whether a photo can have this name. Most systems allow at most 255 bytes, and never a zero byte.
+// possible reports whether a photo can have this name. Most systems allow at most 255 bytes, and never a zero byte.
 func possible(name string) bool {
 	return Type(name) != "" && len(name) <= 255 && !strings.ContainsRune(name, 0)
 }

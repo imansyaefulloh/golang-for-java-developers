@@ -71,23 +71,23 @@ func (s *Service) Account(ctx context.Context, code, verifier string) (Account, 
 	if err != nil {
 		return Account{}, fmt.Errorf("exchange the code: %w", err)
 	}
-	r, err := http.NewRequestWithContext(ctx, "GET", s.UserURL, nil)
+	req, err := http.NewRequestWithContext(ctx, "GET", s.UserURL, nil)
 	if err != nil {
 		return Account{}, err
 	}
-	w, err := s.Config.Client(ctx, token).Do(r)
+	resp, err := s.Config.Client(ctx, token).Do(req)
 	if err != nil {
 		return Account{}, fmt.Errorf("ask for the account: %w", err)
 	}
-	defer w.Body.Close()
-	if w.StatusCode != http.StatusOK {
-		return Account{}, fmt.Errorf("ask for the account: %s", w.Status)
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return Account{}, fmt.Errorf("ask for the account: %s", resp.Status)
 	}
 	var user struct {
 		ID    json.Number `json:"id"`
 		Login string      `json:"login"`
 	}
-	if err := json.NewDecoder(io.LimitReader(w.Body, 1<<20)).Decode(&user); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&user); err != nil {
 		return Account{}, fmt.Errorf("read the account: %w", err)
 	}
 	if user.ID == "" || user.Login == "" {

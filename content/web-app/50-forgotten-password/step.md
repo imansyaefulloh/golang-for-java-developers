@@ -40,10 +40,13 @@ If nothing was written, the function returns `ErrNotFound`. It doesn't matter wh
 ```go file=internal/handlers/jobs.go
 ```
 
-A job runs in a goroutine, after the visitor has already got the answer. Two things are different there:
+A job runs in a goroutine, after the visitor has already got the answer. Three things are different there:
 
 - **The context of the request** ends with the answer, so the job needs its own, with a time limit.
 - **A panic** in a goroutine ends the whole program. chi's `Recoverer` only protects handlers. So `Jobs` has a `recover` of its own.
+- **Nobody waits**, so nothing slows a visitor down who sends this form a thousand times. Each time would start another goroutine. `Jobs` therefore runs at most `maxJobs` at once, and drops the others with a line in the log. An `atomic.Int64` counts them without a lock, like Java's `AtomicLong`.
+
+During such an attack, other visitors may get no email either, and have to ask again. A big site would also limit how often each visitor may send the form.
 
 `Wait` lets the tests wait. This is a simple solution: if the program stops, the running jobs are lost, and the user must ask again. A bigger app would store its jobs in the database.
 
