@@ -27,3 +27,6 @@ func (w *statusWriter) WriteHeader(status int) {
 	w.status = status
 	w.ResponseWriter.WriteHeader(status)
 }
+
+// Unwrap is for http.ResponseController, which needs the original writer.
+func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }

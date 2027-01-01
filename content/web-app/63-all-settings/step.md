@@ -33,9 +33,19 @@ Until now, everything was in `main`, and no test can call `main`. So `main` keep
 
 - **`signal.NotifyContext`** ends the context when somebody presses Ctrl+C, or when Docker stops the container with `SIGTERM`.
 - **`Shutdown`** accepts no new requests, and waits for the running ones. After it, `Jobs.Wait` waits for the emails.
-- **`ReadHeaderTimeout`** protects you from clients that open connections and say nothing. `ListenAndServe` has no such limit. There is none for the whole request, because an upload over a slow connection may take minutes.
+- **`ReadHeaderTimeout`** protects you from clients that open connections and say nothing. `ListenAndServe` has no such limit.
+- **`ReadTimeout`** limits the whole request with its body. Without it, a client could send a form one byte at a time, and keep a connection busy for hours.
 
 `Shutdown` gets a **new** context. The old one has already ended, so it would give up at once.
+
+### More time for uploads
+
+30 seconds are plenty for a form, but not for 100 MB of photos over a slow connection. So this one handler asks for more:
+
+```go file=internal/handlers/upload.go change
+```
+
+`http.ResponseController` changes the time limit of a single request. It reaches the writer of the server through the `Unwrap` of your log, from chapter 14.
 
 ### With Spring
 
@@ -54,7 +64,10 @@ The prefix `pigura` and the names give `pigura.base-url`, or `PIGURA_BASE_URL` i
 ```go file=main_test.go
 ```
 
-The test of `run` sends half a form, stops the app, and sends the rest. It must still get its answer.
+```go file=internal/handlers/upload_test.go change
+```
+
+The test of `run` sends half a form, stops the app, and sends the rest. It must still get its answer. `TestSlowUpload` starts a server with a very short `ReadTimeout`, and uploads a photo more slowly than that.
 
 ## Try it
 
