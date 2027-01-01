@@ -8,6 +8,10 @@ public record TrackingNumber(String value) {
 
     /** Removes spaces, accepts lowercase letters, and checks the number. */
     public static TrackingNumber parse(String text) {
+        // Without this check, "ſ" and "ı" would become S and I.
+        if (!text.chars().allMatch(c -> c < 128)) {
+            throw new IllegalArgumentException("a number has only letters from A to Z");
+        }
         String number = text.replace(" ", "").toUpperCase(Locale.ROOT);
         if (!number.startsWith(PREFIX)) {
             throw new IllegalArgumentException("a tracking number starts with RSI");

@@ -29,7 +29,7 @@ class TrackingNumberTest {
     // endregion
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "123456782", "RSI12345678", "RSI1234567820", "RSIx23456783", "RSI123456783"})
+    @ValueSource(strings = {"", "123456782", "RSI12345678", "RSI1234567820", "RSIx23456783", "RSI123456783", "RſI123456782", "RSı123456782"})
     void refuses(String text) {
         assertThatThrownBy(() -> TrackingNumber.parse(text)).isInstanceOf(IllegalArgumentException.class);
     }
