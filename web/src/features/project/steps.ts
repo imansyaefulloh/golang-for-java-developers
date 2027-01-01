@@ -1,9 +1,10 @@
 import { steps as projectSteps } from "virtual:project";
+import { steps as testingSteps } from "virtual:testing";
 import { steps as webAppSteps } from "virtual:web-app";
 import type { StepContent, StepInfo } from "./projectFiles";
 
 /** The guided projects. The names are the start of their addresses. */
-export const projects = { project: projectSteps, "web-app": webAppSteps } satisfies Record<string, readonly StepInfo[]>;
+export const projects = { project: projectSteps, "web-app": webAppSteps, testing: testingSteps } satisfies Record<string, readonly StepInfo[]>;
 
 export type ProjectName = keyof typeof projects;
 

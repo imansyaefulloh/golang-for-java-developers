@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import Markdown, { type Components } from "react-markdown";
 import { blockInfo } from "@/features/project/projectFiles";
 import { ChangedCode } from "./ChangedCode";
-import { FileBlock, SpringBlock } from "./FileBlock";
+import { ClosedBlock, FileBlock } from "./FileBlock";
 import { HighlightedCode } from "./HighlightedCode";
 
 type Files = Readonly<Record<string, string>>;
@@ -19,8 +19,11 @@ const createComponents = (files: Files): Components => ({
   // Long lines scroll, so the keyboard must reach them.
   pre({ node, children }) {
     const code = node?.children[0];
-    const { file, spring, change } = blockInfo(code?.type === "element" ? String(code.data?.meta ?? "") : "");
-    if (spring) return <SpringBlock name={spring}>{children}</SpringBlock>;
+    const { file, spring, java, solution, change } = blockInfo(code?.type === "element" ? String(code.data?.meta ?? "") : "");
+    if (spring) return <ClosedBlock kind="spring" name={spring}>{children}</ClosedBlock>;
+    if (java) return <ClosedBlock kind="java" name={java}>{children}</ClosedBlock>;
+    // The folder is the one of the hunt, so the file's name says enough.
+    if (solution) return <ClosedBlock kind="solution" name={solution.split("/").at(-1) ?? solution}>{children}</ClosedBlock>;
     const first = code?.type === "element" ? code.children[0] : undefined;
     const text = first?.type === "text" ? first.value : "";
     if (file) return <FileBlock name={file} code={text}>{children}</FileBlock>;

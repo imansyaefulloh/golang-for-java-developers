@@ -4,8 +4,9 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "@/App";
 import { counterparts } from "@/features/home/counterparts";
+import { CourseSections } from "@/features/home/CourseSections";
 import { examples } from "@/features/home/examples";
-import { coursePages, webAppChapters } from "@/features/lesson/course";
+import { coursePages, webApp } from "@/features/lesson/course";
 import { allLessons } from "@/features/lesson/lessons";
 import { reloadProgress } from "@/features/progress/useProgress";
 
@@ -56,11 +57,26 @@ describe("the home page", () => {
     expect(section).toHaveTextContent("1/2 chapters done");
     await userEvent.click(screen.getByRole("heading", { name: "1. First steps" }));
     expect(section).toHaveAttribute("open");
-    expect(webAppChapters).toHaveLength(26);
-    for (const { number, name, pages } of webAppChapters) {
+    expect(webApp.sections).toHaveLength(26);
+    for (const { number, name, pages } of webApp.sections) {
       expect(pages, name).not.toEqual([]);
       expect(screen.getByRole("heading", { name: `${number}. ${name}` })).toBeVisible();
     }
+  });
+
+  it("lists the sections to come without links", () => {
+    const [first, ...others] = webApp.sections;
+    const sections = first ? [first, ...others.map((section) => ({ ...section, pages: [] }))] : [];
+    render(
+      <MemoryRouter>
+        <CourseSections course={{ ...webApp, sections }} intro="A course" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("25 more sections")).toBeVisible();
+    expect(screen.getAllByRole("link", { hidden: true })).toHaveLength(first?.pages.length ?? 0);
+    const planned = screen.getByText("Routers").closest("li");
+    expect(planned).toHaveTextContent("3Routers");
+    expect(screen.queryByRole("heading", { name: /Routers/ })).not.toBeInTheDocument();
   });
 
   it("offers to start, and later to continue", async () => {

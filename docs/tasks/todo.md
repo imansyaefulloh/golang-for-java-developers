@@ -993,17 +993,17 @@ Requirements: [SPEC-testing.md](../SPEC-testing.md). The rules of the [lesson gu
 **Verify:** `projects/check-steps.sh`. It must fail after a change to a file in `projects/resi/`, and after a chapter's test is made to fail
 **Depends on:** T132 · **Size:** S · **Files:** `projects/check-steps.sh`, `.github/workflows/ci.yml`
 
-### [ ] T136: Chapter pages with bug hunts
-- [ ] `/testing/<chapter>` shows the chapters, with the format and the lesson page of Pigura's. Progress and the lesson menu include them.
-- [ ] A chapter can end with "Bug hunt": the task, the command, and our solution in a closed block that the keyboard can open.
-- [ ] The last chapter of a section must have a hunt, and the others must not. A wrong section or a missing solution stops the build.
+### [x] T136: Chapter pages with bug hunts
+- [x] `/testing/<chapter>` shows the chapters, with the format and the lesson page of Pigura's. Progress and the lesson menu include them.
+- [x] A chapter can end with "Bug hunt": the task, the command, and our solution in a closed block that the keyboard can open.
+- [x] The last chapter of a section must have a hunt, and the others must not. A wrong section or a missing solution stops the build.
 
 **Verify:** `cd web && npm run lint && npm run typecheck && npm test -- --run && npm run build`
 **Depends on:** T134 · **Size:** M · **Files:** `web/vite.config.ts`, `web/src/App.tsx`, `web/src/features/project/`, `web/src/features/lesson/course.ts`, `web/src/features/progress/`
 
-### [ ] T137: The course on the home page
-- [ ] The course follows Pigura. Written sections can be opened and show their progress. The others are listed as coming, without a link.
-- [ ] It works from 320 px up, in all themes and with the keyboard.
+### [x] T137: The course on the home page
+- [x] The course follows Pigura. Written sections can be opened and show their progress. The others are listed as coming, without a link.
+- [x] It works from 320 px up, in all themes and with the keyboard.
 
 **Verify:** `cd web && npm test -- --run src/pages/HomePage.test.tsx`
 **Depends on:** T136 · **Size:** S · **Files:** `web/src/pages/HomePage.tsx`, `web/src/features/home/`

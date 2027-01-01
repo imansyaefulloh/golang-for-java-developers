@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import type { Plugin } from "vite";
 import { readFiles, reloadOnChange } from "./lessonsPlugin.ts";
 import { parseSteps, type ProjectRules } from "./src/features/project/projectFiles.ts";
@@ -6,7 +7,8 @@ import { parseSteps, type ProjectRules } from "./src/features/project/projectFil
 export function projectPlugin(name: string, folder: string, sources: string, rules: ProjectRules): Plugin {
   const list = `virtual:${name}`;
   const prefix = `${list}/`;
-  const read = () => parseSteps(readFiles(folder), readFiles(sources), rules);
+  // A course without a folder has no chapters yet.
+  const read = () => (existsSync(folder) ? parseSteps(readFiles(folder), readFiles(sources), rules) : []);
   return {
     name,
     buildStart() {

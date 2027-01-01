@@ -4,10 +4,10 @@ import { Logo } from "@/components/Logo";
 import { PageHeading } from "@/components/PageHeading";
 import { Button } from "@/components/ui/button";
 import { Comparison } from "@/features/home/Comparison";
+import { CourseSections } from "@/features/home/CourseSections";
 import { PageRows } from "@/features/home/PageRows";
 import { ProgressTrack } from "@/features/home/ProgressTrack";
-import { WebApp } from "@/features/home/WebApp";
-import { coursePages, lessonChapters, projectChapter } from "@/features/lesson/course";
+import { coursePages, lessonChapters, projectChapter, testing, webApp } from "@/features/lesson/course";
 import type { SectionId } from "@/features/lesson/lessonTypes";
 import { useProgress } from "@/features/progress/useProgress";
 import { SchemeMenu } from "@/features/theme/SchemeMenu";
@@ -38,6 +38,9 @@ export function HomePage() {
           </Button>
           <Button asChild variant="ghost" size="sm">
             <a href="#web-app">Web app</a>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <a href="#testing">Testing</a>
           </Button>
         </nav>
         <SchemeMenu />
@@ -73,7 +76,11 @@ export function HomePage() {
         </section>
 
         <Project />
-        <WebApp />
+        <CourseSections course={webApp} intro="The big project: a photo gallery with accounts, a database, uploads and its own server. You write every part yourself, without a framework." />
+        <CourseSections
+          course={testing}
+          intro="Learn to trust your code: test a package, a client for someone else's service, and an app that was never meant to be tested. Each section ends with a hunt for bugs, which your own tests must find."
+        />
       </main>
       <footer className="mt-16 border-t py-8 text-sm text-muted-foreground sm:mt-24">
         <p>Programs run with Java 21 and Go 1.27. Your progress and your changes stay in this browser.</p>
