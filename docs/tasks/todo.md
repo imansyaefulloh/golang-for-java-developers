@@ -1037,15 +1037,43 @@ For T139 to T141:
 **Verify:** `projects/check-steps.sh`, `go run ./cmd/lessoncheck ../content/testing` in `server/` (also in CI), `go test ./...` in `projects/resi-workshop/`, and following the text by hand
 **Depends on:** T134, T135, T137, T138, and the section before · **Size:** M each · **Files:** `content/testing/`, `projects/resi/`, `projects/resi-workshop/`
 
-### [ ] T142: Check stage 1 as a whole
-- [ ] The browser and accessibility checks cover the eight chapters and an opened solution, in both themes, on desktop and phone.
-- [ ] CI runs everything above. The job for the course takes less than 10 minutes.
-- [ ] `README.md` and the lesson guide explain the course, its hunts and their checks.
+### [x] T142: Check stage 1 as a whole
+- [x] The browser and accessibility checks cover the eight chapters and an opened solution, in both themes, on desktop and phone.
+- [x] CI runs everything above. The job for the course takes less than 10 minutes.
+- [x] `README.md` and the lesson guide explain the course, its hunts and their checks.
 
 **Verify:** `cd web && npm run e2e`, and a green CI run
 **Depends on:** T141 · **Size:** M · **Files:** `web/e2e/`, `.github/workflows/ci.yml`, `README.md`, `docs/lesson-guide.md`
 
-### [ ] T143: Review stage 1 [You]
-- [ ] The owner has read chapters 1 to 8, done the three hunts, and approved the format. No other chapter is written before that.
+### [x] T143: Review stage 1 [You]
+- [x] The owner has read chapters 1 to 8, done the three hunts, and approved the format. No other chapter is written before that.
 
 **Depends on:** T142 · **Size:** M · **Files:** corrections
+
+## Phase 15: Test a Go program, stage 2 (M5)
+
+The format is the one of stage 1. For T144 to T146, the two criteria and the checks of T139 to T141 apply too. No release without the owner's word.
+
+### [x] T144: Section 4, Compare results
+- [x] Chapters 9 to 11: addresses with slices and errors, and labels as golden files with a flag that updates them. `go-cmp` is added.
+- [x] Chapter 9 runs on the site, with the standard library only.
+- [x] Hunt 4 needs comparisons of whole results, and of what must stay unchanged.
+
+### [x] T145: Section 5, Help for tests
+- [x] Chapters 12 and 13: helpers, cleaning up, temporary folders, and a label whose cases show only what matters.
+- [x] Hunt 5 works with files.
+
+### [x] T146: Section 6, Unexpected input
+- [x] Chapters 14 to 16: rules for random and for all input, fuzz tests and benchmarks. `Parse` no longer accepts letters that only become `RSI` in capitals.
+- [x] Chapter 14 runs on the site.
+- [x] Hunt 6 can be solved with a rule, and doesn't promise a format.
+
+### [ ] T147: Check stage 2 as a whole
+- [ ] The browser and accessibility checks cover the new chapters. CI passes, and the README says what is written.
+
+**Depends on:** T144, T145, T146 · **Size:** S · **Files:** `README.md`, `docs/`
+
+### [ ] T148: Decide about a release [You]
+- [ ] The owner has read part 1, and decided whether it is released before part 2 is written.
+
+**Depends on:** T147
