@@ -66,13 +66,13 @@ func TestStolenCodeIsWorthless(t *testing.T) {
 func TestProviderSendsNobodyElsewhere(t *testing.T) {
 	s := start(t)
 	s.Config.RedirectURL = "http://evil.test/"
-	w, err := http.Get(s.Address("state-1", "a-long-verifier"))
+	resp, err := http.Get(s.Address("state-1", "a-long-verifier"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	w.Body.Close()
-	if w.StatusCode != http.StatusBadRequest {
-		t.Errorf("got %s", w.Status)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("got %s", resp.Status)
 	}
 }
 

@@ -22,12 +22,12 @@ type Gallery struct {
 	CreatedAt time.Time
 }
 
-// BelongsTo says whether this user is the owner. Nobody is nil.
+// BelongsTo reports whether this user is the owner. Nobody is nil.
 func (g Gallery) BelongsTo(user *User) bool {
 	return user != nil && g.UserID == user.ID
 }
 
-// VisibleTo says whether this user may see the gallery.
+// VisibleTo reports whether this user may see the gallery.
 func (g Gallery) VisibleTo(user *User) bool {
 	return g.Published || g.BelongsTo(user)
 }

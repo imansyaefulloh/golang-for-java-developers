@@ -65,20 +65,20 @@ func (c *Client) Open(ctx context.Context, address string) (io.ReadCloser, error
 	if (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
 		return nil, fmt.Errorf("%w: %q isn't an address on the web", ErrFailed, u.Redacted())
 	}
-	r, err := http.NewRequestWithContext(ctx, "GET", u.String(), nil)
+	req, err := http.NewRequestWithContext(ctx, "GET", u.String(), nil)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrFailed, err)
 	}
-	r.Header.Set("User-Agent", "Pigura")
-	w, err := c.client.Do(r)
+	req.Header.Set("User-Agent", "Pigura")
+	resp, err := c.client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrFailed, err)
 	}
-	if w.StatusCode != http.StatusOK {
-		w.Body.Close()
-		return nil, fmt.Errorf("%w: %s answers %s", ErrFailed, u.Host, w.Status)
+	if resp.StatusCode != http.StatusOK {
+		resp.Body.Close()
+		return nil, fmt.Errorf("%w: %s answers %s", ErrFailed, u.Host, resp.Status)
 	}
-	return body{w.Body}, nil
+	return body{resp.Body}, nil
 }
 
 // body turns problems of the network into ErrFailed.

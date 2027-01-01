@@ -3,5 +3,7 @@ package migrations
 
 import "embed"
 
+// Files contains the SQL files.
+//
 //go:embed *.sql
 var Files embed.FS
