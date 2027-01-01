@@ -122,3 +122,35 @@ summary: One sentence that says what the reader will do.
 deletes: request.go        # only if the chapter deletes files; the text names them too
 ---
 ````
+
+## Chapters of the testing course
+
+The chapters in `content/testing` have the form of the web app's chapters, with the sections from `web/src/features/testing/sections.ts`. The [spec](SPEC-testing.md) has their rules. What is different:
+
+- Java code that isn't Spring comes from `projects/resi-java`, with a block such as ```` ```java java=PriceTest.java region=limits ````.
+- Every test must have failed once for the reason that it names. Take out the line that it protects, and see whether it fails. A change that doesn't compile proves nothing.
+- Each case has one reason to fail. A number without `RSI` that is also too long doesn't test the check for `RSI`.
+
+The last chapter of each section has a fourth heading, `Bug hunt`, after the links. It describes the task, names the command, and shows our solution in a closed block:
+
+````markdown
+```bash
+go run ./hunt 2
+```
+
+```go solution=02-many-cases/delivery_test.go
+```
+````
+
+### A new hunt
+
+A hunt has the number of its section, and the same folder name everywhere of `projects/resi-workshop`:
+
+| Folder | Contains |
+|---|---|
+| `hunts/NN-name/` | The correct code, whose comments describe everything that the tests may expect |
+| `bugs/NN-name/harmless/` | Another correct version, with a different inside and different words in errors |
+| `bugs/NN-name/1/` and so on | Three to five versions with one bug each, always with all files, and `hint.txt` |
+| `_solutions/NN-name/` | Our tests |
+
+A bug is a mistake that people really make, and the description alone must be enough to find it. The hint asks a question and doesn't name the bug. `go test ./...` in `projects/resi-workshop` checks all of this, except whether the bugs are interesting.

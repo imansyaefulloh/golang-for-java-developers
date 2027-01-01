@@ -23,3 +23,7 @@ function readSteps(name: string) {
 
 export const steps = readSteps("project");
 export const chapters = readSteps("web-app");
+export const testingChapters = readSteps("testing");
+
+/** The paths of all steps and chapters, in the order of the course. */
+export const projectPaths = [...steps.map(({ slug }) => `/project/${slug}`), ...chapters.map(({ slug }) => `/web-app/${slug}`), ...testingChapters.map(({ slug }) => `/testing/${slug}`)];

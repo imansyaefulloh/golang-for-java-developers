@@ -4,6 +4,10 @@ import { loadStep, projects } from "./steps";
 const chapters = (["web-app", "testing"] as const).flatMap((project) => projects[project].map(({ slug }) => ({ project, slug })));
 
 describe("the chapters of the courses", () => {
+  it("has chapters in every project", () => {
+    for (const [name, steps] of Object.entries(projects)) expect(steps, name).not.toHaveLength(0);
+  });
+
   it.each(chapters)("$project/$slug fits the page and the reader", async ({ project, slug }) => {
     const { text: whole, program } = await loadStep(project, slug);
     const [text = ""] = whole.split("\n\n## Bug hunt\n"); // A hunt comes after the chapter itself.

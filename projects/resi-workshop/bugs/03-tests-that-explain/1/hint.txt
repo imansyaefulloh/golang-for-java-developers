@@ -1,0 +1,1 @@
+What may callers do with the result of All?

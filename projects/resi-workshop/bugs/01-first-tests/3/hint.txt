@@ -1,0 +1,1 @@
+Two characters must be digits. Did you try both of them?

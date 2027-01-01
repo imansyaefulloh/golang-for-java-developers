@@ -63,6 +63,8 @@ jobs:
         run: go run ./cmd/lessoncheck ../content/project
       - name: Run the programs of the web app course
         run: go run ./cmd/lessoncheck ../content/web-app
+      - name: Run the programs of the testing course
+        run: go run ./cmd/lessoncheck ../content/testing
       - name: Check that the sandbox attacks compile
         run: go vet .
         working-directory: tests/sandbox
@@ -179,6 +181,8 @@ jobs:
           go-version: 1.27.x
           cache: false
       - run: projects/check-steps.sh resi
+      - run: go test -race -shuffle=on ./...
+        working-directory: projects/resi
 
   # The bug hunts of the testing course. Readers start them on any system.
   hunts:
@@ -205,14 +209,14 @@ jobs:
       - run: go vet ./...
       - run: go test -race ./...
 
-  # The Spring code that the guided projects show next to their Go code.
+  # The Java code that the guided projects show next to their Go code.
   spring:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        project: [url-shortener-spring, pigura-spring]
+        project: [url-shortener-spring, pigura-spring, resi-java]
     services:
       db:
         image: postgres:18-alpine
