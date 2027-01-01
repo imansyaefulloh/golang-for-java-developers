@@ -1,0 +1,3 @@
+=== RUN   TestEveryTypoIsFound
+--- PASS: TestEveryTypoIsFound (0.01s)
+PASS
