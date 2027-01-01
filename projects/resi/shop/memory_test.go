@@ -74,7 +74,10 @@ func (s *memoryStore) Update(_ context.Context, news courier.Parcel) error {
 	p.Status = news.Status
 	s.shipments[news.Number] = p
 	for _, e := range news.Events {
-		if !slices.Contains(s.events[news.Number], e) {
+		isSame := func(old courier.Event) bool {
+			return old.At.Equal(e.At) && old.Place == e.Place && old.Status == e.Status
+		}
+		if !slices.ContainsFunc(s.events[news.Number], isSame) {
 			s.events[news.Number] = append(s.events[news.Number], e)
 		}
 	}

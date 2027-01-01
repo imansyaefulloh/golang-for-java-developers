@@ -67,10 +67,14 @@ func (c *Client) Create(ctx context.Context, l parcel.Label) (string, error) {
 	return created.Number, err
 }
 
-const maxAttempts = 3
+const (
+	maxAttempts = 3
+	maxWait     = 30 * time.Second // before the next attempt
+)
 
 // send writes in as JSON, if there is any, and reads the answer into out.
-// It tries again if the courier is busy or out of service.
+// It tries again if the courier is busy or out of service, unless the courier
+// wants us to wait for longer than maxWait.
 func (c *Client) send(ctx context.Context, method, path string, in, out any) error {
 	var body []byte
 	if in != nil {
@@ -81,7 +85,7 @@ func (c *Client) send(ctx context.Context, method, path string, in, out any) err
 	}
 	for attempt := 1; ; attempt++ {
 		wait, err := c.try(ctx, method, path, body, out)
-		if attempt == maxAttempts || !mayRepeat(method, err) {
+		if attempt == maxAttempts || wait > maxWait || !mayRepeat(method, err) {
 			return err
 		}
 		if wait == 0 {
@@ -117,6 +121,7 @@ func (c *Client) try(ctx context.Context, method, path string, body []byte, out 
 		if err != nil || seconds < 0 {
 			seconds = 0
 		}
+		seconds = min(seconds, 1_000_000) // A Duration has room for no more than 292 years.
 		return time.Duration(seconds) * time.Second, answerError(response)
 	}
 	if err := json.NewDecoder(response.Body).Decode(out); err != nil {

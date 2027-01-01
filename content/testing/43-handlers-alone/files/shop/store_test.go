@@ -114,7 +114,11 @@ func testStorage(t *testing.T, empty func(*testing.T) storage) {
 		onTheWay := courier.Event{At: monday.Add(17 * time.Hour), Place: "Semarang", Status: "on the way"}
 		news := courier.Parcel{Number: "RSI123456782", Status: "on the way", Events: []courier.Event{announced, onTheWay}}
 
-		for visit := 1; visit <= 2; visit++ { // The courier sends all events each time.
+		sameTimes := news // 2:00 in UTC and 9:00 in Bandung are the same moment.
+		sameTimes.Events = []courier.Event{announced, onTheWay}
+		sameTimes.Events[0].At = announced.At.In(time.FixedZone("WIB", 7*60*60))
+
+		for visit, news := range []courier.Parcel{news, news, sameTimes} { // The courier sends all events each time.
 			if err := s.Update(t.Context(), news); err != nil {
 				t.Fatal(err)
 			}

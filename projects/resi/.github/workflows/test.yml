@@ -27,4 +27,4 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
       - name: Search for new problems for ten seconds
-        run: go test -run '^$' -fuzz '^FuzzLabelText$' -fuzztime 10s ./parcel
+        run: go test -run '^$' -fuzz '^FuzzLabelText$' -fuzztime 10s -fuzzminimizetime 10x ./parcel

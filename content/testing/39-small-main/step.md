@@ -19,7 +19,7 @@ No test can call `main`. It reads the real environment, it ends the program with
 
 `run` gets everything that belongs to the process as a parameter:
 
-- **`ctx`** ends the program. In `main`, that is Ctrl+C. In a test, it is a function call.
+- **`ctx`** ends the program. In `main`, that is Ctrl+C, or the signal `SIGTERM`. `docker stop` and most servers send that one. In a test, it is a function call.
 - **`getenv`** has the same type as `os.Getenv`. A test passes its own settings, without touching the environment.
 - **`out`** is the place for the address.
 
@@ -38,7 +38,7 @@ The app and the program need the same empty database, so this part gets a functi
 ```go file=shop/main_test.go
 ```
 
-`startShop` runs the program in a goroutine, and reads the address from what it prints. It doesn't wait "long enough" with `time.Sleep`. It waits for the line.
+`startShop` runs the program in a goroutine, and reads the address from what it prints. It doesn't wait "long enough" with `time.Sleep`. It waits for the line. `t.Cleanup` makes sure that the shop has ended before the next cleanup, even if a test forgets `stop`.
 
 The first two tests need no database, so everybody can run them.
 
