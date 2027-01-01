@@ -50,9 +50,9 @@ describe("a step of the project", () => {
     unmount();
 
     await open("/");
-    expect(screen.getByRole("link", { name: "Continue with project step 1" })).toHaveAttribute("href", "/project/setup");
-    expect(screen.getByText("1 of 8 done")).toBeVisible();
-    expect(screen.getByText(`0 of ${allLessons.length} done`)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Continue with project step 2" })).toHaveAttribute("href", "/project/short-codes");
+    expect(screen.getByText("1 of 8 steps done")).toBeVisible();
+    expect(screen.getByText(`${allLessons.length} lessons`)).toBeVisible();
   });
 
   it("shows a chapter's changes, and copies the whole file", async () => {

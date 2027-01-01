@@ -141,7 +141,7 @@ The course teaches people to store passwords and accept files, so its code must 
 ## On the site
 
 - The course has its own part after the first project, at `/web-app/<chapter>`. Chapters have previous and next links and a "done" mark.
-- The home page and the lesson menu show the 26 sections closed, with their progress. Otherwise 72 more rows would bury the lessons. Sections that aren't written yet are listed as "coming", without a link.
+- The course page `/web-app` and the lesson menu show the 26 sections with their progress. Only the section to continue with is open. Sections that aren't written yet are listed as "coming", without a link.
 - Pages use the format of the URL shortener: "What you build", "Build it" and "Try it", a wide column, Copy buttons, and Spring in closed blocks. Its three rules for Spring code also apply.
 - **New: changes in a file.** A chapter often changes a few lines of a file that the reader already has. The text then shows only the changed lines and what is around them, computed at build time from the versions before and after. Marks and text show what is new or removed, not only color. A button copies the whole file.
 
