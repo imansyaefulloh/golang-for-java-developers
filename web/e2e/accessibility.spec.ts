@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { lessonSlugs, projectPaths } from "./lessons";
+import { coursePaths, lessonSlugs, projectPaths } from "./lessons";
 import { expect, test, type Page } from "./test";
 
 /** What breaks WCAG 2.2 AA on the page as it is now. */
@@ -17,9 +17,19 @@ for (const colorScheme of ["light", "dark"] as const) {
         await page.goto("/");
         await page.evaluate(() => localStorage.setItem("gfj:progress", '{"done":["hello-go"]}'));
         await page.reload();
-        await expect(page.getByText("Done", { exact: true })).toBeVisible();
-        for (const section of await page.locator("main summary").all()) await section.click();
+        await expect(page.getByText("1 of 28 lessons done")).toBeVisible();
         expect(await violations(page)).toEqual([]);
+      });
+
+      test("the course pages are accessible", async ({ page }) => {
+        await page.goto("/");
+        await page.evaluate(() => localStorage.setItem("gfj:progress", '{"done":["hello-go","project/setup","web-app/first-page","testing/check-by-hand"]}'));
+        for (const path of coursePaths) {
+          await page.goto(path);
+          await page.locator("main details").evaluateAll((all) => all.forEach((section) => ((section as HTMLDetailsElement).open = true)));
+          await expect(page.getByText("Done", { exact: true })).toBeVisible();
+          expect(await violations(page), path).toEqual([]);
+        }
       });
 
       test("a lesson is accessible", async ({ page }) => {

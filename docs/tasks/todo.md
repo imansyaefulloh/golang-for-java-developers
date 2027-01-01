@@ -1149,3 +1149,11 @@ Part 3, chapters 34 to 51. The two criteria and the checks of T139 to T141 apply
 - [ ] The owner has done the hunts of stage 1, built the program from the site's texts, and decided about the release.
 
 **Depends on:** T159
+
+### [x] T161: A short home page, and a page for each course
+- [x] The home page shows the four courses with the visitor's progress, and lists no single lesson or chapter.
+- [x] `/lessons`, `/project`, `/web-app` and `/testing` list everything that the home page listed before, and offer to start or continue that course.
+- [x] The pages are accessible in both themes at 375, 768 and 1440 px, and nothing scrolls sideways at 320 px.
+
+**Verify:** `cd web && npm test -- --run src/pages && npx playwright test home accessibility`
+**Files:** `web/src/pages/HomePage.tsx`, `web/src/pages/OverviewPage.tsx`, `web/src/features/home/`

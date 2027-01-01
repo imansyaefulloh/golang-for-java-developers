@@ -8,7 +8,7 @@ export function NotFoundPage() {
       <PageHeading title="Page not found" className="text-2xl font-bold">Page not found</PageHeading>
       <p className="mt-3 text-muted-foreground">There is nothing at this address. The link may be old or mistyped.</p>
       <Button asChild className="mt-6">
-        <Link to="/">See all lessons</Link>
+        <Link to="/">See all courses</Link>
       </Button>
     </main>
   );

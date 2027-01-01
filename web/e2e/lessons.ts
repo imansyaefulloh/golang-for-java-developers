@@ -27,3 +27,6 @@ export const testingChapters = readSteps("testing");
 
 /** The paths of all steps and chapters, in the order of the course. */
 export const projectPaths = [...steps.map(({ slug }) => `/project/${slug}`), ...chapters.map(({ slug }) => `/web-app/${slug}`), ...testingChapters.map(({ slug }) => `/testing/${slug}`)];
+
+/** The pages that list a course. */
+export const coursePaths = ["/lessons", "/project", "/web-app", "/testing"];

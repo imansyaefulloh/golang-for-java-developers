@@ -1,8 +1,10 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { Route, Routes } from "react-router";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { courses } from "@/features/home/courses";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { OverviewPage } from "@/pages/OverviewPage";
 
 // The editor is large, so only lessons and steps load it.
 const LessonPage = lazy(() => import("@/pages/LessonPage"));
@@ -12,6 +14,9 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      {courses.map((course) => (
+        <Route key={course.path} path={course.path} element={<OverviewPage course={course} />} />
+      ))}
       <Route
         path="/lessons/:slug"
         element={

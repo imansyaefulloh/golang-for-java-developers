@@ -61,7 +61,11 @@ On a wide screen:
 
 ### Home page (`/`)
 
-A short introduction, a button to start or continue, and a comparison of Java and Go that switches between four topics. The lessons are grouped by section. Each one shows its counterpart in both languages, such as `ArrayList<T>` and `[]T`, and finished ones have a mark. The guided project follows with its steps.
+A short introduction, a button to start or continue, and a comparison of Java and Go that switches between four topics. Below it are the four courses. Each has a small picture, one sentence, its size, and the visitor's progress once there is some. The page doesn't list single lessons or chapters, so it stays short when a course grows.
+
+### Course pages (`/lessons`, `/project`, `/web-app`, `/testing`)
+
+Each course has a page with its lessons, steps or chapters, a button to start or continue this course, and its progress. The lessons are grouped by section, and each one shows its counterpart in both languages, such as `ArrayList<T>` and `[]T`. In the two long projects, only the section to continue with is open. Finished pages have a mark. At the end is a link to the next course.
 
 ### Saved progress
 

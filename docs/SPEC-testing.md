@@ -139,7 +139,7 @@ Readers get the hunts, the app and the courier by cloning this repository. The b
 
 - The course has its own part after Pigura, at `/testing/<chapter>`, with the format of Pigura's chapters: "What you build", "Build it" and "Try it".
 - The last chapter of each section also has "Bug hunt", with the task, the command and the closed solution.
-- The home page and the menu show its sections closed, with their progress. Sections that aren't written yet are listed as "coming".
+- The course page `/testing` and the menu show its sections with their progress. Only the section to continue with is open. Sections that aren't written yet are listed as "coming".
 
 ### Where the code is
 

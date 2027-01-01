@@ -17,9 +17,9 @@ describe("App", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Learn Go from the Java you know" })).toBeVisible();
   });
 
-  it.each(["/nope", "/lessons", "/lessons/a/b"])("shows a helpful page for %s", (path) => {
+  it.each(["/nope", "/lessons/a/b"])("shows a helpful page for %s", (path) => {
     open(path);
     expect(screen.getByRole("heading", { name: "Page not found" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "See all lessons" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "See all courses" })).toHaveAttribute("href", "/");
   });
 });
