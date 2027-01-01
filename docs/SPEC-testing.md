@@ -127,7 +127,7 @@ Bug 3                found by TestPrice/heavy
 - A hunt stands alone in its folder, and doesn't depend on the code that the reader built.
 - It has three to five bugs. Each is a mistake that people really make, is described by the text of the task, and has a hint that doesn't give it away.
 - **The correct code comes first.** If the tests fail there, the command shows why and stops.
-- **The harmless change** is another correct version. If the tests fail there, they test how the code works instead of what it does.
+- **The harmless change** is another correct version. If the tests fail there, they test how the code works instead of what it does. The command stops here too.
 - A bug counts as found if a test fails, panics, or runs longer than 10 seconds. Code that doesn't compile never counts.
 - If something is missing, such as the database, the command says so and stops. Skipped tests never look like missed or found bugs.
 - The reader's files are never changed. The command uses `go test -overlay`, which replaces a file only for one run. This was tried with Go 1.27.4 on 2027-01-01.
