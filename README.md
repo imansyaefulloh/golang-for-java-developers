@@ -35,13 +35,13 @@ cd server && go run ./cmd/lessoncheck ../content/lessons
 
 The steps of the URL shortener are in `content/project`, and the chapters of the photo gallery in `content/web-app`. The [lesson guide](docs/lesson-guide.md#chapters-of-the-web-app) explains the format of the chapters. The finished apps are in `projects`, with the Spring code that the texts show.
 
-This follows both projects like a reader, and compiles and tests the code after every step. It needs Go 1.27:
+This follows the projects like a reader, and compiles and tests the code after every step. It needs Go 1.27:
 
 ```bash
 projects/check-steps.sh
 ```
 
-After a change to a chapter, `projects/check-steps.sh --write` updates `projects/pigura`. With `TEST_DATABASE_URL`, both commands also run the tests that need PostgreSQL, and with `TEST_SMTP_ADDRESS` and `TEST_MAILPIT_URL` those that send emails to a test mailbox. [`projects/pigura/README.md`](projects/pigura/README.md) says how to start both, and how to test the app in a browser. `projects/check-production.sh` starts it as on a server, with nginx and a certificate of its own.
+The name of a project, such as `projects/check-steps.sh pigura`, checks only that one. After a change to a chapter, `projects/check-steps.sh --write` updates `projects/pigura`, and `projects/resi` of the coming testing course. With `TEST_DATABASE_URL`, both commands also run the tests that need PostgreSQL, and with `TEST_SMTP_ADDRESS` and `TEST_MAILPIT_URL` those that send emails to a test mailbox. [`projects/pigura/README.md`](projects/pigura/README.md) says how to start both, and how to test the app in a browser. `projects/check-production.sh` starts it as on a server, with nginx and a certificate of its own.
 
 ## Tests
 

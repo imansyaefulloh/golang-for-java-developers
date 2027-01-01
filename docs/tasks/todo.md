@@ -985,10 +985,10 @@ Requirements: [SPEC-testing.md](../SPEC-testing.md). The rules of the [lesson gu
 **Verify:** `cd projects/resi-workshop && go test ./...`
 **Depends on:** T133 · **Size:** S · **Files:** `projects/resi-workshop/hunt/`
 
-### [ ] T135: Follow the testing chapters like a reader
-- [ ] `projects/check-steps.sh` also follows `content/testing`, and compares the result with `projects/resi/` or writes it there.
-- [ ] One argument chooses a single project, so CI can check the course in a job of its own. Without it, all are checked.
-- [ ] The results for the URL shortener and Pigura stay the same.
+### [x] T135: Follow the testing chapters like a reader
+- [x] `projects/check-steps.sh` also follows `content/testing`, and compares the result with `projects/resi/` or writes it there.
+- [x] One argument chooses a single project, so CI can check the course in a job of its own. Without it, all are checked.
+- [x] The results for the URL shortener and Pigura stay the same.
 
 **Verify:** `projects/check-steps.sh`. It must fail after a change to a file in `projects/resi/`, and after a chapter's test is made to fail
 **Depends on:** T132 · **Size:** S · **Files:** `projects/check-steps.sh`, `.github/workflows/ci.yml`
