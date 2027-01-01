@@ -11,14 +11,15 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"syscall"
 	"time"
 
 	"example.com/resi/courier"
 )
 
 func main() {
-	// Ctrl+C ends the program normally, and not in the middle of something.
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
+	// Ctrl+C or a server that stops us ends the program normally, and not in the middle of something.
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	if err := run(ctx, os.Getenv, os.Stdout); err != nil {
 		log.Fatal(err)

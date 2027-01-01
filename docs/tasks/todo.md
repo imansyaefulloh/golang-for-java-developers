@@ -1157,3 +1157,11 @@ Part 3, chapters 34 to 51. The two criteria and the checks of T139 to T141 apply
 
 **Verify:** `cd web && npm test -- --run src/pages && npx playwright test home accessibility`
 **Files:** `web/src/pages/HomePage.tsx`, `web/src/pages/OverviewPage.tsx`, `web/src/features/home/`
+
+### [x] T162: Repair what a second review of the testing course found
+- [x] The client never waits for longer than 30 seconds before its next try, and a test proves it.
+- [x] Labels show grams below one kilogram. The fake courier and the store in memory behave like the real ones. Each of these has a test that failed before.
+- [x] No test depends on the order of waiting goroutines, and `startShop` ends the shop before its database goes away.
+- [x] Fuzzing in CI and in chapters 15 and 50 spends its time on new inputs, and the shop ends cleanly after `SIGTERM`.
+
+**Verify:** `projects/check-steps.sh resi`, and `go test -race -shuffle=on ./...` in `projects/resi`

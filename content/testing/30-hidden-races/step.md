@@ -42,7 +42,7 @@ Two goroutines and some luck won't show it reliably. So the test arranges the ba
 ```go file=notice/race_test.go
 ```
 
-- **`slowSender`** holds each message until the test lets it go.
+- **`slowSender`** holds each message until the test lets it go. Each text has a channel of its own. Go doesn't promise which goroutine gets a value first if two wait at the same channel.
 - **`synctest.Wait()`** returns when all other goroutines in the bubble are blocked. So when it returns, the first update **is** in the middle of `Send`. No sleeping, no guessing.
 - **Then the second update starts,** exactly where it hurts.
 

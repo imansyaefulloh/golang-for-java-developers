@@ -21,6 +21,8 @@ This is a fake, as in chapter 21. So it has the same danger: it may be wrong. Yo
 
 Each case is now a part of `testStorage`, and runs twice: once with PostgreSQL and once in memory. `has each number once` is new, because a map would simply replace the old parcel.
 
+`sameTimes` is new as well. For PostgreSQL, 2:00 in UTC and 9:00 in Bandung are the same moment. In Go, `==` also compares the time zones, so a simple `slices.Contains` would save the event twice. `Equal` compares only the moment.
+
 Most tests now use the memory. `TestToday` keeps the real database:
 
 ```go file=shop/start_test.go change

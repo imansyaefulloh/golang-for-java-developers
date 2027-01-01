@@ -13,18 +13,31 @@ import (
 // slowSender counts messages. Each one waits until the test lets it go.
 type slowSender struct {
 	count   atomic.Int32
-	release chan error // the result of Send
+	release map[string]chan error // the result of Send, by the text
 }
 
-func (s *slowSender) Send(context.Context, string, string) error {
-	s.count.Add(1)
-	return <-s.release
+func newSlowSender(texts ...string) *slowSender {
+	s := &slowSender{release: map[string]chan error{}}
+	for _, text := range texts {
+		s.release[text] = make(chan error)
+	}
+	return s
 }
+
+func (s *slowSender) Send(_ context.Context, _, text string) error {
+	s.count.Add(1)
+	return <-s.release[text]
+}
+
+const (
+	onTheWay  = "Your parcel RSI123456782: on the way"
+	delivered = "Your parcel RSI123456782: delivered"
+)
 
 // Two updates at the same moment must not send the same news twice.
 func TestUpdateTwiceAtOnce(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		sender := &slowSender{release: make(chan error)}
+		sender := newSlowSender(delivered)
 		service := notice.New(stubTracker{status: "delivered"}, sender, at(12, 0))
 		update := func() {
 			if err := service.Update(t.Context(), "RSI123456782", "0812"); err != nil {
@@ -40,25 +53,25 @@ func TestUpdateTwiceAtOnce(t *testing.T) {
 		if got := sender.count.Load(); got != 1 {
 			t.Errorf("%d messages, want 1", got)
 		}
-		close(sender.release)
+		close(sender.release[delivered])
 	})
 }
 
 // An old message that fails late must not make newer news look untold.
 func TestLateFailureKeepsNewerStatus(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		sender := &slowSender{release: make(chan error)}
+		sender := newSlowSender(onTheWay, delivered)
 		tracker := &stubTracker{status: "on the way"}
 		service := notice.New(tracker, sender, at(12, 0))
 		update := func() { service.Update(t.Context(), "RSI123456782", "0812") }
 
-		go update() // on the way
+		go update()
 		synctest.Wait()
 		tracker.status = "delivered"
-		go update() // delivered
+		go update()
 		synctest.Wait()
-		sender.release <- errors.New("no network") // for the first message
-		sender.release <- nil
+		sender.release[onTheWay] <- errors.New("no network")
+		sender.release[delivered] <- nil
 		synctest.Wait()
 
 		go update() // Nothing is new.
@@ -66,6 +79,6 @@ func TestLateFailureKeepsNewerStatus(t *testing.T) {
 		if got := sender.count.Load(); got != 2 {
 			t.Errorf("%d messages, want 2", got)
 		}
-		close(sender.release)
+		close(sender.release[delivered])
 	})
 }

@@ -25,10 +25,12 @@ Both rules are from the last chapter: an address goes there and back, and a labe
 A normal `go test ./...` tries only the seeds, so it stays fast and gives the same result each time. With `-fuzz`, Go searches until it finds something or the time is over:
 
 ```bash
-go test -fuzz=FuzzReadAddress -fuzztime=10s ./parcel
+go test -fuzz=FuzzReadAddress -fuzztime=10s -fuzzminimizetime=10x ./parcel
 ```
 
 It uses all processors, and searches one fuzz test of one package at a time.
+
+When Go finds an interesting input, it also looks for a shorter one that does the same. Normally, this may take a minute for each input, and a short search does little else. `-fuzzminimizetime=10x` stops after ten tries. In our searches of 15 seconds, `FuzzLabelText` then tried about ten times as many inputs.
 
 ### What it finds
 
@@ -46,7 +48,7 @@ func cut(text string, most int) string {
 Try it. All tests pass, also both seeds and the golden files. Then start the search:
 
 ```bash
-go test -fuzz=FuzzLabelText -fuzztime=30s ./parcel
+go test -fuzz=FuzzLabelText -fuzztime=30s -fuzzminimizetime=10x ./parcel
 ```
 
 After a moment, it reports a damaged character, because the cut went through the middle of an `é`. Your input will look different from ours, as Go searches at random.

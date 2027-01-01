@@ -201,7 +201,7 @@ jobs:
           grep -q -- '--- PASS: TestHunts/15-database ' result
       - name: Search for new problems with each fuzz test
         working-directory: projects/resi
-        run: for name in FuzzReadAddress FuzzLabelText; do go test -run '^$' -fuzz "^$name\$" -fuzztime 10s ./parcel; done
+        run: for name in FuzzReadAddress FuzzLabelText; do go test -run '^$' -fuzz "^$name\$" -fuzztime 10s -fuzzminimizetime 10x ./parcel; done
       - name: The made-up courier keeps the same rules as its stand-in
         env:
           COURIER_URL: http://127.0.0.1:4010
