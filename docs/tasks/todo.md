@@ -955,3 +955,96 @@ For T121 to T127:
 **Depends on:** T126
 **Verify:** `projects/check-steps.sh`, `go test -race ./...` in `projects/pigura`, `npm run e2e:pigura`, `projects/check-production.sh`
 **Size:** M · **Files:** `content/web-app/`, `projects/pigura/`
+
+## Phase 14: Test a Go program, stage 1 (M5)
+
+Requirements: [SPEC-testing.md](../SPEC-testing.md). The rules of the [lesson guide](../lesson-guide.md) apply to its chapters. No release without the owner's word.
+
+### [x] T132: The spec
+- [x] The owner has approved the spec for the testing course, with chapter 30 about races in the logic.
+- [x] The main spec and the intent name the exception for bug hunts.
+
+**Verify:** the sections are numbered 1 to 19 and the chapters 1 to 51, without gaps
+**Depends on:** T131 · **Size:** S · **Files:** `docs/`
+
+### [ ] T133: The hunt command
+- [ ] `go run ./hunt <number>` runs the reader's tests with the correct code, the harmless change and each bug, and prints the result as in the spec.
+- [ ] Wrong tests for the correct code stop the hunt. So do tests that don't compile, no tests at all, and skipped tests, each with its own message.
+- [ ] A failed test, a panic and a test that runs longer than 10 seconds find a bug. A version that doesn't compile is reported as our mistake, and never as found.
+- [ ] No file of the reader changes, also when the command is interrupted.
+- [ ] CI runs its tests on Linux, macOS and Windows.
+
+**Verify:** `cd projects/resi-workshop && go vet ./hunt && go test -race ./hunt`, with a small hunt in `testdata` for each case above
+**Depends on:** T132 · **Size:** M · **Files:** `projects/resi-workshop/go.mod`, `projects/resi-workshop/hunt/`, `.github/workflows/ci.yml`
+
+### [ ] T134: Check every hunt
+- [ ] One test goes through all folders in `hunts/`. Our solution passes the correct code and the harmless change, and finds every bug.
+- [ ] It fails if a hunt has no solution, no harmless change, fewer than three or more than five bugs, or a bug without a hint. An example of each is in `testdata`.
+- [ ] Hunts run in parallel.
+
+**Verify:** `cd projects/resi-workshop && go test ./...`
+**Depends on:** T133 · **Size:** S · **Files:** `projects/resi-workshop/hunt/`
+
+### [ ] T135: Follow the testing chapters like a reader
+- [ ] `projects/check-steps.sh` also follows `content/testing`, and compares the result with `projects/resi/` or writes it there.
+- [ ] One argument chooses a single project, so CI can check the course in a job of its own. Without it, all are checked.
+- [ ] The results for the URL shortener and Pigura stay the same.
+
+**Verify:** `projects/check-steps.sh`. It must fail after a change to a file in `projects/resi/`, and after a chapter's test is made to fail
+**Depends on:** T132 · **Size:** S · **Files:** `projects/check-steps.sh`, `.github/workflows/ci.yml`
+
+### [ ] T136: Chapter pages with bug hunts
+- [ ] `/testing/<chapter>` shows the chapters, with the format and the lesson page of Pigura's. Progress and the lesson menu include them.
+- [ ] A chapter can end with "Bug hunt": the task, the command, and our solution in a closed block that the keyboard can open.
+- [ ] The last chapter of a section must have a hunt, and the others must not. A wrong section or a missing solution stops the build.
+
+**Verify:** `cd web && npm run lint && npm run typecheck && npm test -- --run && npm run build`
+**Depends on:** T134 · **Size:** M · **Files:** `web/vite.config.ts`, `web/src/App.tsx`, `web/src/features/project/`, `web/src/features/lesson/course.ts`, `web/src/features/progress/`
+
+### [ ] T137: The course on the home page
+- [ ] The course follows Pigura. Written sections can be opened and show their progress. The others are listed as coming, without a link.
+- [ ] It works from 320 px up, in all themes and with the keyboard.
+
+**Verify:** `cd web && npm test -- --run src/pages/HomePage.test.tsx`
+**Depends on:** T136 · **Size:** S · **Files:** `web/src/pages/HomePage.tsx`, `web/src/features/home/`
+
+### [ ] T138: Java code for sections 1 to 3
+- [ ] A small Maven project has the same checks with JUnit, AssertJ and `@ParameterizedTest`, a JaCoCo report, and a test that uses package-private access. CI runs it.
+
+**Verify:** `cd projects/resi-java && mvn --batch-mode verify`
+**Depends on:** T132 · **Size:** S · **Files:** `projects/resi-java/`, `.github/workflows/ci.yml`
+
+### [ ] T139: Section 1, First tests
+- [ ] Chapters 1 to 3, from a check in `main` to tests with useful messages. The first names and links the course that inspired the topics, and says how to get the hunts.
+- [ ] Chapters 1 and 2 run on the site.
+- [ ] Hunt 1 is about tests that can't fail or don't say why.
+
+### [ ] T140: Section 2, Many cases
+- [ ] Chapters 4 to 6. The package checks complete tracking numbers, including the check digit, spaces and lowercase letters.
+- [ ] Chapters 4 and 5 run on the site. Chapter 6 shows a bug in a line that is fully covered.
+- [ ] Hunt 2 is about limits between cases.
+
+### [ ] T141: Section 3, Tests that explain
+- [ ] Chapters 7 and 8, with an example that `go test` checks, and tests in the package `parcel_test`.
+- [ ] Hunt 3 can be solved only through the public part of a package.
+
+For T139 to T141:
+
+- [ ] Every test in the chapters has failed once for the reason that it names.
+- [ ] Every claim is checked, and every change in "Try it" was tried.
+
+**Verify:** `projects/check-steps.sh`, `go run ./cmd/lessoncheck ../content/testing` in `server/` (also in CI), `go test ./...` in `projects/resi-workshop/`, and following the text by hand
+**Depends on:** T134, T135, T137, T138, and the section before · **Size:** M each · **Files:** `content/testing/`, `projects/resi/`, `projects/resi-workshop/`
+
+### [ ] T142: Check stage 1 as a whole
+- [ ] The browser and accessibility checks cover the eight chapters and an opened solution, in both themes, on desktop and phone.
+- [ ] CI runs everything above. The job for the course takes less than 10 minutes.
+- [ ] `README.md` and the lesson guide explain the course, its hunts and their checks.
+
+**Verify:** `cd web && npm run e2e`, and a green CI run
+**Depends on:** T141 · **Size:** M · **Files:** `web/e2e/`, `.github/workflows/ci.yml`, `README.md`, `docs/lesson-guide.md`
+
+### [ ] T143: Review stage 1 [You]
+- [ ] The owner has read chapters 1 to 8, done the three hunts, and approved the format. No other chapter is written before that.
+
+**Depends on:** T142 · **Size:** M · **Files:** corrections
