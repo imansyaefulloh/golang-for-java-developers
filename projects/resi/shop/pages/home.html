@@ -1,0 +1,14 @@
+{{template "top" "Our parcels"}}<table>
+<tr><th>Number</th><th>For</th><th>Status</th><th>Since</th></tr>
+{{range .Shipments}}<tr><td><a href="/parcels/{{.Number}}">{{.Number}}</a></td><td>{{.To.Name}}</td><td>{{.Status}}</td><td>{{day .Created}}</td></tr>
+{{end}}</table>
+<p><a href="/late">Late parcels</a></p>
+<h2>New parcel</h2>
+{{with .Problem}}<p role="alert">{{.}}</p>
+{{end}}<form method="post" action="/parcels">
+<p><label>Name <input name="name" value="{{.Form.Get "name"}}"></label></p>
+<p><label>Address <textarea name="address">{{.Form.Get "address"}}</textarea></label></p>
+<p><label>Grams <input name="grams" value="{{.Form.Get "grams"}}"></label></p>
+<p><label><input type="checkbox" name="express"{{if .Form.Get "express"}} checked{{end}}> Express</label></p>
+<p><button>Send</button></p>
+</form>

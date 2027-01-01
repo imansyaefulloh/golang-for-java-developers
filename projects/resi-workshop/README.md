@@ -25,3 +25,15 @@ go run ./courier
 ```
 
 With `-delay 300ms` it is slow, and with `-busy` it refuses every other request. It forgets its parcels at the end.
+
+## The printer
+
+Chapter 34 needs a label printer. This one writes each label into `labels.txt` in the folder where the app runs, and fails if `PRINTER_IS_EMPTY` is set:
+
+```bash
+go install ./printer
+```
+
+## Hunt 15 needs a database
+
+Set `TEST_DATABASE_URL` to the address of a PostgreSQL database, as in chapter 35. Each test uses a schema of its own there, and removes it again.

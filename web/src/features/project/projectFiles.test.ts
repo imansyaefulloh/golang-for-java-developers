@@ -88,6 +88,20 @@ describe("a course whose files change", () => {
     expect(() => parseCourse(files as Record<string, string>)).toThrow(problem);
   });
 
+  it("copies a folder, whose files can change later", () => {
+    const copying = (body: string) => chapter("a", body, "section: one\ncopies: app-rescue/shop\n");
+    const rescue = new Map([...sources, ["app-rescue/shop/main.go", "one\ntwo\n"], ["app-rescue/shop/x/schema.sql", "SQL\n"], ["app-rescue/README.md", "no"]]);
+    const parse = (files: Record<string, string>) => parseSteps(new Map(Object.entries(files)), rescue, { java: "url-shortener-spring", sections: ["one", "two"] });
+    const copied = { "01-a/step.md": copying("Copy `projects/app-rescue/shop`.") };
+    const change = "```go file=shop/main.go change\n```";
+    const steps = parse({ ...copied, "02-b/step.md": chapter("b", change), "02-b/files/shop/main.go": "one\n2\n" });
+    expect(steps[1]?.text).toContain(" one\n-two\n+2\n");
+    expect(() => parse({ ...copied, "02-b/step.md": chapter("b", "`shop/x/schema.sql`", "section: one\ndeletes: shop/x/schema.sql\n") })).not.toThrow();
+    expect(() => parse({ "01-a/step.md": copying("Copy it.") })).toThrow("doesn't say that projects/app-rescue/shop is copied");
+    expect(() => parseCourse(copied)).toThrow("there is no folder app-rescue/shop");
+    expect(() => parse({ ...copied, "02-b/step.md": copying("Copy `projects/app-rescue/shop`.").replace("slug: a", "slug: b") })).toThrow("shop/main.go is already there");
+  });
+
   it("shows the changes of a moved file", () => {
     const second = (info: string, header = "section: one\ndeletes: main.go\n") =>
       parseCourse({ ...first, "02-b/step.md": chapter("b", `Move \`main.go\`.\n\n\`\`\`go ${info}\n\`\`\``, header), "02-b/files/web/main.go": "one\n2\n" })[1];

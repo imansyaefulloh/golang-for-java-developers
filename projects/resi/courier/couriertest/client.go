@@ -15,6 +15,13 @@ import (
 // them, such as JSON and attempts after an error, is as in production.
 func NewClient(t testing.TB, c *Courier) *courier.Client {
 	t.Helper()
+	server := httptest.NewTestServer(t, Handler(c))
+	return courier.New("https://courier.example", "test-key", server.Client())
+}
+
+// Handler answers requests like the computer of the courier. It is for tests of
+// programs that only take an address, and it accepts every key.
+func Handler(c *Courier) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1/parcels/{number}", func(w http.ResponseWriter, r *http.Request) {
 		p, err := c.Track(r.Context(), r.PathValue("number"))
@@ -29,8 +36,7 @@ func NewClient(t testing.TB, c *Courier) *courier.Client {
 		number, err := c.Create(r.Context(), l)
 		answer(w, http.StatusCreated, map[string]string{"number": number}, err)
 	})
-	server := httptest.NewTestServer(t, mux)
-	return courier.New("https://courier.example", "test-key", server.Client())
+	return mux
 }
 
 // answer writes a value, or the status that belongs to an error.

@@ -1,0 +1,4 @@
+{{template "top" "Late parcels"}}<ul>
+{{range .}}<li><a href="/parcels/{{.Number}}">{{.Number}}</a> for {{.To.Name}}</li>
+{{end}}</ul>
+<p><a href="/">All parcels</a></p>

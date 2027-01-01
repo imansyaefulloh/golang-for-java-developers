@@ -172,6 +172,15 @@ jobs:
   resi:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -183,6 +192,13 @@ jobs:
       - run: projects/check-steps.sh resi
       - run: go test -race -shuffle=on ./...
         working-directory: projects/resi
+      - name: The app that part 3 starts with still has its six bugs
+        run: projects/resi-rescue/check.sh
+      - name: The hunt that needs a database
+        working-directory: projects/resi-workshop
+        run: |
+          go test -v -run 'TestHunts/15-database' ./hunt | tee result
+          grep -q -- '--- PASS: TestHunts/15-database ' result
       - name: Search for new problems with each fuzz test
         working-directory: projects/resi
         run: for name in FuzzReadAddress FuzzLabelText; do go test -run '^$' -fuzz "^$name\$" -fuzztime 10s ./parcel; done
@@ -229,7 +245,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [url-shortener-spring, pigura-spring, resi-java]
+        project: [url-shortener-spring, pigura-spring, resi-java, resi-java/spring]
     services:
       db:
         image: postgres:18-alpine
