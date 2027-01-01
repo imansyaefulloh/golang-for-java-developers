@@ -1,0 +1,1 @@
+What if the server answers with an error, and still sends a price?

@@ -1,0 +1,1 @@
+Two goroutines wait for the same function, and it fails. Who hears about it?
