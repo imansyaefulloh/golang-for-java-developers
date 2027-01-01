@@ -152,7 +152,7 @@ projects/resi-workshop/            a module of its own, for the reader
   hunt/                            the command
   hunts/NN-name/                   the correct code. The reader's tests go here
   bugs/NN-name/                    the other versions, and hints
-  solutions/NN-name/               our tests
+  _solutions/NN-name/              our tests. Go skips folders that start with _
 projects/resi-java/                the Java code that the chapters show
 ```
 

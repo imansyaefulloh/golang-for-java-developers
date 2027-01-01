@@ -63,21 +63,15 @@ func (r runner) run(ctx context.Context, v version) (result, error) {
 // The files in the workshop stay as they are.
 func (r runner) overlay(v version) (string, error) {
 	replace := map[string]string{}
+	hunt := filepath.Join(r.root, "hunts", r.name)
 	if v.dir != "" {
-		hunt := filepath.Join(r.root, "hunts", r.name)
-		originals, err := codeFiles(hunt)
-		if err != nil {
+		if err := replaceFiles(replace, hunt, v.dir, false); err != nil {
 			return "", err
 		}
-		for _, name := range originals {
-			replace[filepath.Join(hunt, name)] = "" // as if it were deleted
-		}
-		changed, err := codeFiles(v.dir)
-		if err != nil {
+	}
+	if tests := r.testFolder(); tests != hunt {
+		if err := replaceFiles(replace, hunt, tests, true); err != nil {
 			return "", err
-		}
-		for _, name := range changed {
-			replace[filepath.Join(hunt, name)] = filepath.Join(v.dir, name)
 		}
 	}
 	content, err := json.Marshal(map[string]any{"Replace": replace})
@@ -88,15 +82,36 @@ func (r runner) overlay(v version) (string, error) {
 	return path, os.WriteFile(path, content, 0o600)
 }
 
-// codeFiles returns the names of the Go files in a folder that aren't tests.
-func codeFiles(dir string) ([]string, error) {
+func (r runner) testFolder() string { return filepath.Join(r.root, r.tests, r.name) }
+
+// replaceFiles puts the tests, or the other Go files, of a folder in the place of those at another.
+func replaceFiles(replace map[string]string, at, from string, tests bool) error {
+	originals, err := goFiles(at, tests)
+	if err != nil {
+		return err
+	}
+	for _, name := range originals {
+		replace[filepath.Join(at, name)] = "" // as if it were deleted
+	}
+	changed, err := goFiles(from, tests)
+	if err != nil {
+		return err
+	}
+	for _, name := range changed {
+		replace[filepath.Join(at, name)] = filepath.Join(from, name)
+	}
+	return nil
+}
+
+// goFiles returns the names of the tests in a folder, or of its other Go files.
+func goFiles(dir string, tests bool) ([]string, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, err
 	}
 	var names []string
 	for _, entry := range entries {
-		if name := entry.Name(); strings.HasSuffix(name, ".go") && !strings.HasSuffix(name, "_test.go") {
+		if name := entry.Name(); strings.HasSuffix(name, ".go") && strings.HasSuffix(name, "_test.go") == tests {
 			names = append(names, name)
 		}
 	}
@@ -122,13 +137,13 @@ var (
 	finished = regexp.MustCompile(mark + `--- (PASS|FAIL|SKIP): (\S+)`)
 )
 
-// runTests runs the compiled tests in the folder of the hunt, like "go test".
+// runTests runs the compiled tests in their own folder, like "go test".
 func (r runner) runTests(ctx context.Context, program string) (result, error) {
 	// The tests stop themselves. This is for those that even prevent that.
 	ctx2, cancel := context.WithTimeout(ctx, r.limit+5*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx2, program, "-test.v=test2json", "-test.timeout="+r.limit.String())
-	cmd.Dir = filepath.Join(r.root, "hunts", r.name)
+	cmd.Dir = r.testFolder()
 	cmd.WaitDelay = time.Second // Programs that the tests started may keep the output open.
 	raw, err := cmd.CombinedOutput()
 	if ctx.Err() != nil {

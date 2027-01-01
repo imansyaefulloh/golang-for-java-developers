@@ -15,6 +15,7 @@ import (
 // workshop is the folder with the hunts, the bugs and the reader's tests.
 type workshop struct {
 	root  string
+	tests string        // the folder with the tests, "hunts" if empty
 	limit time.Duration // for all tests with one version of the code
 }
 
@@ -31,12 +32,20 @@ func (w workshop) hunt(ctx context.Context, number int, out io.Writer) (found, b
 	if err != nil {
 		return 0, 0, err
 	}
-	tests, err := filepath.Glob(filepath.Join(w.root, "hunts", name, "*_test.go"))
+	return w.try(ctx, name, out)
+}
+
+// try is hunt for the name of a folder.
+func (w workshop) try(ctx context.Context, name string, out io.Writer) (found, bugs int, err error) {
+	if w.tests == "" {
+		w.tests = "hunts"
+	}
+	tests, err := filepath.Glob(filepath.Join(w.root, w.tests, name, "*_test.go"))
 	if err != nil {
 		return 0, 0, err
 	}
 	if len(tests) == 0 {
-		return 0, 0, fmt.Errorf("there are no tests in hunts/%s. Write them in a file that ends in _test.go", name)
+		return 0, 0, fmt.Errorf("there are no tests in %s/%s. Write them in a file that ends in _test.go", w.tests, name)
 	}
 	temp, err := os.MkdirTemp("", "hunt")
 	if err != nil {
@@ -62,7 +71,7 @@ func (w workshop) hunt(ctx context.Context, number int, out io.Writer) (found, b
 		}
 		if !result.passed {
 			fmt.Fprintln(out, "nothing to run")
-			return 0, 0, fmt.Errorf("there are no tests in hunts/%s. Their names start with Test", name)
+			return 0, 0, fmt.Errorf("there are no tests in %s/%s. Their names start with Test", w.tests, name)
 		}
 		fmt.Fprintln(out, "your tests pass")
 	}
@@ -112,19 +121,33 @@ func (w workshop) find(number int) (string, error) {
 		return "", err
 	}
 	for _, name := range names {
-		prefix, _, _ := strings.Cut(name, "-")
-		if n, err := strconv.Atoi(prefix); err == nil && n == number {
+		if n, ok := huntNumber(name); ok && n == number {
 			return name, nil
 		}
 	}
 	return "", fmt.Errorf("there is no hunt %d, only %s", number, strings.Join(names, ", "))
 }
 
+// huntNumber returns the number at the start of a folder's name.
+func huntNumber(name string) (int, bool) {
+	prefix, _, _ := strings.Cut(name, "-")
+	n, err := strconv.Atoi(prefix)
+	return n, err == nil
+}
+
 // names returns the folders of all hunts in their order.
 func (w workshop) names() ([]string, error) {
-	entries, err := os.ReadDir(filepath.Join(w.root, "hunts"))
+	names, err := subfolders(filepath.Join(w.root, "hunts"))
 	if err != nil {
 		return nil, fmt.Errorf("start the command in the folder resi-workshop: %w", err)
+	}
+	return names, nil
+}
+
+func subfolders(dir string) ([]string, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
 	}
 	var names []string
 	for _, entry := range entries {
