@@ -1,0 +1,86 @@
+[
+  {
+    "Request": "GET /v1/parcels/RSI409173267",
+    "Sent": "",
+    "Status": 200,
+    "Header": {
+      "Content-Length": [
+        "198"
+      ],
+      "Content-Type": [
+        "application/json"
+      ],
+      "Date": [
+        "Fri, 01 Jan 2027 03:39:46 GMT"
+      ],
+      "Set-Cookie": [
+        "session=2SIKH57E37XMZAYS5TN24RRDA5; HttpOnly"
+      ]
+    },
+    "Received": {
+      "number": "RSI409173267",
+      "status": "on the way",
+      "events": [
+        {
+          "at": "2026-11-03T01:00:00Z",
+          "place": "Bandung",
+          "status": "announced"
+        },
+        {
+          "at": "2026-11-03T08:00:00Z",
+          "place": "Bandung",
+          "status": "on the way"
+        }
+      ]
+    }
+  },
+  {
+    "Request": "GET /v1/parcels/RSI999999998",
+    "Sent": "",
+    "Status": 404,
+    "Header": {
+      "Content-Length": [
+        "36"
+      ],
+      "Content-Type": [
+        "application/json"
+      ],
+      "Date": [
+        "Fri, 01 Jan 2027 03:39:46 GMT"
+      ],
+      "Set-Cookie": [
+        "session=UVOURWGECUXADZQRNTGTSPVEHL; HttpOnly"
+      ]
+    },
+    "Received": {
+      "error": "there is no such parcel"
+    }
+  },
+  {
+    "Request": "POST /v1/parcels",
+    "Sent": "{\"from\":{\"name\":\"\",\"lines\":null},\"to\":{\"name\":\"\",\"lines\":null},\"grams\":0,\"express\":false}",
+    "Status": 422,
+    "Header": {
+      "Content-Length": [
+        "138"
+      ],
+      "Content-Type": [
+        "application/json"
+      ],
+      "Date": [
+        "Fri, 01 Jan 2027 03:39:46 GMT"
+      ],
+      "Set-Cookie": [
+        "session=RNAHZCMJXVG65PWNQRGQJ7JBUY; HttpOnly"
+      ]
+    },
+    "Received": {
+      "error": "wrong fields",
+      "fields": {
+        "from": "needs a name and a line",
+        "grams": "must be between 1 and 30000",
+        "to": "needs a name and a line"
+      }
+    }
+  }
+]
