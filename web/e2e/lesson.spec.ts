@@ -34,7 +34,9 @@ test("open, edit, run, reset and finish a lesson", async ({ page }) => {
 
   await page.getByRole("button", { name: "Mark as done" }).click();
   await page.getByRole("link", { name: "Home" }).click();
-  await expect(page.getByRole("link", { name: "Continue with lesson 1" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Continue with lesson 2" })).toBeVisible();
+  await expect(page.getByText("1 of 28 lessons done")).toBeVisible();
+  await page.getByRole("link", { name: "Learn the language" }).click();
   await expect(page.getByRole("link", { name: /1 Hello, Go.*Done/ })).toBeVisible();
 });
 
