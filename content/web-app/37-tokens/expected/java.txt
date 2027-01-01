@@ -1,0 +1,3 @@
+weak token after 13 guesses
+strong tokens are equal: false
+at least 22 characters: true

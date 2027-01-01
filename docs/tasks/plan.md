@@ -6,7 +6,7 @@ Status: approved on 2026-12-27
 
 ## Overview
 
-77 tasks in seven phases. The first two phases prove that code from strangers can run safely, because everything else depends on it. Then comes the lesson page with five lessons, which completes milestone M1. After the owner approves the lesson format, the release pipeline is built and the other 23 lessons are written. The URL shortener gets its own spec and tasks after launch.
+89 tasks in eight phases. The first two phases prove that code from strangers can run safely, because everything else depends on it. Then comes the lesson page with five lessons, which completes milestone M1. After the owner approves the lesson format, the release pipeline is built and the other 23 lessons are written. The URL shortener gets its own spec and tasks after launch.
 
 | Phase | Tasks | Result | Milestone |
 |---|---|---|---|
@@ -17,6 +17,16 @@ Status: approved on 2026-12-27
 | 5. Remaining lessons | T38–T62 | All 28 lessons | M2 |
 | 6. Launch | T63–T66 | The site is public | M2 |
 | 7. URL shortener | T67–T77 | An approved spec, then a task list of its own | M3 |
+| 8. Web app, stage 1 | T79–T89 | Chapters 1 to 9 of the second project, then a review by the owner | M4 |
+| 9. Web app, stage 2 | T90–T99 | Sections 4 to 8 of the second project: styled pages and a sign-up form | M4 |
+| 10. Web app, stage 3 | T100–T107 | Sections 9 to 14 of the second project: PostgreSQL, passwords, users and sessions | M4 |
+| 11. Web app, stage 4 | T108–T115 | Sections 15 to 20 of the second project: joins, migrations, emails, forgotten passwords and errors | M4 |
+| 12. Web app, stage 5 | T116–T120 | Sections 21 and 22 of the second project: galleries and photos | M4 |
+| 13. Web app, stage 6 | T121–T127 | Sections 23 to 26 of the second project: production, deployment, OAuth and photos from the web | M4 |
+| 14. Testing course, stage 1 | T132–T143 | The bug hunts and chapters 1 to 8 of the third project, then a review by the owner | M5 |
+| 15. Testing course, stage 2 | T144–T148 | Chapters 9 to 16 with three hunts, which complete the first part | M5 |
+| 16. Testing course, stage 3 | T149–T154 | The made-up courier, and chapters 17 to 33 with six hunts, which complete the second part | M5 |
+| 17. Testing course, stage 4 | T155–T160 | An app without tests, and chapters 34 to 51 with seven hunts, which complete the course | M5 |
 
 ## Dependencies
 

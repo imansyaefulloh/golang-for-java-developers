@@ -34,7 +34,9 @@ test("open, edit, run, reset and finish a lesson", async ({ page }) => {
 
   await page.getByRole("button", { name: "Mark as done" }).click();
   await page.getByRole("link", { name: "Home" }).click();
-  await expect(page.getByRole("link", { name: "Continue with lesson 1" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Continue with lesson 2" })).toBeVisible();
+  await expect(page.getByText("1 of 28 lessons done")).toBeVisible();
+  await page.getByRole("link", { name: "Learn the language" }).click();
   await expect(page.getByRole("link", { name: /1 Hello, Go.*Done/ })).toBeVisible();
 });
 
@@ -107,3 +109,25 @@ for (const { name, code, says, errors } of attempts) {
     if (errors) await expect(go.getByLabel("Program output")).toContainText(errors);
   });
 }
+
+test("the links in the footer are only as wide as their text", async ({ page }) => {
+  await page.goto("/lessons/types-and-zero-values");
+  const footer = page.getByRole("navigation", { name: "Lessons before and after" });
+  const width = async (name: RegExp) => {
+    const link = footer.getByRole("link", { name });
+    await expect(link).toBeVisible();
+    return link.evaluate((element) => {
+      const content = document.createRange();
+      content.selectNodeContents(element);
+      return { link: element.getBoundingClientRect().width, content: content.getBoundingClientRect().width };
+    });
+  };
+  for (const name of [/^Previous/, /^Next/]) {
+    const { link, content } = await width(name);
+    expect(link - content, `${name} has empty space`).toBeLessThanOrEqual(20);
+  }
+  // The button stays in the middle, however long the titles are.
+  const button = await footer.getByRole("button", { name: "Mark as done" }).boundingBox();
+  const middle = (button?.x ?? 0) + (button?.width ?? 0) / 2;
+  expect(Math.abs(middle - (page.viewportSize()?.width ?? 0) / 2)).toBeLessThanOrEqual(2);
+});

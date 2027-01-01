@@ -1,0 +1,9 @@
+sign up ""
+  page: Enter an email address.
+sign up "dewi@mail.example"
+  page: This address is taken.
+sign up "budi@mail.example"
+  log:  create a user: no connection to 10.0.0.7
+  page: Something went wrong.
+sign up "citra@mail.example"
+  page: Welcome!

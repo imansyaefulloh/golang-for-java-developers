@@ -21,11 +21,11 @@ export function Comparison() {
       </Tabs.List>
       {examples.map((example) => (
         <Tabs.Content key={example.lesson} value={example.lesson} tabIndex={-1} className="motion-safe:animate-appear">
-          <div className="grid gap-px bg-border md:grid-cols-2">
+          <div className="grid gap-px bg-border">
             <CodeSample example={example} language="java" />
             <CodeSample example={example} language="go" />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t px-4 py-3.5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-t px-4 py-3 sm:px-6">
             <p className="max-w-[75ch] text-pretty text-[0.9375rem]">{example.note}</p>
             <Link to={`/lessons/${example.lesson}`} className="group inline-flex items-center gap-1.5 py-1 text-sm font-medium text-primary underline-offset-4 hover:underline">
               <span>

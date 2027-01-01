@@ -1,23 +1,38 @@
+import { useMemo } from "react";
 import Markdown, { type Components } from "react-markdown";
 import { blockInfo } from "@/features/project/projectFiles";
-import { FileBlock, SpringBlock } from "./FileBlock";
+import { ChangedCode } from "./ChangedCode";
+import { ClosedBlock, FileBlock } from "./FileBlock";
 import { HighlightedCode } from "./HighlightedCode";
 
-const components: Components = {
+type Files = Readonly<Record<string, string>>;
+
+const noFiles: Files = {};
+
+const createComponents = (files: Files): Components => ({
   // Only code blocks have a class, which names their language.
   code({ className, children }) {
-    const language = /language-(java|go)\b/.exec(className ?? "")?.[1];
-    if (language !== "java" && language !== "go") return <code>{children}</code>;
+    const language = /language-(java|go|html)\b/.exec(className ?? "")?.[1];
+    if (!language) return <code>{children}</code>;
     return <HighlightedCode language={language} code={String(children).replace(/\n$/, "")} />;
   },
   // Long lines scroll, so the keyboard must reach them.
   pre({ node, children }) {
     const code = node?.children[0];
-    const { file, spring } = blockInfo(code?.type === "element" ? String(code.data?.meta ?? "") : "");
-    if (spring) return <SpringBlock name={spring}>{children}</SpringBlock>;
-    if (file && code?.type === "element") {
-      const text = code.children[0];
-      return <FileBlock name={file} code={text?.type === "text" ? text.value : ""}>{children}</FileBlock>;
+    const { file, spring, java, solution, change } = blockInfo(code?.type === "element" ? String(code.data?.meta ?? "") : "");
+    if (spring) return <ClosedBlock kind="spring" name={spring}>{children}</ClosedBlock>;
+    if (java) return <ClosedBlock kind="java" name={java}>{children}</ClosedBlock>;
+    // The folder is the one of the hunt, so the file's name says enough.
+    if (solution) return <ClosedBlock kind="solution" name={solution.split("/").at(-1) ?? solution}>{children}</ClosedBlock>;
+    const first = code?.type === "element" ? code.children[0] : undefined;
+    const text = first?.type === "text" ? first.value : "";
+    if (file) return <FileBlock name={file} code={text}>{children}</FileBlock>;
+    if (change) {
+      return (
+        <FileBlock name={change} code={files[change] ?? ""} isChange>
+          <ChangedCode code={text.replace(/\n$/, "")} language={change.split(".").at(-1)} />
+        </FileBlock>
+      );
     }
     return (
       <pre tabIndex={0} role="group" aria-label="Example">
@@ -25,10 +40,11 @@ const components: Components = {
       </pre>
     );
   },
-};
+});
 
-/** The text of a lesson or a step. HTML in it is shown as text, not rendered. */
-export function Explanation({ text }: { text: string }) {
+/** The text of a lesson or a step. HTML in it is shown as text, not rendered. `files` are the ones of which the text shows only the changes. */
+export function Explanation({ text, files = noFiles }: { text: string; files?: Files }) {
+  const components = useMemo(() => createComponents(files), [files]);
   return (
     <div className="lesson-text">
       <Markdown components={components}>{text}</Markdown>

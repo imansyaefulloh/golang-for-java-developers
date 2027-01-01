@@ -55,20 +55,27 @@ On a wide screen:
 - The output panel separates normal output from errors. Compile errors, crashes, timeouts and memory limits each get a clear message.
 - **Reset** restores the original code after confirmation, if there are edits.
 - A lesson with several files shows file tabs above the editor. Visitors can edit files, but not add, rename or delete them.
+- On larger screens, visitors can drag the borders between the explanation, Java and Go, and the one above the output. The keyboard works too, and a double click brings the default back.
 - Below 1,024 px, the explanation comes first and Java and Go become two tabs. Everything still works on a phone.
 - `Ctrl+Enter` (`Cmd+Enter` on a Mac) runs the focused editor. The Tab key indents, and Escape followed by Tab leaves the editor.
 
 ### Home page (`/`)
 
-A short introduction, a button to start or continue, and a comparison of Java and Go that switches between four topics. The lessons are grouped by section. Each one shows its counterpart in both languages, such as `ArrayList<T>` and `[]T`, and finished ones have a mark. The guided project follows with its steps.
+A short introduction, a button to start or continue, and a comparison of Java and Go that switches between four topics. Below it are the four courses. Each has a small picture, one sentence, its size, and the visitor's progress once there is some. The page doesn't list single lessons or chapters, so it stays short when a course grows.
+
+### Course pages (`/lessons`, `/project`, `/web-app`, `/testing`)
+
+Each course has a page with its lessons, steps or chapters, a button to start or continue this course, and its progress. The lessons are grouped by section, and each one shows its counterpart in both languages, such as `ArrayList<T>` and `[]T`. In the two long projects, only the section to continue with is open. Finished pages have a mark. At the end is a link to the next course.
 
 ### Saved progress
 
-Finished lessons, the last lesson opened, edited code and the theme are kept in `localStorage`. The site must keep working when `localStorage` is blocked or full.
+Finished lessons, the last lesson opened, edited code, the theme, the color scheme and the sizes of the panes are kept in `localStorage`. The site must keep working when `localStorage` is blocked or full.
 
 ### Theme
 
 Light and dark. It follows the system until the visitor chooses one.
+
+Visitors can also choose a color scheme: the default, Gruvbox, Monokai Pro, Material Theme or Dracula. Each has a light and a dark version, and readable colors (WCAG AA). The browser remembers the choice.
 
 ## Lessons
 
@@ -479,11 +486,19 @@ New behavior starts with a failing test. There is no overall coverage target, bu
 - [x] A shortened URL redirects, and still does after a restart.
 - [ ] The owner has built the app by following the steps.
 
+### M4: Build a web app
+
+Approved on 2026-12-31. The second guided project, a photo gallery in 72 chapters, has [its own spec](SPEC-web-app.md) with the success criteria.
+
+### M5: Test a Go program
+
+Approved on 2027-01-01. The third guided project, about testing, has 51 chapters and [its own spec](SPEC-testing.md) with the success criteria.
+
 ## Out of Scope (Deferred)
 
 | Idea | Why not now |
 |---|---|
-| Checked exercises | Not wanted. Reading, editing and running is enough |
+| Checked exercises | Not wanted. Reading, editing and running is enough. The only exception is the [bug hunts](SPEC-testing.md#bug-hunts) of the testing course, which run on the reader's computer |
 | Accounts and progress on several devices | Needs a database and personal data |
 | PHP or Python comparisons | Would dilute the focus on Java |
 | Running the full URL shortener in the browser | Needs a network and a database in the sandbox |

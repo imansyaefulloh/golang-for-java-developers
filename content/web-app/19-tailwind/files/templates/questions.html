@@ -1,0 +1,11 @@
+{{define "title"}}Questions{{end}}
+
+{{define "content"}}
+<h1>Questions</h1>
+{{range .}}
+<details class="border-b border-stone-300 py-3">
+  <summary class="cursor-pointer font-bold">{{.Text}}</summary>
+  <p>{{.Answer}}</p>
+</details>
+{{end}}
+{{end}}

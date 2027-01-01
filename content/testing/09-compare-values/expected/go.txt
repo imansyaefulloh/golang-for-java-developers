@@ -1,0 +1,5 @@
+=== RUN   TestReadAddress
+--- PASS: TestReadAddress (0.00s)
+=== RUN   TestReadAddressIncomplete
+--- PASS: TestReadAddressIncomplete (0.00s)
+PASS

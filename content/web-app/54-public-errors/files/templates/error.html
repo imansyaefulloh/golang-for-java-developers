@@ -1,0 +1,11 @@
+{{define "title"}}Error{{end}}
+
+{{define "content"}}
+<h1>{{.Message}}</h1>
+{{if .Number}}
+<p>We are sorry. Please try again in a few minutes.</p>
+<p>If you <a href="/contact">write to us</a>, tell us this number: <strong>{{.Number}}</strong></p>
+{{else}}
+<p>Go <a href="/">to the home page</a>.</p>
+{{end}}
+{{end}}

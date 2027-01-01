@@ -95,3 +95,63 @@ mode: run                  # or test, with a _test.go and a *Test.java file
 
 Read more: [title](https://go.dev/…).
 ````
+
+## Chapters of the web app
+
+The chapters in `content/web-app` follow the same rules for tone, checked claims and tried suggestions. Their form is different:
+
+- `files/` contains every file that the chapter adds or changes, always as a whole. All other files stay as they were in the chapter before.
+- The text has the headings `What you build`, `Build it` and `Try it`, and shows every file in `files/`. The blocks stay empty, because the site fills them in.
+- Programs that run on the site are in `java/`, `go/` and `expected/`, as in a lesson. They use only the standard libraries, and their lines have at most 62 columns.
+- Every command that changes `go.mod` is in the text, on a line of its own. `projects/check-steps.sh` runs it.
+- Since chapter 26, some tests need PostgreSQL. `projects/check-steps.sh` runs them only if `TEST_DATABASE_URL` is set, as in CI. Since chapter 49, one test needs Mailpit, with `TEST_SMTP_ADDRESS` and `TEST_MAILPIT_URL`.
+
+| In the text | What the reader sees |
+|---|---|
+| ```` ```go file=main.go ```` | The whole file |
+| ```` ```go file=main.go change ```` | The lines that changed since the last chapter |
+| ```` ```go file=internal/handlers/log.go from=log.go change ```` | The lines that changed in a file that the chapter moves. `deletes` names the old file |
+| ```` ```java spring=HomeController.java region=home ```` | A part of the Spring code in `projects/pigura-spring` |
+
+````markdown
+---
+title: A page in the browser
+slug: first-page
+section: first-steps       # an id from web/src/features/webApp/sections.ts
+summary: One sentence that says what the reader will do.
+deletes: request.go        # only if the chapter deletes files; the text names them too
+---
+````
+
+## Chapters of the testing course
+
+The chapters in `content/testing` have the form of the web app's chapters, with the sections from `web/src/features/testing/sections.ts`. The [spec](SPEC-testing.md) has their rules. What is different:
+
+- Java code comes from `projects/resi-java`, with a block such as ```` ```java java=PriceTest.java region=limits ````. The Spring code of part 3 is in its folder `spring`, which is a project of its own.
+- `copies: resi-rescue/shop` in the header puts a whole folder of `projects` into the reader's project, for an app that is too long to show. The text must name the folder. Later chapters can change its files.
+- Every test must have failed once for the reason that it names. Take out the line that it protects, and see whether it fails. A change that doesn't compile proves nothing.
+- Each case has one reason to fail. A number without `RSI` that is also too long doesn't test the check for `RSI`.
+
+The last chapter of each section has a fourth heading, `Bug hunt`, after the links. It describes the task, names the command, and shows our solution in a closed block:
+
+````markdown
+```bash
+go run ./hunt 2
+```
+
+```go solution=02-many-cases/delivery_test.go
+```
+````
+
+### A new hunt
+
+A hunt has the number of its section, and the same folder name everywhere of `projects/resi-workshop`:
+
+| Folder | Contains |
+|---|---|
+| `hunts/NN-name/` | The correct code, whose comments describe everything that the tests may expect |
+| `bugs/NN-name/harmless/` | Another correct version, with a different inside and different words in errors |
+| `bugs/NN-name/1/` and so on | Three to five versions with one bug each, always with all files, and `hint.txt` |
+| `_solutions/NN-name/` | Our tests |
+
+A bug is a mistake that people really make, and the description alone must be enough to find it. The hint asks a question and doesn't name the bug. `go test ./...` in `projects/resi-workshop` checks all of this, except whether the bugs are interesting. Hunt 15 needs `TEST_DATABASE_URL`, and is skipped without it.

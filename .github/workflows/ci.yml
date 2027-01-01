@@ -47,7 +47,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: 1.27.x
-          cache: false # The module has no dependencies.
+          cache: false # The module has only one small dependency.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -61,6 +61,10 @@ jobs:
         run: go run ./cmd/lessoncheck ../content/lessons
       - name: Run the programs of the guided project
         run: go run ./cmd/lessoncheck ../content/project
+      - name: Run the programs of the web app course
+        run: go run ./cmd/lessoncheck ../content/web-app
+      - name: Run the programs of the testing course
+        run: go run ./cmd/lessoncheck ../content/testing
       - name: Check that the sandbox attacks compile
         run: go vet .
         working-directory: tests/sandbox
@@ -90,6 +94,9 @@ jobs:
           POSTGRES_PASSWORD: test
         ports: ["127.0.0.1:5432:5432"]
         options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+      mail:
+        image: axllent/mailpit:v1.35.1
+        ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,7 +104,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: 1.27.x
-          cache-dependency-path: projects/url-shortener/go.sum
+          cache-dependency-path: projects/*/go.sum
       - name: Check the formatting
         run: test -z "$(gofmt -l . | tee /dev/stderr)"
       - run: go vet ./...
@@ -105,16 +112,151 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
       - run: ./check.sh
-      - name: Follow all steps like a reader
-        run: ../check-steps.sh
+      - name: Follow all steps of both projects like a reader
+        run: ../check-steps.sh url-shortener && ../check-steps.sh pigura
+        env:
+          TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
+          TEST_SMTP_ADDRESS: 127.0.0.1:1025
+          TEST_MAILPIT_URL: http://127.0.0.1:8025
 
-  # The Spring code that the guided project shows next to its Go code.
-  spring:
+  # The second guided project after its last chapter, used in a browser.
+  pigura:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: pigura
+          POSTGRES_PASSWORD: pigura
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+      mail:
+        image: axllent/mailpit:v1.35.1
+        ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.27.x
+          cache-dependency-path: projects/pigura/go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: go test -race ./...
+        working-directory: projects/pigura
+        env:
+          TEST_DATABASE_URL: postgres://pigura:pigura@127.0.0.1:5432/pigura
+          TEST_SMTP_ADDRESS: 127.0.0.1:1025
+          TEST_MAILPIT_URL: http://127.0.0.1:8025
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npm run e2e:pigura
+        working-directory: web
+
+  # The image and nginx of the photo gallery, as they run on a server.
+  pigura-production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: projects/check-production.sh
+
+  # The testing course, followed like a reader.
+  resi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.27.x
+          cache: false
+      - run: projects/check-steps.sh resi
+      - run: go test -race -shuffle=on ./...
+        working-directory: projects/resi
+      - name: The app that part 3 starts with still has its six bugs
+        run: projects/resi-rescue/check.sh
+      - name: The hunt that needs a database
+        working-directory: projects/resi-workshop
+        run: |
+          go test -v -run 'TestHunts/15-database' ./hunt | tee result
+          grep -q -- '--- PASS: TestHunts/15-database ' result
+      - name: Search for new problems with each fuzz test
+        working-directory: projects/resi
+        run: for name in FuzzReadAddress FuzzLabelText; do go test -run '^$' -fuzz "^$name\$" -fuzztime 10s ./parcel; done
+      - name: The made-up courier keeps the same rules as its stand-in
+        env:
+          COURIER_URL: http://127.0.0.1:4010
+          COURIER_KEY: only-for-practice
+        run: |
+          go -C projects/resi-workshop build -o "$RUNNER_TEMP/courier" ./courier
+          "$RUNNER_TEMP/courier" &
+          curl -s -o /dev/null --retry 20 --retry-delay 1 --retry-connrefused "$COURIER_URL"
+          go -C projects/resi test -count=1 -v -run TestRealCourier ./courier/couriertest | tee result
+          grep -q -- '--- PASS: TestRealCourier ' result
+
+  # The bug hunts of the testing course. Readers start them on any system.
+  hunts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: projects/url-shortener-spring
+        working-directory: projects/resi-workshop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.27.x
+          cache: false # The module has only one small dependency.
+      - name: Check the formatting
+        if: runner.os == 'Linux'
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  # The Java code that the guided projects show next to their Go code.
+  spring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [url-shortener-spring, pigura-spring, resi-java, resi-java/spring]
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: pigura
+          POSTGRES_PASSWORD: pigura
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+    defaults:
+      run:
+        working-directory: projects/${{ matrix.project }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -124,7 +266,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-          cache-dependency-path: projects/url-shortener-spring/pom.xml
+          cache-dependency-path: projects/${{ matrix.project }}/pom.xml
       - run: mvn --batch-mode --no-transfer-progress verify
 
   # Hostile programs, which must not get out of the sandbox.

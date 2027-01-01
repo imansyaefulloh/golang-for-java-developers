@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { lessonSlugs, steps } from "./lessons";
+import { coursePaths, lessonSlugs, projectPaths } from "./lessons";
 import { expect, test, type Page } from "./test";
 
 /** What breaks WCAG 2.2 AA on the page as it is now. */
@@ -17,8 +17,19 @@ for (const colorScheme of ["light", "dark"] as const) {
         await page.goto("/");
         await page.evaluate(() => localStorage.setItem("gfj:progress", '{"done":["hello-go"]}'));
         await page.reload();
-        await expect(page.getByText("Done", { exact: true })).toBeVisible();
+        await expect(page.getByText("1 of 28 lessons done")).toBeVisible();
         expect(await violations(page)).toEqual([]);
+      });
+
+      test("the course pages are accessible", async ({ page }) => {
+        await page.goto("/");
+        await page.evaluate(() => localStorage.setItem("gfj:progress", '{"done":["hello-go","project/setup","web-app/first-page","testing/check-by-hand"]}'));
+        for (const path of coursePaths) {
+          await page.goto(path);
+          await page.locator("main details").evaluateAll((all) => all.forEach((section) => ((section as HTMLDetailsElement).open = true)));
+          await expect(page.getByText("Done", { exact: true })).toBeVisible();
+          expect(await violations(page), path).toEqual([]);
+        }
       });
 
       test("a lesson is accessible", async ({ page }) => {
@@ -60,17 +71,38 @@ for (const slug of lessonSlugs) {
   });
 }
 
-for (const { slug } of steps) {
-  test(`project step ${slug} is accessible in both themes`, async ({ page }) => {
+for (const path of projectPaths) {
+  test(`${path} is accessible in both themes`, async ({ page }) => {
     for (const colorScheme of ["light", "dark"] as const) {
       for (const width of [375, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-        await page.goto(`/project/${slug}`);
+        await page.goto(path);
         await expect(page.getByRole("heading", { level: 2, name: "Build it" })).toBeAttached();
         for (const summary of await page.locator("summary").all()) await summary.click();
+        // The bar at the bottom covers different code on every page. Axe would measure only the visible part of a button behind it.
+        await page.locator(".sticky.bottom-0").evaluateAll((bars) => bars.forEach((bar) => ((bar as HTMLElement).style.position = "static")));
         expect(await violations(page)).toEqual([]);
       }
+    }
+  });
+}
+
+for (const [id, name] of Object.entries({ gruvbox: "Gruvbox", "monokai-pro": "Monokai Pro", material: "Material Theme", dracula: "Dracula" })) {
+  test(`the scheme ${name} is accessible in both themes`, async ({ page }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto("/");
+      await page.getByRole("button", { name: "Color scheme" }).click();
+      await page.getByRole("menuitemradio", { name }).click();
+      await expect(page.locator("html")).toHaveAttribute("data-scheme", id);
+      expect(await violations(page)).toEqual([]);
+
+      // It is still there on the other pages.
+      await page.goto("/web-app/strange-names");
+      await expect(page.locator("html")).toHaveAttribute("data-scheme", id);
+      await expect(page.getByRole("region", { name: "Go", exact: true }).getByRole("textbox")).toBeVisible();
+      expect(await violations(page)).toEqual([]);
     }
   });
 }

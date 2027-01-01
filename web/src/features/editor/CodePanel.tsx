@@ -3,6 +3,7 @@ import { Tabs } from "radix-ui";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { languageNames, type Language } from "@/features/lesson/lessonTypes";
+import { PaneBorder } from "@/features/lesson/PaneBorder";
 import { OutputPanel } from "@/features/runner/OutputPanel";
 import { isActive, type RunState } from "@/features/runner/useRun";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ export function CodePanel({ language, code, run, onRun, className }: Props) {
   const file = files.find((f) => f.path === path);
   return (
     <section
+      id={language}
       aria-label={name}
       style={{ "--language": `var(--${language})` }}
       className={cn("flex min-h-0 min-w-0 flex-col border-t-3 border-t-(--language) bg-card lg:not-last:border-r", className)}
@@ -62,7 +64,8 @@ export function CodePanel({ language, code, run, onRun, className }: Props) {
           </Tabs.Content>
         )}
       </Tabs.Root>
-      <div className="shrink-0 max-lg:min-h-32 lg:h-1/3 lg:min-h-0">
+      <div id={`${language}-output`} className="relative shrink-0 max-lg:min-h-32 lg:h-(--output) lg:min-h-0">
+        <PaneBorder pane="output" label={`Height of the ${name} output`} controls={`${language}-output`} className="absolute inset-x-0 -top-1 pointer-coarse:-top-2" />
         <OutputPanel language={name} state={run} />
       </div>
       <p id={help} className="sr-only">

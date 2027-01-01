@@ -1,0 +1,50 @@
+// Package handlers answers the requests of the browser.
+package handlers
+
+import (
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+)
+
+// Routes returns all routes of the app.
+func (a App) Routes() http.Handler {
+	r := chi.NewRouter()
+	r.Use(logRequests, middleware.Recoverer, middleware.GetHead, sameOrigin, a.loadUser)
+	r.NotFound(notFound)
+	r.Get("/", showHome)
+	r.Get("/health", a.showHealth)
+	r.Get("/contact", contact.ServeHTTP)
+	r.Get("/questions", showQuestions)
+	r.Post("/sign-out", handle(a.signOut))
+	r.With(noStore).Get("/reset-password", showNewPassword)
+	r.With(noStore).Post("/reset-password", handle(a.changePassword))
+	r.Group(func(r chi.Router) {
+		r.Use(strangersOnly)
+		r.Get("/sign-up", showSignUp)
+		r.Post("/sign-up", handle(a.signUp))
+		r.Get("/sign-in", showSignIn)
+		r.Post("/sign-in", handle(a.signIn))
+		r.Get("/forgot-password", forgotPassword.ServeHTTP)
+		r.Post("/forgot-password", handle(a.askForReset))
+		r.Get("/reset-sent", resetSent.ServeHTTP)
+	})
+	r.Route("/account", func(r chi.Router) {
+		r.Use(noStore, requireUser)
+		r.Get("/", showAccount)
+		r.Post("/sign-out-everywhere", handle(a.signOutEverywhere))
+	})
+	r.Route("/galleries", func(r chi.Router) {
+		r.Use(noStore)
+		r.Get("/{id}", handle(a.showGallery))
+		r.Group(func(r chi.Router) {
+			r.Use(requireUser)
+			r.Get("/new", newGallery)
+			r.Post("/", handle(a.createGallery))
+			r.Get("/{id}/edit", handle(a.editGallery))
+			r.Post("/{id}", handle(a.updateGallery))
+		})
+	})
+	return r
+}

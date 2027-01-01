@@ -6,9 +6,12 @@ import { parseLessons } from "./src/features/lesson/lessonFiles.ts";
 const LIST = "virtual:lessons";
 const LESSON = "virtual:lesson/";
 
-/** Reads all files in a folder. Hidden files, such as an editor's, are left out, and so is what Maven builds. */
+/** Hidden files that belong to a project. */
+const dotFiles = [".gitignore", ".dockerignore", ".env.example"];
+
+/** Reads all files in a folder. Other hidden files, such as an editor's, are left out, and so is what Maven builds. */
 export function readFiles(folder: string): Map<string, string> {
-  const files = readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && !entry.name.startsWith(".") && !entry.parentPath.includes(`${sep}target`));
+  const files = readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile() && (!entry.name.startsWith(".") || dotFiles.includes(entry.name)) && !entry.parentPath.includes(`${sep}target`));
   return new Map(
     files.map((entry) => {
       const path = join(entry.parentPath, entry.name);

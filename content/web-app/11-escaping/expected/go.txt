@@ -1,0 +1,12 @@
+--- https://dewi.example/?a=1&b=2
+<p>https://dewi.example/?a=1&amp;b=2</p>
+<a href="https://dewi.example/?a=1&amp;b=2">My website</a>
+--- <script>steal()</script>
+<p>&lt;script&gt;steal()&lt;/script&gt;</p>
+<a href="%3cscript%3esteal%28%29%3c/script%3e">My website</a>
+--- "><script>steal()</script>
+<p>&#34;&gt;&lt;script&gt;steal()&lt;/script&gt;</p>
+<a href="%22%3e%3cscript%3esteal%28%29%3c/script%3e">My website</a>
+--- javascript:steal()
+<p>javascript:steal()</p>
+<a href="#ZgotmplZ">My website</a>

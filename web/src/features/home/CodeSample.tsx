@@ -27,11 +27,11 @@ export function CodeSample({ example, language }: { example: Example; language: 
   const isJava = language === "java";
   return (
     <div className="min-w-0 bg-editor">
-      <p className={cn("flex items-center gap-2 px-4 pt-4 text-sm font-semibold sm:px-6", isJava ? "text-java" : "text-go")}>
+      <p className={cn("flex items-center gap-2 px-4 pt-3 text-sm font-semibold sm:px-6", isJava ? "text-java" : "text-go")}>
         <span aria-hidden className="h-3.5 w-2 rounded-[2px] bg-current" />
         {languageNames[language]}
       </p>
-      <pre tabIndex={0} role="group" aria-label={`${example.name} in ${languageNames[language]}`} className="overflow-x-auto pt-3 pb-5 font-mono md:min-h-[12.5rem] lg:min-h-[14.25rem] text-[13px] leading-6 lg:text-sm lg:leading-7">
+      <pre tabIndex={0} role="group" aria-label={`${example.name} in ${languageNames[language]}`} className="min-h-47 overflow-x-auto pt-2 pb-3 font-mono text-[13px] leading-6">
         <code className="block w-max min-w-full">
           {code.split("\n").map((line, i) => (
             <span

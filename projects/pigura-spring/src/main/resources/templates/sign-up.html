@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Sign up · Pigura</title>
+  </head>
+  <body>
+    <form method="post" th:action="@{/sign-up}" th:object="${signUp}">
+      <label>Email address <input type="email" th:field="*{email}"></label>
+      <p th:errors="*{email}">Wrong</p>
+      <label>Password <input type="password" th:field="*{password}"></label>
+      <p th:errors="*{password}">Wrong</p>
+      <button>Sign up</button>
+    </form>
+  </body>
+</html>

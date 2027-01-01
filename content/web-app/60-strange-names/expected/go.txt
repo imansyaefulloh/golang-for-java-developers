@@ -1,0 +1,9 @@
+cat.txt
+  careless: a cat
+  safe:     a cat
+../diary.txt
+  careless: my diary
+  safe:     refused
+link.txt
+  careless: my diary
+  safe:     refused

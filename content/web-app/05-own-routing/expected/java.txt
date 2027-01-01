@@ -1,0 +1,6 @@
+/                   200 Pigura
+/contact            200 Write to us
+/contact?from=home  200 Write to us
+/Contact            404 Page not found
+/contact/           404 Page not found
+/nope               404 Page not found

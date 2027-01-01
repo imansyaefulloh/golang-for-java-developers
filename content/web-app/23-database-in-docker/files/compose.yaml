@@ -1,0 +1,19 @@
+name: pigura
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: pigura
+      POSTGRES_PASSWORD: pigura # only for your computer
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432" # only reachable from this computer
+    volumes:
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U pigura
+      interval: 2s
+      retries: 30
+
+volumes:
+  data:

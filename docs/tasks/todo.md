@@ -570,3 +570,590 @@ The owner approved `docs/SPEC-url-shortener.md` on 2026-12-27.
 
 **Verify:** `cd web && npm test -- --run && npm run e2e`
 **Depends on:** T73 · **Size:** M · **Files:** `web/src/pages/HomePage.tsx`, `web/src/features/home/`
+
+## Phase 8: Build a web app, stage 1 (M4)
+
+Spec: [SPEC-web-app.md](../SPEC-web-app.md). Every chapter also follows the [lesson guide](../lesson-guide.md): its tone, checked claims, and tried suggestions.
+
+### [x] T79: The spec
+- [x] The owner has approved the spec for the web app course.
+
+**Depends on:** T78 · **Size:** M · **Files:** `docs/SPEC-web-app.md`
+
+### [x] T80: Read a course whose files change
+- [x] Each chapter's files replace those of the chapters before it. Chapters can also delete files.
+- [x] A text can show a whole file, or only its changed lines with their surroundings.
+- [x] A wrong section, a file that didn't change, or one that isn't shown stops the build.
+
+**Verify:** `cd web && npm test -- --run src/features/project`
+**Depends on:** T79 · **Size:** M · **Files:** `web/projectPlugin.ts`, `web/src/features/project/`
+
+### [x] T81: Chapter pages
+- [x] `/web-app/<chapter>` shows text, changed lines and Spring, or the lesson page if a program runs here.
+- [x] Added and removed lines are marked with signs and for screen readers, not only with color. A button copies the whole file.
+- [x] The lesson menu shows the sections closed, except the current one.
+
+**Verify:** `cd web && npm test -- --run src/pages src/features`
+**Depends on:** T80 · **Size:** M · **Files:** `web/src/pages/`, `web/src/features/lesson/`, `web/src/features/progress/`
+
+### [x] T82: The course on the home page
+- [x] Written sections can be opened and show their progress. The others are listed as coming, without a link.
+- [x] It works from 320 px up, in both themes and with the keyboard.
+
+**Verify:** `cd web && npm test -- --run src/pages/HomePage.test.tsx`
+**Depends on:** T81 · **Size:** S · **Files:** `web/src/pages/HomePage.tsx`, `web/src/features/home/`
+
+### [x] T83: Follow the chapters like a reader
+- [x] `projects/check-steps.sh` follows both projects, including commands and deleted files, and tests the code after every chapter.
+- [x] It writes the result to `projects/pigura/`, or fails if that folder is different.
+
+**Verify:** `projects/check-steps.sh`
+**Depends on:** T80 · **Size:** S · **Files:** `projects/check-steps.sh`
+
+### [x] T84: Section 1, First steps
+- [x] Chapters 1 and 2. The first names and links the course that inspired the order of topics.
+
+### [x] T85: Section 2, More pages
+- [x] Chapters 3 to 6. Restarting works with `air`, without an entry in `go.mod`.
+
+### [x] T86: Section 3, Routers
+- [x] Chapters 7 to 9. The app uses chi, and tests cover all of its routes.
+
+For T84 to T86:
+
+**Verify:** `projects/check-steps.sh`, `go run ./cmd/lessoncheck ../content/web-app` in `server/`, and following the text by hand
+**Depends on:** T82, T83 · **Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`
+
+### [x] T87: Spring code for sections 1 to 3
+- [x] A small Spring project has a controller, a servlet, a filter and a test, and CI runs its tests.
+
+**Verify:** its Maven build
+**Depends on:** T79 · **Size:** S · **Files:** `projects/pigura-spring/`, `.github/workflows/ci.yml`
+
+### [x] T88: Check stage 1 as a whole
+- [x] The browser and accessibility checks cover the nine chapters, and CI runs everything above.
+
+**Verify:** `cd web && npm run e2e`
+**Depends on:** T84, T85, T86, T87 · **Size:** S · **Files:** `web/e2e/`, `.github/workflows/ci.yml`
+
+### [x] T89: Review stage 1 [You]
+- [x] The owner has approved the format of the nine chapters. No other chapter is written before that.
+
+**Depends on:** T88 · **Size:** M · **Files:** corrections
+
+## Phase 9: Build a web app, stage 2 (M4)
+
+The format is the one of stage 1. No release without the owner's word.
+
+### [x] T90: Section 4, chapter 10, Data in a page
+- [x] A template shows a gallery with its photos, or says that there are none. Unknown galleries answer with `404`.
+- [x] Both languages build the same page on the site. Thymeleaf is next to it.
+
+### [x] T91: Section 4, chapter 11, Why templates escape text
+- [x] The page for unknown addresses shows the address, and a test proves that a script in it stays text.
+- [x] The programs on the site show what escaping by hand misses in a link.
+
+**Depends on:** T90
+
+### [x] T92: Section 4, chapter 12, All pages as templates
+- [x] Every page is a complete HTML document from `templates/`. A missing template answers with `500` and shows no details.
+
+**Depends on:** T91
+
+For T90 to T92:
+
+**Verify:** `projects/check-steps.sh`, `go run ./cmd/lessoncheck ../content/web-app` in `server/`, `mvn verify` in `projects/pigura-spring/`, the browser checks for the three chapters, and following the text by hand
+**Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`
+
+### [x] T93: Colors for HTML, and changes in moved files
+- [x] HTML in chapters has colors, also the gaps of templates. Only chapters with HTML load them.
+- [x] A text can show the changes of a file that moved to another folder.
+
+**Verify:** `cd web && npm test -- --run src/features src/pages`
+**Size:** S · **Files:** `web/src/features/lesson/`, `web/src/features/project/`
+
+### [x] T94: Section 5, chapter 13, Packages for models, views and handlers
+- [x] Models and handlers have packages of their own below `internal`. All pages stay the same.
+- [x] The tests notice a changed template, also with Go's test cache.
+
+**Depends on:** T93
+
+### [x] T95: Section 5, chapter 14, The way of a request
+- [x] The log shows the status and the duration, also for unknown pages and after a panic. A Spring filter is next to it.
+
+**Depends on:** T94
+
+For T94 and T95:
+
+**Verify:** as for T90 to T92
+**Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`
+
+### [x] T96: Section 6, A package for views (chapters 15 and 16)
+- [x] Visitors get a whole page or an error, never half a page.
+- [x] The app reads all templates at the start, and doesn't start with a broken one.
+
+**Depends on:** T95
+
+### [x] T97: Section 7, Better views (chapters 17 to 19)
+- [x] The program contains its templates and runs from any folder.
+- [x] All pages share a layout with a navigation, and a design with Tailwind. The questions come from a list.
+- [x] Tailwind runs in the browser for now, with a fixed version and a checksum. Chapter 64 replaces it with the standalone program.
+
+**Depends on:** T96
+
+### [x] T98: Section 8, The sign-up page (chapters 20 to 22)
+- [x] A form reaches the app, and wrong input leads to messages next to the fields. The password never appears in an answer.
+- [x] Handlers get a store for users, and tests replace it. The store has no passwords until section 11.
+- [x] Spring has constructor injection and `@Valid` next to it.
+
+**Depends on:** T97
+
+### [x] T99: Check stage 2 as a whole
+- [x] The checks of T90 pass for all chapters, and the app was used in a browser, also at 320 px.
+
+**Depends on:** T98
+
+For T96 to T99:
+
+**Verify:** as for T90 to T92
+**Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`
+
+## Phase 10: Build a web app, stage 3 (M4)
+
+The format is the one of stage 1. No release without the owner's word.
+
+### [x] T100: Section 9, PostgreSQL (chapters 23 to 25)
+- [x] The database starts with one command, and is reachable only from the own computer.
+- [x] The table refuses missing, equal and capitalized email addresses. All SQL in the text was tried.
+
+**Depends on:** T99
+
+### [x] T101: Section 10, PostgreSQL from Go (chapters 26 to 28)
+- [x] The app doesn't start without its database, and `/health` says whether it can work.
+- [x] Each test with a database has a schema of its own. An attack with SQL injection fails, and the text shows it succeeding against unsafe code.
+- [x] `cmd/users` lists the users. `JdbcClient` and Spring Data JPA are next to it.
+
+**Depends on:** T100
+
+### [x] T102: Section 11, Passwords (chapters 29 and 30)
+- [x] The programs show why SHA-256 isn't enough, with the same output in both languages.
+- [x] Pigura has functions for bcrypt, and a tool to try them. Spring accepts a hash from Go.
+
+**Depends on:** T101
+
+### [x] T103: Section 12, Users (chapters 31 to 33)
+- [x] The table contains only hashes, and one test goes the whole way from the form to the table.
+- [x] Signing in gives the same answer in the same time for an unknown address and a wrong password.
+
+**Depends on:** T102
+
+### [x] T104: Section 13, Cookies (chapters 34 to 36)
+- [x] Cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` with a setting.
+- [x] A form on another site is refused. The attack in the text worked in a browser before, and not after.
+
+**Depends on:** T103
+
+### [x] T105: Section 14, Sessions (chapters 37 to 39)
+- [x] The database contains only hashes of tokens. Sessions end after 30 days, with their user, and when somebody signs out.
+- [x] The account page is only for signed-in users, and the browser doesn't keep it.
+
+**Depends on:** T104
+
+### [x] T106: Pigura in a browser
+- [x] A browser test covers signing up, in and out, two attacks from other sites, and the accessibility of all pages, on desktop and phone.
+- [x] CI runs it, and gives all chapters and the Spring code a database.
+
+**Depends on:** T105
+
+### [x] T107: Check stage 3 as a whole
+- [x] The checks of T90 pass for all chapters.
+
+**Depends on:** T106
+
+For T100 to T107:
+
+**Verify:** `projects/check-steps.sh` with `TEST_DATABASE_URL`, `npm run e2e:pigura`, and as for T90 to T92
+**Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`, `web/e2e-pigura/`
+
+## Phase 11: Build a web app, stage 4 (M4)
+
+The format is the one of stage 1. No release without the owner's word.
+
+### [x] T108: Section 15, More SQL (chapters 40 to 42)
+- [x] The reader practices relations, joins and indexes in a schema apart from the app's tables. All SQL in the text was tried.
+- [x] Pigura finds the user of a session with one query. JPA's relations and `JOIN FETCH` are next to it.
+
+**Depends on:** T107
+
+### [x] T109: Section 16, Migrations (chapters 43 and 44)
+- [x] The tables come from numbered files. The app runs the missing ones at its start, and doesn't start if one fails.
+- [x] A test goes back to an empty database, and forward again. The Spring code uses Flyway.
+
+**Depends on:** T108
+
+### [x] T110: Section 17, The current user (chapters 45 to 47)
+- [x] Every page knows who is signed in. A program shows the difference between a context and a `ThreadLocal`.
+- [x] All pages below `/account` need a user, and one button ends all sessions.
+
+**Depends on:** T109
+
+### [x] T111: Section 18, Email (chapters 48 and 49)
+- [x] Emails go to a test mailbox on the own computer. Nobody can add headers to them.
+- [x] The mail server and its password come from the environment, and `.env` isn't in Git. A silent server doesn't block the app.
+
+**Depends on:** T110
+
+### [x] T112: Section 19, Forgotten passwords (chapters 50 and 51)
+- [x] The answer is the same for known and unknown addresses, and comes before the work.
+- [x] A link works once, for one hour. The new password ends all sessions, and all steps happen or none.
+
+**Depends on:** T111
+
+### [x] T113: Section 20, Better errors (chapters 52 to 54)
+- [x] A taken address is explained at the field, and messages after a redirect appear once.
+- [x] Visitors never read an internal error. A number on the page leads to the line in the log.
+
+**Depends on:** T112
+
+### [x] T114: Test emails and resets in a browser
+- [x] The browser test follows the link of a real email from the test mailbox, and signs out everywhere.
+- [x] CI has a test mailbox for the chapters and for the browser test.
+
+**Depends on:** T113
+
+### [x] T115: Check stage 4 as a whole
+- [x] The checks of T90 pass for all chapters.
+
+**Depends on:** T114
+
+For T108 to T115:
+
+**Verify:** `projects/check-steps.sh` with the three `TEST_` variables, `npm run e2e:pigura`, and as for T90 to T92
+**Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`, `web/e2e-pigura/`
+
+## Phase 12: Build a web app, stage 5 (M4)
+
+The format is the one of stage 1. No release without the owner's word.
+
+### [x] T116: Section 21, Galleries (chapters 55 to 58)
+- [x] Users create, rename, publish and delete galleries. A private one answers `404` to everybody else.
+- [x] The text shows the attack on the gallery of another user. It worked before chapter 58, and not after, on every route.
+- [x] `@PreAuthorize` is next to it, with a test.
+
+**Depends on:** T115
+
+### [x] T117: Section 22, Photos, reading (chapters 59 and 60)
+- [x] Photos follow the rule of their gallery, also when somebody knows the address.
+- [x] The attack with `..%2F` worked against chapter 59, and fails with `os.Root`. Links out of the folder fail too.
+
+**Depends on:** T116
+
+### [x] T118: Section 22, Photos, writing (chapters 61 and 62)
+- [x] Several photos are saved together or not at all, with limits for a photo and for the request.
+- [x] The content decides what a photo is. The app chooses the name, and deletes the files with their gallery.
+
+**Depends on:** T117
+
+### [x] T119: Galleries in a browser
+- [x] The browser test goes from signing up to a published photo that a stranger sees, and to deleting it.
+- [x] It tries wrong files, a file that is too big, and the gallery of somebody else. All pages are accessible.
+
+**Depends on:** T118
+
+### [x] T120: Check stage 5 as a whole
+- [x] The checks of T90 pass for all chapters.
+
+**Depends on:** T119
+
+For T116 to T120:
+
+**Verify:** `projects/check-steps.sh` with the three `TEST_` variables, `npm run e2e:pigura`, and as for T90 to T92
+**Size:** M each · **Files:** `content/web-app/`, `projects/pigura/`, `projects/pigura-spring/`, `web/e2e-pigura/`
+
+## Phase 13: Build a web app, stage 6 (M4)
+
+The format is the one of stage 1. No release without the owner's word.
+
+### [x] T121: Section 23, Ready for production (chapters 63 to 65)
+- [x] The app names all wrong settings at once, and finishes requests and emails before it stops. `run` has a test.
+- [x] The pages need no script. A Content Security Policy forbids all of them.
+- [x] The image and nginx run with HTTPS. Uploads, forms and a replaced container work through nginx.
+
+**Depends on:** T120
+
+### [x] T122: Section 24, Deployment (chapters 66 to 68)
+- [x] All commands were run on a fresh Ubuntu 26.04 in a virtual machine: preparing, certificate, deployment, `git push`, going back, renewal, backup and restoring.
+- [x] Let's Encrypt was replaced by Pebble, its test server. **Not tested:** a real domain, a real certificate and a real mail provider.
+
+**Depends on:** T121
+
+### [x] T123: Section 25, OAuth (chapters 69 and 70)
+- [x] The whole journey works with a provider of our own, with state and PKCE. Codes that are stolen or sent to others are worthless.
+- [x] A connected account can sign in, and an unknown one can't. A new password removes the connection.
+- [x] Spring Security's client is next to it, with a test. **Not tested:** GitHub itself, because that needs an account.
+
+**Depends on:** T121
+
+### [x] T124: Section 26, Photos from the web (chapters 71 and 72)
+- [x] Downloads never reach private networks, also not through a name, a redirect or another way to write the number.
+- [x] Three downloads run at once. The first error stops the others, and nothing is saved.
+
+**Depends on:** T121
+
+### [x] T125: The finished app in a browser and in production
+- [x] The browser test connects an account, signs in with it, and tries to import from the own network.
+- [x] `projects/check-production.sh` runs in CI.
+
+**Depends on:** T122, T123, T124
+
+### [x] T126: The home page without "Still to come"
+- [x] All 26 sections have chapters, and a test demands it.
+
+**Depends on:** T124
+
+### [x] T127: Check stage 6 as a whole
+- [x] The checks of T90 pass for all 72 chapters.
+
+**Depends on:** T125, T126
+
+For T121 to T127:
+
+**Verify:** `projects/check-steps.sh` with the three `TEST_` variables, `projects/check-production.sh`, `npm run e2e:pigura`, and as for T90 to T92
+**Size:** M each · **Files:** `content/web-app/`, `projects/`, `web/e2e-pigura/`, `web/src/`, `.github/workflows/ci.yml`
+
+### [x] T128: Odd bytes in email addresses and photo names
+- [x] A zero byte or invalid UTF-8 in an email address is a wrong login, and not an error of the server. The same check is in the form for a forgotten password.
+- [x] Photo names with a zero byte, or with more than 255 bytes, are unknown names (404), also when somebody deletes a photo.
+
+**Depends on:** T127
+**Verify:** `projects/check-steps.sh` with the three `TEST_` variables
+**Size:** S · **Files:** `content/web-app/` (chapters 33, 50 to 52, 59 to 62 and 70), `projects/pigura/`
+
+### [x] T129: Footer links and panes of the site
+- [x] In the footer, only the text of a link has a color on hover, and the button stays in the middle.
+- [x] The explanation, Java, Go and the output can be resized with the mouse, a finger and the keyboard. The browser remembers the sizes.
+- [x] No pane gets too small to use, and phones keep their layout.
+
+**Depends on:** T128
+**Verify:** `npm test`, `npx playwright test e2e/panes.spec.ts e2e/lesson.spec.ts`
+**Size:** M · **Files:** `web/src/features/lesson/`, `web/src/features/editor/CodePanel.tsx`, `web/e2e/`
+
+### [x] T130: Color schemes
+- [x] A menu offers Gruvbox, Monokai Pro, Material Theme and Dracula next to the default colors, each in light and dark.
+- [x] The choice is there before the page is drawn, on all pages and in other tabs. It also works while `localStorage` is blocked.
+- [x] All text and code has a contrast of at least 4.5 to 1, also on marked lines. A test calculates it for each scheme.
+
+**Depends on:** T129
+**Verify:** `npm test`, `npx playwright test e2e/accessibility.spec.ts -g "the scheme"`
+**Size:** M · **Files:** `web/src/palettes.css`, `web/src/features/theme/`, `web/public/theme.js`, `web/e2e/`
+
+### [x] T131: Findings of a code review of Pigura
+- [x] The log passes on all features of the server's writer, and every request has a time limit. Uploads get more time.
+- [x] At most 100 jobs run in the background. An email that takes too long says so in its error.
+- [x] Names, comments and input errors follow the usual Go style. The chapters explain the changes, and mention `log/slog` and packages by topic.
+
+**Depends on:** T126
+**Verify:** `projects/check-steps.sh`, `go test -race ./...` in `projects/pigura`, `npm run e2e:pigura`, `projects/check-production.sh`
+**Size:** M · **Files:** `content/web-app/`, `projects/pigura/`
+
+## Phase 14: Test a Go program, stage 1 (M5)
+
+Requirements: [SPEC-testing.md](../SPEC-testing.md). The rules of the [lesson guide](../lesson-guide.md) apply to its chapters. No release without the owner's word.
+
+### [x] T132: The spec
+- [x] The owner has approved the spec for the testing course, with chapter 30 about races in the logic.
+- [x] The main spec and the intent name the exception for bug hunts.
+
+**Verify:** the sections are numbered 1 to 19 and the chapters 1 to 51, without gaps
+**Depends on:** T131 · **Size:** S · **Files:** `docs/`
+
+### [x] T133: The hunt command
+- [x] `go run ./hunt <number>` runs the reader's tests with the correct code, the harmless change and each bug, and prints the result as in the spec.
+- [x] Wrong tests for the correct code stop the hunt. So do tests that don't compile, no tests at all, and skipped tests, each with its own message.
+- [x] A failed test, a panic and a test that runs longer than 10 seconds find a bug. A version that doesn't compile is reported as our mistake, and never as found.
+- [x] No file of the reader changes, also when the command is interrupted.
+- [x] CI runs its tests on Linux, macOS and Windows.
+
+**Verify:** `cd projects/resi-workshop && go vet ./hunt && go test -race ./hunt`, with a small hunt in `testdata` for each case above
+**Depends on:** T132 · **Size:** M · **Files:** `projects/resi-workshop/go.mod`, `projects/resi-workshop/hunt/`, `.github/workflows/ci.yml`
+
+### [x] T134: Check every hunt
+- [x] One test goes through all folders in `hunts/`. Our solution passes the correct code and the harmless change, and finds every bug.
+- [x] It fails if a hunt has no solution, no harmless change, fewer than three or more than five bugs, or a bug without a hint. A test breaks the hunt in `testdata` in each of these ways.
+- [x] Hunts run in parallel.
+
+**Verify:** `cd projects/resi-workshop && go test ./...`
+**Depends on:** T133 · **Size:** S · **Files:** `projects/resi-workshop/hunt/`
+
+### [x] T135: Follow the testing chapters like a reader
+- [x] `projects/check-steps.sh` also follows `content/testing`, and compares the result with `projects/resi/` or writes it there.
+- [x] One argument chooses a single project, so CI can check the course in a job of its own. Without it, all are checked.
+- [x] The results for the URL shortener and Pigura stay the same.
+
+**Verify:** `projects/check-steps.sh`. It must fail after a change to a file in `projects/resi/`, and after a chapter's test is made to fail
+**Depends on:** T132 · **Size:** S · **Files:** `projects/check-steps.sh`, `.github/workflows/ci.yml`
+
+### [x] T136: Chapter pages with bug hunts
+- [x] `/testing/<chapter>` shows the chapters, with the format and the lesson page of Pigura's. Progress and the lesson menu include them.
+- [x] A chapter can end with "Bug hunt": the task, the command, and our solution in a closed block that the keyboard can open.
+- [x] The last chapter of a section must have a hunt, and the others must not. A wrong section or a missing solution stops the build.
+
+**Verify:** `cd web && npm run lint && npm run typecheck && npm test -- --run && npm run build`
+**Depends on:** T134 · **Size:** M · **Files:** `web/vite.config.ts`, `web/src/App.tsx`, `web/src/features/project/`, `web/src/features/lesson/course.ts`, `web/src/features/progress/`
+
+### [x] T137: The course on the home page
+- [x] The course follows Pigura. Written sections can be opened and show their progress. The others are listed as coming, without a link.
+- [x] It works from 320 px up, in all themes and with the keyboard.
+
+**Verify:** `cd web && npm test -- --run src/pages/HomePage.test.tsx`
+**Depends on:** T136 · **Size:** S · **Files:** `web/src/pages/HomePage.tsx`, `web/src/features/home/`
+
+### [x] T138: Java code for sections 1 to 3
+- [x] A small Maven project has the same checks with JUnit, AssertJ and `@ParameterizedTest`, a JaCoCo report, and a test that uses package-private access. CI runs it.
+
+**Verify:** `cd projects/resi-java && mvn --batch-mode verify`
+**Depends on:** T132 · **Size:** S · **Files:** `projects/resi-java/`, `.github/workflows/ci.yml`
+
+### [x] T139: Section 1, First tests
+- [x] Chapters 1 to 3, from a check in `main` to tests with useful messages. The first names and links the course that inspired the topics, and says how to get the hunts.
+- [x] Chapters 1 and 2 run on the site.
+- [x] Hunt 1 is about tests that can't fail or don't say why.
+- [x] `TestHunts` in `projects/resi-workshop/hunt` no longer skips itself when there are no hunts.
+
+### [x] T140: Section 2, Many cases
+- [x] Chapters 4 to 6. The package checks complete tracking numbers, including the check digit, spaces and lowercase letters.
+- [x] Chapters 4 and 5 run on the site. Chapter 6 shows a bug in a line that is fully covered.
+- [x] Hunt 2 is about limits between cases.
+
+### [x] T141: Section 3, Tests that explain
+- [x] Chapters 7 and 8, with an example that `go test` checks, and tests in the package `parcel_test`.
+- [x] Hunt 3 can be solved only through the public part of a package.
+
+For T139 to T141:
+
+- [x] Every test in the chapters has failed once for the reason that it names.
+- [x] Every claim is checked, and every change in "Try it" was tried.
+
+**Verify:** `projects/check-steps.sh`, `go run ./cmd/lessoncheck ../content/testing` in `server/` (also in CI), `go test ./...` in `projects/resi-workshop/`, and following the text by hand
+**Depends on:** T134, T135, T137, T138, and the section before · **Size:** M each · **Files:** `content/testing/`, `projects/resi/`, `projects/resi-workshop/`
+
+### [x] T142: Check stage 1 as a whole
+- [x] The browser and accessibility checks cover the eight chapters and an opened solution, in both themes, on desktop and phone.
+- [x] CI runs everything above. The job for the course takes less than 10 minutes.
+- [x] `README.md` and the lesson guide explain the course, its hunts and their checks.
+
+**Verify:** `cd web && npm run e2e`, and a green CI run
+**Depends on:** T141 · **Size:** M · **Files:** `web/e2e/`, `.github/workflows/ci.yml`, `README.md`, `docs/lesson-guide.md`
+
+### [x] T143: Review stage 1 [You]
+- [x] The owner has read chapters 1 to 8, done the three hunts, and approved the format. No other chapter is written before that.
+
+**Depends on:** T142 · **Size:** M · **Files:** corrections
+
+## Phase 15: Test a Go program, stage 2 (M5)
+
+The format is the one of stage 1. For T144 to T146, the two criteria and the checks of T139 to T141 apply too. No release without the owner's word.
+
+### [x] T144: Section 4, Compare results
+- [x] Chapters 9 to 11: addresses with slices and errors, and labels as golden files with a flag that updates them. `go-cmp` is added.
+- [x] Chapter 9 runs on the site, with the standard library only.
+- [x] Hunt 4 needs comparisons of whole results, and of what must stay unchanged.
+
+### [x] T145: Section 5, Help for tests
+- [x] Chapters 12 and 13: helpers, cleaning up, temporary folders, and a label whose cases show only what matters.
+- [x] Hunt 5 works with files.
+
+### [x] T146: Section 6, Unexpected input
+- [x] Chapters 14 to 16: rules for random and for all input, fuzz tests and benchmarks. `Parse` no longer accepts letters that only become `RSI` in capitals.
+- [x] Chapter 14 runs on the site.
+- [x] Hunt 6 can be solved with a rule, and doesn't promise a format.
+
+### [x] T147: Check stage 2 as a whole
+- [x] The browser and accessibility checks cover the new chapters. CI passes, and the README says what is written.
+
+**Depends on:** T144, T145, T146 · **Size:** S · **Files:** `README.md`, `docs/`
+
+### [x] T148: Decide about a release [You]
+- [x] The owner decided on 2027-01-01 to write part 2 first. Part 1 is on `dev` and not released.
+
+**Depends on:** T147
+
+## Phase 16: Test a Go program, stage 3 (M5)
+
+Part 2, chapters 17 to 33. The two criteria and the checks of T139 to T141 apply to every section here too: each test has failed once for its reason, and each suggestion was tried.
+
+### [x] T149: The made-up courier
+- [x] `go run ./courier` in `projects/resi-workshop` answers as the spec says, and can be slow or busy on request. Its tests run in the hunts job on all three systems.
+
+### [x] T150: Sections 7 and 8, A client and Stand-ins
+- [x] Chapters 17 to 22 with hunts 7 and 8. The same tests run against the fake and the made-up courier, in CI too.
+- [x] Java code with WireMock and Mockito, as in the spec's table.
+
+**Depends on:** T149
+
+### [x] T151: Sections 9 and 10, Recorded answers and Time
+- [x] Chapters 23 to 27 with hunts 9 and 10. No recording in the finished project contains a key or a session, and a test checks it. Chapter 23 shows one with the sessions of the made-up courier, which end with it.
+- [x] No test waits for real time.
+
+**Depends on:** T150
+
+### [x] T152: Sections 11 and 12, Several at once and The right tests at the right time
+- [x] Chapters 28 to 33 with hunts 11 and 12. Hunt 11 needs no race detector, because that needs a C compiler on some systems.
+- [x] The race in chapter 30 fails every time, not by luck.
+
+**Depends on:** T151
+
+### [x] T153: Check stage 3 as a whole
+- [x] The browser and accessibility checks cover the new chapters. CI passes, and the README says what is written.
+
+**Depends on:** T149 to T152
+
+### [x] T154: Decide about a release [You]
+- [x] The owner has decided whether parts 1 and 2 are released before part 3 is written.
+
+**Depends on:** T153
+
+The owner chose to write part 3 first, so nothing of the course is released yet.
+
+## Phase 17: Test a Go program, stage 4 (M5)
+
+Part 3, chapters 34 to 51. The two criteria and the checks of T139 to T141 apply to every section here too.
+
+### [x] T155: The app without tests
+- [x] `projects/resi-rescue` works with the made-up courier and a printer, and `check.sh` proves its six bugs.
+- [x] A chapter can name a folder to copy. The site and `projects/check-steps.sh` know it, with tests.
+
+### [x] T156: Sections 13 and 14, Take over the app and No more globals
+- [x] Chapters 34 to 39 with hunts 13 and 14. The golden file stays the same while the code is rebuilt.
+
+**Depends on:** T155
+
+### [x] T157: Sections 15 and 16, The database and Pages
+- [x] Chapters 40 to 45 with hunts 15 and 16. A test shows each of the bugs 1 to 4 before its repair.
+- [x] Hunt 15 needs PostgreSQL. Without it, the command says so, and CI runs it with one.
+
+**Depends on:** T156
+
+### [x] T158: Sections 17 to 19, The courier and the clock, Other programs and The whole app
+- [x] Chapters 46 to 51 with hunts 17 to 19, and bugs 5 and 6. The finished app has no global database, client or clock.
+- [x] Spring code next to sections 14 to 19, which CI compiles and tests.
+
+**Depends on:** T157
+
+### [x] T159: Check the whole course
+- [x] The browser and accessibility checks cover the new chapters. CI passes, and the README says what is written.
+
+**Depends on:** T155 to T158
+
+### [ ] T160: Read the course, and decide about its release [You]
+- [ ] The owner has done the hunts of stage 1, built the program from the site's texts, and decided about the release.
+
+**Depends on:** T159
+
+### [x] T161: A short home page, and a page for each course
+- [x] The home page shows the four courses with the visitor's progress, and lists no single lesson or chapter.
+- [x] `/lessons`, `/project`, `/web-app` and `/testing` list everything that the home page listed before, and offer to start or continue that course.
+- [x] The pages are accessible in both themes at 375, 768 and 1440 px, and nothing scrolls sideways at 320 px.
+
+**Verify:** `cd web && npm test -- --run src/pages && npx playwright test home accessibility`
+**Files:** `web/src/pages/HomePage.tsx`, `web/src/pages/OverviewPage.tsx`, `web/src/features/home/`
