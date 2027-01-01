@@ -1,0 +1,2 @@
+# Golden files are compared byte by byte, so Git must not change their line endings on Windows.
+**/testdata/** -text
