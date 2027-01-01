@@ -1140,8 +1140,8 @@ Part 3, chapters 34 to 51. The two criteria and the checks of T139 to T141 apply
 
 **Depends on:** T157
 
-### [ ] T159: Check the whole course
-- [ ] The browser and accessibility checks cover the new chapters. CI passes, and the README says what is written.
+### [x] T159: Check the whole course
+- [x] The browser and accessibility checks cover the new chapters. CI passes, and the README says what is written.
 
 **Depends on:** T155 to T158
 
