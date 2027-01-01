@@ -1,0 +1,1 @@
+The function worked once, and fails now. What does the caller get?

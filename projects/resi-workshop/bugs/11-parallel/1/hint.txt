@@ -1,0 +1,1 @@
+Two goroutines want the same at the same moment. How often does the function run?

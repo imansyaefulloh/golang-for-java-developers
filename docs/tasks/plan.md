@@ -25,6 +25,7 @@ Status: approved on 2026-12-27
 | 13. Web app, stage 6 | T121–T127 | Sections 23 to 26 of the second project: production, deployment, OAuth and photos from the web | M4 |
 | 14. Testing course, stage 1 | T132–T143 | The bug hunts and chapters 1 to 8 of the third project, then a review by the owner | M5 |
 | 15. Testing course, stage 2 | T144–T148 | Chapters 9 to 16 with three hunts, which complete the first part | M5 |
+| 16. Testing course, stage 3 | T149–T154 | The made-up courier, and chapters 17 to 33 with six hunts, which complete the second part | M5 |
 
 ## Dependencies
 

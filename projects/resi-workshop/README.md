@@ -1,6 +1,6 @@
 # Workshop for "Test a Go program"
 
-Bug hunts for the course in "Golang for Java Developers". You need Go 1.27 or newer.
+Bug hunts and a courier for the course in "Golang for Java Developers". You need Go 1.27 or newer.
 
 Each folder in `hunts` has a small, correct program. Write its tests in the same folder, in a file that ends in `_test.go`. Then let the command try them on versions with bugs:
 
@@ -15,3 +15,13 @@ This checks that every hunt can be solved:
 ```bash
 go test ./hunt
 ```
+
+## The courier
+
+Since chapter 22, the course asks the computer of a made-up courier. This starts it, and prints its address and its key:
+
+```bash
+go run ./courier
+```
+
+With `-delay 300ms` it is slow, and with `-busy` it refuses every other request. It forgets its parcels at the end.

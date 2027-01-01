@@ -1068,12 +1068,47 @@ The format is the one of stage 1. For T144 to T146, the two criteria and the che
 - [x] Chapter 14 runs on the site.
 - [x] Hunt 6 can be solved with a rule, and doesn't promise a format.
 
-### [ ] T147: Check stage 2 as a whole
-- [ ] The browser and accessibility checks cover the new chapters. CI passes, and the README says what is written.
+### [x] T147: Check stage 2 as a whole
+- [x] The browser and accessibility checks cover the new chapters. CI passes, and the README says what is written.
 
 **Depends on:** T144, T145, T146 · **Size:** S · **Files:** `README.md`, `docs/`
 
-### [ ] T148: Decide about a release [You]
-- [ ] The owner has read part 1, and decided whether it is released before part 2 is written.
+### [x] T148: Decide about a release [You]
+- [x] The owner decided on 2027-01-01 to write part 2 first. Part 1 is on `dev` and not released.
 
 **Depends on:** T147
+
+## Phase 16: Test a Go program, stage 3 (M5)
+
+Part 2, chapters 17 to 33. The two criteria and the checks of T139 to T141 apply to every section here too: each test has failed once for its reason, and each suggestion was tried.
+
+### [x] T149: The made-up courier
+- [x] `go run ./courier` in `projects/resi-workshop` answers as the spec says, and can be slow or busy on request. Its tests run in the hunts job on all three systems.
+
+### [x] T150: Sections 7 and 8, A client and Stand-ins
+- [x] Chapters 17 to 22 with hunts 7 and 8. The same tests run against the fake and the made-up courier, in CI too.
+- [x] Java code with WireMock and Mockito, as in the spec's table.
+
+**Depends on:** T149
+
+### [x] T151: Sections 9 and 10, Recorded answers and Time
+- [x] Chapters 23 to 27 with hunts 9 and 10. No recording in the finished project contains a key or a session, and a test checks it. Chapter 23 shows one with the sessions of the made-up courier, which end with it.
+- [x] No test waits for real time.
+
+**Depends on:** T150
+
+### [x] T152: Sections 11 and 12, Several at once and The right tests at the right time
+- [x] Chapters 28 to 33 with hunts 11 and 12. Hunt 11 needs no race detector, because that needs a C compiler on some systems.
+- [x] The race in chapter 30 fails every time, not by luck.
+
+**Depends on:** T151
+
+### [ ] T153: Check stage 3 as a whole
+- [ ] The browser and accessibility checks cover the new chapters. CI passes, and the README says what is written.
+
+**Depends on:** T149 to T152
+
+### [ ] T154: Decide about a release [You]
+- [ ] The owner has read part 2, and decided whether parts 1 and 2 are released before part 3 is written.
+
+**Depends on:** T153

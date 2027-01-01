@@ -1,0 +1,5 @@
+=== RUN   TestTell
+--- PASS: TestTell (0.00s)
+=== RUN   TestTellWithoutCourier
+--- PASS: TestTellWithoutCourier (0.00s)
+PASS
