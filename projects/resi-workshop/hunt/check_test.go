@@ -25,6 +25,9 @@ func TestHunts(t *testing.T) {
 	for _, name := range names {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
+			if name == "15-database" && os.Getenv("TEST_DATABASE_URL") == "" {
+				t.Skip("TEST_DATABASE_URL is the address of a database for this hunt")
+			}
 			if err := w.check(t.Context(), name); err != nil {
 				t.Error(err)
 			}
