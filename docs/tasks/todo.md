@@ -1108,7 +1108,44 @@ Part 2, chapters 17 to 33. The two criteria and the checks of T139 to T141 apply
 
 **Depends on:** T149 to T152
 
-### [ ] T154: Decide about a release [You]
-- [ ] The owner has read part 2, and decided whether parts 1 and 2 are released before part 3 is written.
+### [x] T154: Decide about a release [You]
+- [x] The owner has decided whether parts 1 and 2 are released before part 3 is written.
 
 **Depends on:** T153
+
+The owner chose to write part 3 first, so nothing of the course is released yet.
+
+## Phase 17: Test a Go program, stage 4 (M5)
+
+Part 3, chapters 34 to 51. The two criteria and the checks of T139 to T141 apply to every section here too.
+
+### [x] T155: The app without tests
+- [x] `projects/resi-rescue` works with the made-up courier and a printer, and `check.sh` proves its six bugs.
+- [x] A chapter can name a folder to copy. The site and `projects/check-steps.sh` know it, with tests.
+
+### [x] T156: Sections 13 and 14, Take over the app and No more globals
+- [x] Chapters 34 to 39 with hunts 13 and 14. The golden file stays the same while the code is rebuilt.
+
+**Depends on:** T155
+
+### [x] T157: Sections 15 and 16, The database and Pages
+- [x] Chapters 40 to 45 with hunts 15 and 16. A test shows each of the bugs 1 to 4 before its repair.
+- [x] Hunt 15 needs PostgreSQL. Without it, the command says so, and CI runs it with one.
+
+**Depends on:** T156
+
+### [x] T158: Sections 17 to 19, The courier and the clock, Other programs and The whole app
+- [x] Chapters 46 to 51 with hunts 17 to 19, and bugs 5 and 6. The finished app has no global database, client or clock.
+- [x] Spring code next to sections 14 to 19, which CI compiles and tests.
+
+**Depends on:** T157
+
+### [ ] T159: Check the whole course
+- [ ] The browser and accessibility checks cover the new chapters. CI passes, and the README says what is written.
+
+**Depends on:** T155 to T158
+
+### [ ] T160: Read the course, and decide about its release [You]
+- [ ] The owner has done the hunts of stage 1, built the program from the site's texts, and decided about the release.
+
+**Depends on:** T159
