@@ -17,8 +17,9 @@ func busy(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusTooManyRequests)
 }
 
-// silent is a handler that never answers.
-func silent(w http.ResponseWriter, r *http.Request) { <-r.Context().Done() }
+// silent is a handler that answers long after everybody has given up. If it
+// returned earlier, even without a word, the client would get an empty answer.
+func silent(http.ResponseWriter, *http.Request) { time.Sleep(time.Hour) }
 
 func TestTimeLimits(t *testing.T) {
 	tests := []struct {
