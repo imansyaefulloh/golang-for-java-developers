@@ -205,14 +205,14 @@ jobs:
       - run: go vet ./...
       - run: go test -race ./...
 
-  # The Spring code that the guided projects show next to their Go code.
+  # The Java code that the guided projects show next to their Go code.
   spring:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        project: [url-shortener-spring, pigura-spring]
+        project: [url-shortener-spring, pigura-spring, resi-java]
     services:
       db:
         image: postgres:18-alpine
