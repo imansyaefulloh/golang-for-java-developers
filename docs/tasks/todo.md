@@ -967,12 +967,12 @@ Requirements: [SPEC-testing.md](../SPEC-testing.md). The rules of the [lesson gu
 **Verify:** the sections are numbered 1 to 19 and the chapters 1 to 51, without gaps
 **Depends on:** T131 · **Size:** S · **Files:** `docs/`
 
-### [ ] T133: The hunt command
+### [x] T133: The hunt command
 - [x] `go run ./hunt <number>` runs the reader's tests with the correct code, the harmless change and each bug, and prints the result as in the spec.
 - [x] Wrong tests for the correct code stop the hunt. So do tests that don't compile, no tests at all, and skipped tests, each with its own message.
 - [x] A failed test, a panic and a test that runs longer than 10 seconds find a bug. A version that doesn't compile is reported as our mistake, and never as found.
 - [x] No file of the reader changes, also when the command is interrupted.
-- [ ] CI runs its tests on Linux, macOS and Windows.
+- [x] CI runs its tests on Linux, macOS and Windows.
 
 **Verify:** `cd projects/resi-workshop && go vet ./hunt && go test -race ./hunt`, with a small hunt in `testdata` for each case above
 **Depends on:** T132 · **Size:** M · **Files:** `projects/resi-workshop/go.mod`, `projects/resi-workshop/hunt/`, `.github/workflows/ci.yml`
