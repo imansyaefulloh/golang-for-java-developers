@@ -1,0 +1,6 @@
+{{template "top" (print "Parcel " .Shipment.Number)}}<p>For {{.Shipment.To.Name}}{{range .Shipment.To.Lines}}, {{.}}{{end}}</p>
+<ol>
+{{range .Events}}<li>{{.At.Format "2 Jan 2006 15:04"}}: {{.Place}}, {{.Status}}</li>
+{{end}}</ol>
+<form method="post" action="/parcels/{{.Shipment.Number}}/print"><button>Print the label</button></form>
+<p><a href="/">All parcels</a></p>

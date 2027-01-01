@@ -1,0 +1,95 @@
+=== GET / 
+200 
+<!doctype html>
+<html lang="en">
+<title>Our parcels</title>
+<h1>Our parcels</h1>
+<table>
+<tr><th>Number</th><th>For</th><th>Status</th><th>Since</th></tr>
+<tr><td><a href="/parcels/RSI409173267">RSI409173267</a></td><td>Budi</td><td>announced</td><td>SOME DAY</td></tr>
+</table>
+<p><a href="/late">Late parcels</a></p>
+<h2>New parcel</h2>
+<form method="post" action="/parcels">
+<p><label>Name <input name="name" value=""></label></p>
+<p><label>Address <textarea name="address"></textarea></label></p>
+<p><label>Grams <input name="grams" value=""></label></p>
+<p><label><input type="checkbox" name="express"> Express</label></p>
+<p><button>Send</button></p>
+</form>
+
+=== POST /parcels name=Sari+Dewi&address=Jalan+Kaliurang+5%0AYogyakarta&grams=1200&express=on
+303 /
+
+=== POST /parcels name=Sari+Dewi&grams=1200
+400 
+A name and an address are needed
+
+=== POST /parcels name=Sari+Dewi&address=Yogyakarta&grams=heavy
+400 
+The weight must be a number
+
+=== GET / 
+200 
+<!doctype html>
+<html lang="en">
+<title>Our parcels</title>
+<h1>Our parcels</h1>
+<table>
+<tr><th>Number</th><th>For</th><th>Status</th><th>Since</th></tr>
+<tr><td><a href="/parcels/RSI123456782">RSI123456782</a></td><td>Sari Dewi</td><td>announced</td><td>SOME DAY</td></tr>
+<tr><td><a href="/parcels/RSI409173267">RSI409173267</a></td><td>Budi</td><td>announced</td><td>SOME DAY</td></tr>
+</table>
+<p><a href="/late">Late parcels</a></p>
+<h2>New parcel</h2>
+<form method="post" action="/parcels">
+<p><label>Name <input name="name" value=""></label></p>
+<p><label>Address <textarea name="address"></textarea></label></p>
+<p><label>Grams <input name="grams" value=""></label></p>
+<p><label><input type="checkbox" name="express"> Express</label></p>
+<p><button>Send</button></p>
+</form>
+
+=== GET /parcels/RSI123456782 
+200 
+<!doctype html>
+<html lang="en">
+<title>Parcel RSI123456782</title>
+<h1>Parcel RSI123456782</h1>
+<p>For Sari Dewi, Jalan Kaliurang 5, Yogyakarta</p>
+<ol>
+<li>4 Jan 2027 02:15: Bandung, announced</li>
+<li>4 Jan 2027 19:40: Semarang, on the way</li>
+</ol>
+<form method="post" action="/parcels/RSI123456782/print"><button>Print the label</button></form>
+<p><a href="/">All parcels</a></p>
+
+=== GET /parcels/RSI123456782 
+200 
+<!doctype html>
+<html lang="en">
+<title>Parcel RSI123456782</title>
+<h1>Parcel RSI123456782</h1>
+<p>For Sari Dewi, Jalan Kaliurang 5, Yogyakarta</p>
+<ol>
+<li>4 Jan 2027 02:15: Bandung, announced</li>
+<li>4 Jan 2027 19:40: Semarang, on the way</li>
+</ol>
+<form method="post" action="/parcels/RSI123456782/print"><button>Print the label</button></form>
+<p><a href="/">All parcels</a></p>
+
+=== GET /parcels/RSI999999998 
+404 
+There is no such parcel
+
+=== GET /late 
+200 
+<!doctype html>
+<html lang="en">
+<title>Late parcels</title>
+<h1>Late parcels</h1>
+<ul>
+<li><a href="/parcels/RSI409173267">RSI409173267</a> for Budi</li>
+</ul>
+<p><a href="/">All parcels</a></p>
+

@@ -1,4 +1,4 @@
-/** The third project's sections, in the order of the course. The ones without chapters are still to come. */
+/** The third project's sections, in the order of the course. */
 export const testingSections = [
   { id: "first-tests", name: "First tests" },
   { id: "many-cases", name: "Many cases" },

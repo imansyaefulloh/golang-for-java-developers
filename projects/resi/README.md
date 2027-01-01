@@ -1,6 +1,6 @@
 # Resi
 
-The program from "Test a Go program" in "Golang for Java Developers", as it is after the last chapter that is written. You need Go 1.27 or newer.
+The program from "Test a Go program" in "Golang for Java Developers", as it is after the last chapter that is written. You need Go 1.27 or newer. With `TEST_DATABASE_URL`, the tests that need PostgreSQL run too.
 
 ```bash
 go test ./...

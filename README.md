@@ -4,7 +4,7 @@ A website that teaches Go to people who already know Java. Each lesson explains 
 
 After the lessons, there are three guided projects that you follow on your own computer: a URL shortener in 8 steps, Pigura, a photo gallery with its own server, and Resi, a course about testing with bug hunts.
 
-**Status:** all 28 lessons, the URL shortener and the photo gallery are written. Of the testing course, chapters 1 to 33 of 51 are, which are its first two parts. The site is at <https://golang-for-java-developers.imans.dev>, and it also runs on your own computer.
+**Status:** all 28 lessons, the URL shortener, the photo gallery and the testing course with its 51 chapters are written. The site is at <https://golang-for-java-developers.imans.dev>, and it also runs on your own computer.
 
 ## Run it on your computer
 
@@ -71,7 +71,7 @@ tests/sandbox/check.sh
 
 ### Bug hunts
 
-Each section of the testing course ends with a hunt: readers write tests, and a command tries them on versions of the code with bugs. [`projects/resi-workshop/README.md`](projects/resi-workshop/README.md) says how to play. This checks that our solutions find every bug:
+Each section of the testing course ends with a hunt: readers write tests, and a command tries them on versions of the code with bugs. [`projects/resi-workshop/README.md`](projects/resi-workshop/README.md) says how to play. This checks that our solutions find every bug, and the one of hunt 15 only with `TEST_DATABASE_URL`:
 
 ```bash
 cd projects/resi-workshop && go test ./hunt
