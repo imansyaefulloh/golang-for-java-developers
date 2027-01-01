@@ -36,6 +36,14 @@ export function App() {
           </Loading>
         }
       />
+      <Route
+        path="/testing/:slug"
+        element={
+          <Loading>
+            <ProjectPage project="testing" />
+          </Loading>
+        }
+      />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

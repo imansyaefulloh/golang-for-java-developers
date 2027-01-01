@@ -1,4 +1,5 @@
 import { projects, type ProjectName } from "@/features/project/steps";
+import { testingSections } from "@/features/testing/sections";
 import { webAppSections } from "@/features/webApp/sections";
 import { allLessons } from "./lessons";
 import { sections, type SectionId } from "./lessonTypes";
@@ -30,10 +31,11 @@ const projectPages = (project: ProjectName, label: string, heading: string): rea
   }));
 
 const stepPages = projectPages("project", "project step", "Step");
-export const webAppPages = projectPages("web-app", "chapter", "Chapter");
+const webAppPages = projectPages("web-app", "chapter", "Chapter");
+const testingPages = projectPages("testing", "testing chapter", "Chapter");
 
 /** All pages, in the order of the course. */
-export const coursePages: readonly CoursePage[] = [...lessonPages, ...stepPages, ...webAppPages];
+export const coursePages: readonly CoursePage[] = [...lessonPages, ...stepPages, ...webAppPages, ...testingPages];
 
 export type Chapter = { id: string; name: string; pages: readonly CoursePage[] };
 
@@ -44,5 +46,10 @@ export const lessonChapters: readonly Chapter[] = (Object.keys(sections) as Sect
 
 export const projectChapter: Chapter = { id: "project", name: "Project: a URL shortener", pages: stepPages };
 
-/** The sections of the web app, with their numbers. */
-export const webAppChapters: readonly (Chapter & { number: number })[] = webAppSections.map(({ id, name }, i) => ({ id, name, number: i + 1, pages: inSection(webAppPages, id) }));
+/** A project with many chapters, in numbered sections. The sections without pages are still to come. */
+export type Course = { id: ProjectName; name: string; pages: readonly CoursePage[]; sections: readonly (Chapter & { number: number })[] };
+
+const inSections = (sections: readonly { id: string; name: string }[], pages: readonly CoursePage[]) => sections.map(({ id, name }, i) => ({ id, name, number: i + 1, pages: inSection(pages, id) }));
+
+export const webApp: Course = { id: "web-app", name: "Build a web app", pages: webAppPages, sections: inSections(webAppSections, webAppPages) };
+export const testing: Course = { id: "testing", name: "Test a Go program", pages: testingPages, sections: inSections(testingSections, testingPages) };

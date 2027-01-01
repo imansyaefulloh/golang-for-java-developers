@@ -1,0 +1,22 @@
+/** The third project's sections, in the order of the course. The ones without chapters are still to come. */
+export const testingSections = [
+  { id: "first-tests", name: "First tests" },
+  { id: "many-cases", name: "Many cases" },
+  { id: "explaining-tests", name: "Tests that explain" },
+  { id: "comparing", name: "Compare results" },
+  { id: "helpers", name: "Help for tests" },
+  { id: "unexpected-input", name: "Unexpected input" },
+  { id: "client", name: "A client" },
+  { id: "stand-ins", name: "Stand-ins" },
+  { id: "recorded-answers", name: "Recorded answers" },
+  { id: "time", name: "Time" },
+  { id: "parallel", name: "Several at once" },
+  { id: "choosing-tests", name: "The right tests at the right time" },
+  { id: "take-over", name: "Take over the app" },
+  { id: "no-globals", name: "No more globals" },
+  { id: "database", name: "The database" },
+  { id: "pages", name: "Pages" },
+  { id: "courier-and-clock", name: "The courier and the clock" },
+  { id: "other-programs", name: "Other programs" },
+  { id: "whole-app", name: "The whole app" },
+] as const;

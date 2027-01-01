@@ -11,3 +11,7 @@ declare module "virtual:project" {
 declare module "virtual:web-app" {
   export { steps } from "virtual:project";
 }
+
+declare module "virtual:testing" {
+  export { steps } from "virtual:project";
+}
