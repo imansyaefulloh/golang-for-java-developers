@@ -43,6 +43,7 @@ follow() {
       cp "$source" "$2/$file"
     done < <(grep -oP '^```\S+ file=\K\S+' "$step/step.md" || true)
     for file in $(sed -n '2,/^---$/s/^deletes: *//p' "$step/step.md"); do rm "$2/$file"; done
+    find "$2" -mindepth 1 -type d -empty -delete # Git doesn't keep empty folders either.
     while read -r command; do
       (cd "$2" && $command 2>"$work/log") || { cat "$work/log"; exit 1; }
     done < <(grep -E '^go (get|mod (init|tidy))' "$step/step.md" || true)
