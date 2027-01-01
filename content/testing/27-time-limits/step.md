@@ -24,6 +24,8 @@ panic: deadlock: all goroutines in bubble are blocked
 
 The client waits for a server that never answers. In reality, this would take forever. The bubble sees that nothing can happen any more, and stops.
 
+The handler `silent` ends with `panic(http.ErrAbortHandler)`. This closes the connection without an answer, and the server doesn't log it. A handler that simply returns sends an empty answer with status 200. It could reach the client at the very moment when its time is up, and the test would fail now and then with `EOF`.
+
 ```go file=courier/client.go change
 ```
 
