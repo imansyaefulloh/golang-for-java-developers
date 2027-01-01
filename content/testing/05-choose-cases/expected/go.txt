@@ -1,0 +1,15 @@
+=== RUN   TestCheckDigit
+=== RUN   TestCheckDigit/zeros
+=== RUN   TestCheckDigit/only_the_last_digit
+=== RUN   TestCheckDigit/a_double_above_9
+=== RUN   TestCheckDigit/only_the_digit_before
+=== RUN   TestCheckDigit/all_positions
+=== RUN   TestCheckDigit/a_sum_that_ends_in_0
+--- PASS: TestCheckDigit (0.00s)
+    --- PASS: TestCheckDigit/zeros (0.00s)
+    --- PASS: TestCheckDigit/only_the_last_digit (0.00s)
+    --- PASS: TestCheckDigit/a_double_above_9 (0.00s)
+    --- PASS: TestCheckDigit/only_the_digit_before (0.00s)
+    --- PASS: TestCheckDigit/all_positions (0.00s)
+    --- PASS: TestCheckDigit/a_sum_that_ends_in_0 (0.00s)
+PASS

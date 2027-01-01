@@ -1,0 +1,25 @@
+╷
+└─ JUnit Jupiter ✔
+   └─ CheckDigitTest ✔
+      └─ of(String, String, char) ✔
+         ├─ "zeros" ✔
+         ├─ "only the last digit" ✔
+         ├─ "a double above 9" ✔
+         ├─ "only the digit before" ✔
+         ├─ "all positions" ✔
+         └─ "a sum that ends in 0" ✔
+
+Test run finished after 377 ms
+[         3 containers found      ]
+[         0 containers skipped    ]
+[         3 containers started    ]
+[         0 containers aborted    ]
+[         3 containers successful ]
+[         0 containers failed     ]
+[         6 tests found           ]
+[         0 tests skipped         ]
+[         6 tests started         ]
+[         0 tests aborted         ]
+[         6 tests successful      ]
+[         0 tests failed          ]
+

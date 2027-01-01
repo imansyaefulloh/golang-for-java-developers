@@ -10,9 +10,6 @@ import (
 
 // TestHunts checks that every hunt of the course can be solved.
 func TestHunts(t *testing.T) {
-	if _, err := os.Stat("../hunts"); os.IsNotExist(err) {
-		t.Skip("there are no hunts yet")
-	}
 	root, err := filepath.Abs("..")
 	if err != nil {
 		t.Fatal(err)

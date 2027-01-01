@@ -1,0 +1,1 @@
+What should happen with a text that is too short?

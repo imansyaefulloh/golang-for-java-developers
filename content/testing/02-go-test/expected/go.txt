@@ -1,0 +1,5 @@
+=== RUN   TestValid
+--- PASS: TestValid (0.00s)
+=== RUN   TestValidRefuses
+--- PASS: TestValidRefuses (0.00s)
+PASS

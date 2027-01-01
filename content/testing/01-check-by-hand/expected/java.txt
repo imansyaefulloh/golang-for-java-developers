@@ -1,0 +1,5 @@
+ok    valid("RSI123456782") = true
+ok    valid("ABC123456782") = false
+ok    valid("RSI1234") = false
+ok    valid("RSI12345678x") = false
+all checks passed
