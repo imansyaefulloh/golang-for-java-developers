@@ -3,10 +3,18 @@
 # folder, runs the commands that change go.mod, and compiles and tests the result
 # after every step. At the end, the folder must contain the finished app.
 #
-# check-steps.sh           checks both projects
-# check-steps.sh --write   writes the result of the web app to pigura/ instead of comparing it
+# check-steps.sh                  checks all projects
+# check-steps.sh resi             checks one of url-shortener, pigura and resi
+# check-steps.sh --write [name]   writes the results of pigura and resi, or of one, instead of comparing them
 set -euo pipefail
 cd "$(dirname "$0")"
+write=
+if [ "${1:-}" = --write ]; then write=yes; shift; fi
+case "$write:${1:-}" in
+  : | yes: | *:pigura | *:resi | :url-shortener) only=${1:-} ;;
+  *) echo "usage: check-steps.sh [--write] [pigura | resi], or check-steps.sh url-shortener" >&2; exit 2 ;;
+esac
+[ $# -le 1 ] || { echo "check-steps.sh takes one project, or none for all" >&2; exit 2; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
@@ -45,19 +53,37 @@ compare() {
   echo "ok    the result is the finished app"
 }
 
-if [ "${1:-}" != --write ]; then
+# finish <project>   compares the result with the finished app, or writes it there
+finish() {
+  if [ -z "$write" ]; then
+    compare "$1" "$work/$1"
+    return
+  fi
+  mkdir -p "$1"
+  find "$1" -mindepth 1 -maxdepth 1 ! -name README.md ! -name uploads ! -name .env -exec rm -r {} +
+  cp -r "$work/$1/." "$1/"
+  echo "ok    wrote $1/"
+}
+
+wanted() { [ -z "$only" ] || [ "$only" = "$1" ]; }
+
+if [ -z "$write" ] && wanted url-shortener; then
   follow ../content/project "$work/url-shortener" url-shortener
-  compare url-shortener "$work/url-shortener"
+  finish url-shortener
 fi
 
-follow ../content/web-app "$work/pigura" -
-if [ "${1:-}" = --write ]; then
-  mkdir -p pigura
-  find pigura -mindepth 1 -maxdepth 1 ! -name README.md ! -name uploads ! -name .env -exec rm -r {} +
-  cp -r "$work/pigura/." pigura/
-  echo "ok    wrote pigura/"
-else
+if wanted pigura; then
+  follow ../content/web-app "$work/pigura" -
   styles=static/files/app.css # Created by pigura-styles.sh, and not a part of any chapter.
-  [ ! -e "pigura/$styles" ] || cp "pigura/$styles" "$work/pigura/$styles"
-  compare pigura "$work/pigura"
+  [ -n "$write" ] || [ ! -e "pigura/$styles" ] || cp "pigura/$styles" "$work/pigura/$styles"
+  finish pigura
+fi
+
+if wanted resi; then
+  if [ -d ../content/testing ]; then
+    follow ../content/testing "$work/resi" -
+    finish resi
+  else
+    echo "skip  resi has no chapters yet"
+  fi
 fi

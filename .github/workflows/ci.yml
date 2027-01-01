@@ -111,7 +111,7 @@ jobs:
           TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
       - run: ./check.sh
       - name: Follow all steps of both projects like a reader
-        run: ../check-steps.sh
+        run: ../check-steps.sh url-shortener && ../check-steps.sh pigura
         env:
           TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres
           TEST_SMTP_ADDRESS: 127.0.0.1:1025
@@ -165,6 +165,20 @@ jobs:
         with:
           persist-credentials: false
       - run: projects/check-production.sh
+
+  # The testing course, followed like a reader.
+  resi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.27.x
+          cache: false
+      - run: projects/check-steps.sh resi
 
   # The bug hunts of the testing course. Readers start them on any system.
   hunts:
